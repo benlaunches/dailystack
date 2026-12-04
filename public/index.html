@@ -390,16 +390,16 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .ad{border:1.5px dashed var(--line);box-shadow:none;background:transparent}
 .ad img{display:block;width:100%;border-radius:12px;margin-top:12px}
 .ad.featad{border:1.5px solid var(--line);background:var(--surf);box-shadow:var(--sh,none)}
-.featad .adpic{display:block;margin:12px 0 16px;border-radius:14px;overflow:hidden;aspect-ratio:1200/630;background:var(--gc,var(--surf2))}
+.featad .adpic{display:block;margin:0 0 16px;border-radius:14px;overflow:hidden;aspect-ratio:1200/630;background:var(--gc,var(--surf2))}
 .featad .adpic img{margin:0;width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .3s ease}
 .featad .adpic:hover img{transform:scale(1.03)}
 .featad .adhead{display:flex;align-items:center;gap:12px;margin-top:12px}
-.featad .adpic+.adhead{margin-top:0}
 .featad .adhead h3{margin:0}
 .featad .adblurb{margin:12px 0 16px}
 .featad .adbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .featad .adbtns>*{flex:1 1 auto}
 .featad .have{font:600 var(--t2)/1.2 var(--font);color:var(--mut);padding:0 8px}
+@media (min-width:760px){.featad{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}.featad .adpic{margin:0}.featad .adbtns>*{flex:0 0 auto}}
 .featad .gpic{width:48px;height:48px;border-radius:14px;font-size:22px}
 .featad .gpic img{margin:0;border-radius:0}
 /* week */
@@ -544,6 +544,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <div class="sech"><h2 id="gamesHead">Your games</h2><button type="button" id="addBtn" class="ghost">+ Add game<kbd class="kb" aria-hidden="true">A</kbd></button></div>
     <div class="tiles" id="tiles"></div>
   </section>
+  <section class="sec" id="featSec" aria-label="Featured game" hidden><div class="card ad featad" id="featSlot"></div></section>
   </div>
   <div class="page" id="pgBoard">
     <h2 class="pageh" aria-hidden="true">Leaderboard</h2>
@@ -1503,17 +1504,15 @@ function renderCard(){
 function featAdHtml(){
   const url = safeUrl(FEAT.url), pic = safeUrl(FEAT.banner), d = defFor(featId), have = active().some(g => g.game_id === featId || hostOf(gameDef(g).url) === hostOf(FEAT.url));
   const go = `href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored"`;
-  return `<span class="tag">${esc(FEAT.label || 'Featured')}</span>`
-    + (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
-    + `<div class="adhead">${gpic(d)}<div><h3>${esc(FEAT.name)}</h3><small class="note">${esc(hostOf(url))} · Sponsored</small></div></div>`
+  return (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
+    + `<div class="adbody"><span class="tag">${esc(FEAT.label || 'Featured')}</span><div class="adhead">${gpic(d)}<div><h3>${esc(FEAT.name)}</h3><small class="note">${esc(hostOf(url))} · Sponsored</small></div></div>`
     + (FEAT.blurb ? `<p class="note adblurb">${esc(FEAT.blurb)}</p>` : '')
     + `<div class="adbtns"><a class="btn pri" ${go}>${esc(FEAT.cta || 'Try this game')} ↗<span class="sr"> (opens ${esc(FEAT.name)})</span></a>`
-    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(featId)}">+ Add to my games</button>`) + `</div>`;
+    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(featId)}">+ Add to my games</button>`) + `</div></div>`;
 }
 function renderAd(){
   const a = CFG.ad || {}, el = $('#adSlot');
-  if (!a.sponsor && featOn) { el.hidden = false; el.classList.add('featad'); el.setAttribute('aria-label', 'Featured game'); el.innerHTML = featAdHtml(); return; }
-  el.classList.remove('featad');
+  $('#featSec').hidden = !featOn; $('#featSlot').innerHTML = featOn ? featAdHtml() : '';
   const on = a.enabled && (a.sponsor || !LIVE); el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
   const link = safeUrl(a.link), img = safeUrl(a.image);
   el.setAttribute('aria-label', 'Advertisement');
