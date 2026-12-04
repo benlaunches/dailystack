@@ -1631,7 +1631,7 @@ $('#pasteAny').addEventListener('input', () => {
     out.innerHTML = `<span class="note">We couldn't tell which game this is. Log it from the game's tile instead.</span>`; return;
   }
   const learned = learnFrom(m.g, t), d = gameDef(learned ? { ...m.g, scoring:learned } : m.g), r = d.score(t);
-  if (!r) { out.innerHTML = `<span class="note">This looks like <b>${esc(d.name)}</b>, but we couldn't read the score. Use Log on its tile to type it in.</span>`; return; }
+  if (!r) { out.innerHTML = `<span class="note">This looks like <b>${esc(d.name)}</b>, but we couldn't read the score. Check you copied the whole result from the game's Share button.</span>`; return; }
   const bad = resultProblem(d.id, t, today()); if (bad) { out.innerHTML = `<span class="err" style="margin:0">${esc(bad)}</span>`; return; }
   pending = { ...m, d, r, t, learned }; const prevP = myScore(d.id, today()), same = prevP && (prevP.raw || '').trim() === t.trim() && !m.isNew;
   out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
@@ -1677,7 +1677,8 @@ function setLogDay(off){
   const ex = myScore(logDef.id, logDay()), editable = !ex || canEdit(ex);
   $('#logText').value = ex?.raw || '';
   const ml = logDef.manLabel;
-  $('#manualWrap').innerHTML = logTile?.scoring?.learn && logDef.sc.type === 'done' ? `<p class="note">Paste the result from the game's Share button. Daily Stack learns how ${esc(logDef.name)} is scored from it.</p>` : logDef.sc.type === 'done' && presetById(logDef.id)?.typed && !logTile?.scoring ? `<label for="logMan">Or type it in: number of guesses</label><input id="logMan" type="number" inputmode="numeric" step="1" min="1">` : logDef.sc.type === 'done' ? `<p class="note">${logDef.detect ? 'If the share text can\'t be read, this counts as played (a score of 50).' : 'This game counts as played (a score of 50). Paste the result anyway so friends can see it.'}</p>` : `<label for="logMan">Or type it in: ${esc(ml)}</label><input id="logMan" type="number" inputmode="decimal" step="any">`;
+  // Scores come only from the game's own result (Ben, Dec 4: paste only, no typing), so there is no number box.
+  $('#manualWrap').innerHTML = logDef.sc.type === 'done' && !logDef.detect && !logTile?.scoring?.learn ? `<p class="note">This game counts as played (a score of 50). Paste the result anyway so friends can see it.</p>` : `<p class="note">Only the result from the game's Share button can be saved, so every score is real.</p>`;
   $('#logMan')?.addEventListener('input', logPreview);
   $('#logMan')?.addEventListener('input', () => { const v = $('#logMan').value; if (v !== '' && !$('#logText').value.trim() && !logDef.manOk(+v)) $('#logPrev').innerHTML = `<span class="err" style="margin:0">Out of range. ${esc(logDef.manLabel)}.</span>`; });
   $('#logDel').hidden = !(ex && editable); $('#logSave').disabled = !editable;
@@ -1689,7 +1690,8 @@ function setLogDay(off){
 function logResult(){
   const t = $('#logText').value.trim(), other = t && detectPreset(t);
   if (other && other.id !== logDef.id && !(logDef.detect && logDef.detect.test(t))) return { wrong:other.name };
-  if (/^\s*-?\d+(?:[.,]\d+)?\s*$/.test(t)) { const v = +(/,\d{3}\s*$/.test(t) ? t.replace(',', '') : t.replace(',', '.')), pre = presetById(logDef.id);
+  if (/^\s*-?\d+(?:[.,]\d+)?\s*$/.test(t)) return { msg:`Paste the whole result from ${poss(logDef.name)} Share button, not just a number.` };
+  if (false) { const v = +(/,\d{3}\s*$/.test(t) ? t.replace(',', '') : t.replace(',', '.')), pre = presetById(logDef.id);
     if (logDef.sc.type !== 'done') { const r = logDef.score('', v); return r || { msg:`Out of range. ${logDef.manLabel}.` }; }
     if (pre?.typed && !logTile?.scoring) { const r = logDef.score(pre.typed(v)); if (r) return r; }
     return { msg:`Paste the whole result from ${poss(logDef.name)} Share button to score it.` }; }
@@ -1706,9 +1708,9 @@ function logResult(){
 function logPreview(){
   const r = logResult(); $('#logErr').textContent = ''; const prev = myScore(logDef.id, logDay());
   $('#logPrev').innerHTML = r?.msg ? `<span class="err" style="margin:0">${esc(r.msg)}</span>` : r?.wrong ? `<span class="err" style="margin:0">That looks like a ${esc(r.wrong)} result, not ${esc(logDef.name)}. ${logDayOff && !active().some(g => g.game_id === detectPreset($('#logText').value)?.id) ? `Add ${esc(r.wrong)} to your games first, then log it on its tile.` : `Save to log it as ${esc(r.wrong)} instead.`}</span>`
-    : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === $('#logText').value && !($('#logMan')?.value) ? 'Your saved score for that day. Paste or type a new result to change it.' : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
-    : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste or type a new result to change it.</span>`
-    : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button, or type it in.'}</span>`;
+    : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === $('#logText').value && !($('#logMan')?.value) ? 'Your saved score for that day. Paste a new result to change it.' : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
+    : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste a new result to change it.</span>`
+    : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button.'}</span>`;
   if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
 }
 $('#logDay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLogDay(+b.dataset.d); });
