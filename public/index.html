@@ -39,12 +39,14 @@ window.DGD_CONFIG = {
   // With no sponsor, the demo shows an "Ad space available" placeholder and the live site shows nothing. label is the tag shown on it.
   ad: { enabled: true, label: 'Ad', sponsor: '', text: '', link: '', image: '' },
 
-  // Featured game: shown first in the Add dialog and in "Recommended" on the Friends page, with the label below and a "Sponsored" note.
-  // image (optional, full https address) replaces the game's icon. enabled:false removes it completely.
-  // sold: set to true once a sponsor has actually agreed. Until then it appears only in the demo, never on the live site.
-  featured: { enabled: true, sold: false, label: 'Featured', name: 'Dialed', url: 'https://dialedgg.com/',
-              blurb: 'Recreate five colours from memory. Scored out of 50.', image: '',
-              scoring: { type: 'points', n: 50 } }
+  // Featured game: a picture ad with a "Try this game" button in the ad spot (Leaderboard page, when no paid ad is set),
+  // and first in the Add dialog and in "Recommended" on the Friends page, with the label below and a "Sponsored" note.
+  // banner (full https address): the big picture in the ad. image (optional): replaces the game's small icon.
+  // sold: true shows it on the live site. enabled:false removes it completely.
+  featured: { enabled: true, sold: true, label: 'Featured', name: 'One Shot Golf', url: 'https://1shotgolf.com/',
+              blurb: 'A new golf hole every day. One round counts, so make your shot. Lowest score wins.', image: '',
+              banner: 'https://1shotgolf.com/og-image.jpg', cta: 'Try this game',
+              scoring: { type: 'strokes', n: 5 } }
 };
 // ========================================================================================
 </script>
@@ -306,6 +308,9 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .lsub{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 0}
 @media(max-width:479px){.lr .avs{display:none}}
 .side .card.pad24{padding:24px}
+.rules ol{margin:0;padding-left:20px;display:grid;gap:12px;font-size:var(--t2)}
+.rules li b{display:block;font-size:var(--t2)}
+.rules .note{margin:4px 0 0;font-size:var(--t2)}
 .side .recap{margin-top:0}
 @media(max-width:599px){.wo{display:none}}
 @media(min-width:1024px){#pgFriends .side,#pgMe .side{padding-top:56px}}
@@ -384,6 +389,19 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .stackbtns{display:flex;flex-direction:column;gap:8px;margin-top:24px}
 .ad{border:1.5px dashed var(--line);box-shadow:none;background:transparent}
 .ad img{display:block;width:100%;border-radius:12px;margin-top:12px}
+.ad.featad{border:1.5px solid var(--line);background:var(--surf);box-shadow:var(--sh,none)}
+.featad .adpic{display:block;margin:12px 0 16px;border-radius:14px;overflow:hidden;aspect-ratio:1200/630;background:var(--gc,var(--surf2))}
+.featad .adpic img{margin:0;width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .3s ease}
+.featad .adpic:hover img{transform:scale(1.03)}
+.featad .adhead{display:flex;align-items:center;gap:12px;margin-top:12px}
+.featad .adpic+.adhead{margin-top:0}
+.featad .adhead h3{margin:0}
+.featad .adblurb{margin:12px 0 16px}
+.featad .adbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.featad .adbtns>*{flex:1 1 auto}
+.featad .have{font:600 var(--t2)/1.2 var(--font);color:var(--mut);padding:0 8px}
+.featad .gpic{width:48px;height:48px;border-radius:14px;font-size:22px}
+.featad .gpic img{margin:0;border-radius:0}
 /* week */
 .wkc{padding:8px 16px}
 .scroll{overflow-x:auto}
@@ -544,6 +562,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <div class="side">
       <section class="sec" id="countSec" aria-labelledby="cntH"><div class="sech"><h2 id="cntH">Games that count</h2></div><div class="card lst" id="counts"></div></section>
       <div id="recap"></div>
+      <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
+        <div class="card pad24 rules" id="rules"></div></section>
       <div class="card ad" id="adSlot" hidden></div>
     </div>
   </div>
@@ -715,6 +735,16 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="err" id="invErr"></div>
   <div id="invLeaveWrap"><button type="button" class="link danger" id="invLeave">Leave this group</button>
   <p class="note" id="leaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept. Tap again to leave.</p></div>
+</form></dialog>
+
+<dialog id="dFriend" aria-labelledby="frH"><form>
+  <div class="dh"><h2 id="frH">Add friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <p class="note" style="margin:0 0 16px">Send your friend link to anyone. When they open it, you're friends: you're both on the <b>All friends</b> leaderboard, no group needed.</p>
+  <button type="button" class="pri big wide" id="frShare">Share my friend link</button>
+  <div class="linkrow"><label for="frLink" class="sr">Your friend link</label><input id="frLink" readonly><button type="button" id="frCopy">Copy</button></div>
+  <div class="err" id="frErr"></div>
+  <p class="lsub">Friends you've added</p><div id="frList"></div>
+  <p style="margin:8px 0 0"><button type="button" class="link" id="frGroups">Groups: start one, or join with a code</button></p>
 </form></dialog>
 
 <dialog id="dJoin" aria-labelledby="jTitle"><form id="fJoin">
@@ -987,7 +1017,7 @@ const Demo = {
   save(){ store.set(this.key, this.d); },
   // Sample friends, each with their own games, so the leaderboard and the Friends page have something to show.
   friendGames(){
-    const L = { f0:['wordle','connections','dialed','worldle','mini'], f1:['wordle','connections','site:kindahardgolf.com','worldle','queens'], f2:['wordle','dialed','mini','strands'] };
+    const L = { f0:['wordle','connections','dialed','worldle','mini'], f1:['wordle','connections','site:kindahardgolf.com','worldle','queens'], f2:['wordle','dialed','mini','strands'], f3:['wordle','connections','mini'] };
     return Object.entries(L).flatMap(([u, ids]) => ids.map((id, i) => id.startsWith('site:') ? { user_id:u, game_id:id, name:'Kinda Hard Golf', url:'https://kindahardgolf.com/', scoring:{ type:'strokes', n:3 }, position:i, archived:false } : { user_id:u, game_id:id, position:i, archived:false }));
   },
   sample(){
@@ -1019,16 +1049,19 @@ const API = {
   async loadBoard(){
     const since = daysAgo(29);
     if (!LIVE) {
-      S.groups = [{ id:'demo', name:'Sample group', invite_code:'DEMO234XYZ' }];
-      S.members = { demo:['me','f0','f1','f2'] }; S.people = { me:'Me', f0:'Maya', f1:'Jordan', f2:'Priya' };
+      S.groups = [FRIENDS, { id:'demo', name:'Sample group', invite_code:'DEMO234XYZ' }]; S.direct = ['f3'];
+      S.members = { friends:['me','f0','f1','f2','f3'], demo:['me','f0','f1','f2'] }; S.people = { me:'Me', f0:'Maya', f1:'Jordan', f2:'Priya', f3:'Sam' };
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
-    } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; }
+    } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; }
     else {
-      const [{ data:gs, error:e1 }, { data:ms, error:e2 }] = await Promise.all([sb.from('groups').select('id,name,invite_code').order('created_at'), sb.from('group_members').select('group_id,user_id')]);
+      const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }] = await Promise.all([sb.from('groups').select('id,name,invite_code').order('created_at'), sb.from('group_members').select('group_id,user_id'), sb.from('friendships').select('friend_id')]);
       if (e1 || e2) throw e1 || e2;
-      S.groups = gs || []; S.members = {};
+      S.friendsOff = !!e3; // schema.sql from before friends: everything else still works
+      S.direct = (fr || []).map(f => f.friend_id);
+      S.groups = [FRIENDS, ...(gs || [])]; S.members = {};
       (ms || []).forEach(m => (S.members[m.group_id] ||= []).push(m.user_id));
-      const ids = [...new Set([S.me.id, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
+      const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
+      S.members.friends = ids;
       const [{ data:pr }, { data:sc, error }, { data:fg }] = await Promise.all([
         sb.from('profiles').select('id,display_name').in('id', ids),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
@@ -1038,6 +1071,7 @@ const API = {
       S.people = Object.fromEntries((pr || []).map(p => [p.id, p.display_name]));
       S.scores = sc || [];
     }
+    if (!LIVE) S.members.friends = S.members.friends || [];
     const saved = store.get('dgd_group', null);
     S.group = S.groups.some(g => g.id === saved) ? saved : S.groups[0]?.id || null;
   },
@@ -1110,6 +1144,17 @@ const myScores = () => S.me ? S.scores.filter(x => x.user_id === S.me.id) : [];
 const canEdit = x => x && (Date.now() - new Date(x.created_at || Date.now()).getTime() < 24*3600e3);
 const isLate = x => x.created_at && new Date(x.created_at).getTime() > new Date(x.puzzle_date + 'T00:00').getTime() + 48*3600e3;
 const allMode = () => CFG.ranking?.minPlayers === 'all';
+// "All friends": everyone you've added with your friend link plus everyone in your groups, on one leaderboard.
+// Only games that at least half of you have on your game lists count there, so one person's niche game doesn't.
+const FRIENDS = { id:'friends', name:'All friends', virtual:true };
+const realGroup = () => S.groups.find(x => x.id === S.group && !x.virtual) || S.groups.find(x => !x.virtual) || null;
+function halfGames(ids){
+  const need = Math.max(2, Math.ceil(ids.length / 2)), count = Object.create(null), names = Object.create(null);
+  ids.forEach(id => { const list = id === S.me?.id ? active().map(g => ({ game_id:g.game_id, name:gameDef(g).name })) : S.fgames.filter(t => t.user_id === id && !t.archived);
+    new Set(list.map(t => t.game_id)).forEach(gid => { count[gid] = (count[gid] || 0) + 1; }); list.forEach(t => { names[t.game_id] ||= t.name; }); });
+  const allow = new Set(Object.keys(count).filter(g => count[g] >= need));
+  return { allow, need, count, names, people:ids.length };
+}
 const needPlayers = ids => allMode() ? Math.max(2, ids.length) : Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2);
 const fmtP = p => Number.isInteger(p) ? String(p) : p.toFixed(1);
 const who = id => id === S.me?.id ? 'you' : (S.people[id] || 'A former member');
@@ -1266,9 +1311,9 @@ const isTyped = raw => { const t = String(raw || '').trim(); return t.length < 8
 const official = x => x.official != null ? !!x.official : !isTyped(x.raw);
 const cmpable = (x, y) => !(x.kind && y.kind && x.kind !== y.kind);
 const versus = (x, y) => { const a = x.kind && y.kind && x.cmp != null && y.cmp != null ? [x.cmp, y.cmp] : [x.points, y.points]; return a[0] > a[1] ? 1 : a[0] < a[1] ? -1 : 0; };
-function headToHead(ids, since, only, until){
+function headToHead(ids, since, only, until, allow){
   const need = needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null);
-  S.scores.forEach(x => { if (!per[x.user_id] || x.puzzle_date < since || (until && x.puzzle_date > until) || (only && x.game_id !== only)) return; (buckets[x.game_id + '|' + x.puzzle_date] ||= []).push(x); });
+  S.scores.forEach(x => { if (!per[x.user_id] || x.puzzle_date < since || (until && x.puzzle_date > until) || (only && x.game_id !== only) || (allow && !allow.has(x.game_id))) return; (buckets[x.game_id + '|' + x.puzzle_date] ||= []).push(x); });
   Object.values(buckets).forEach(b => {
     const real = b.filter(x => x.detail !== 'played' && official(x)), gid = b[0].game_id;
     const gs = games[gid] ||= { id:gid, name:b[0].game_name || 'Game', players:new Set(), days:0 };
@@ -1294,23 +1339,25 @@ function defFor(gid, name){
   return gameDef({ game_id:gid, name:presetById(gid) ? null : name });
 }
 function renderBoard(){
+  renderRules();
   const sel = $('#grpSel');
   sel.innerHTML = S.groups.map(g => `<option value="${esc(g.id)}" ${g.id === S.group ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
-  sel.hidden = !S.groups.length;
+  sel.hidden = S.groups.length < 2;
   const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; $('#gameSel').hidden = true; $('#filters').hidden = sel.hidden; $('#rankNote').textContent = ''; renderCounts(null, []); };
   $('#recap').innerHTML = '';
-  $('#inviteBtn').textContent = S.group ? '+ Invite a friend' : '+ Start or join a group'; $('#inviteBtn').hidden = !S.ready || (LIVE && !S.me);
+  $('#inviteBtn').textContent = S.group === 'friends' ? '+ Add a friend' : S.group ? '+ Invite to this group' : '+ Start or join a group'; $('#inviteBtn').hidden = !S.ready || (LIVE && !S.me);
   if (!S.ready) return empty(S.failed ? 'Your leaderboard will show here once you are connected.' : 'Loading…');
   if (LIVE && !S.me) return empty('Sign in to see your groups.');
   if (!S.group) return empty(`<div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No group yet. Start one and send the link to friends, or join theirs with a code.`);
   const ids = S.members[S.group] || [], since = daysAgo(S.period - 1);
   // Per-game view: only games that counted at least once in the last 30 days.
-  const month = headToHead(ids, daysAgo(29)), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
+  const fr = S.group === 'friends', half = fr ? halfGames(ids) : null, allow = half?.allow || null;
+  const month = headToHead(ids, daysAgo(29), '', null, allow), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
   if (S.game && !shared.some(g => g.id === S.game)) S.game = '';
   $('#gameSel').hidden = !shared.length; $('#filters').hidden = sel.hidden && !shared.length;
   $('#gameSel').innerHTML = `<option value="">All games</option>` + shared.map(g => `<option value="${esc(g.id)}" ${g.id === S.game ? 'selected' : ''}>${esc(defFor(g.id, g.name).name)} only</option>`).join('');
-  const H = headToHead(ids, since, S.game);
-  $('#rankNote').textContent = `1 point for every friend you beat on the same puzzle, ½ for a tie. Only results pasted from the game count. A game counts when ${allMode() ? 'everyone in the group' : `${H.need} or more of you`} played it. Tap a name for details.`;
+  const H = headToHead(ids, since, S.game, null, allow);
+  $('#rankNote').textContent = `1 point for every friend you beat on the same puzzle, ½ for a tie. Only results pasted from the game count.${fr ? ` Only games at least half of you play count here (${half.need} of ${half.people}).` : ''} A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it. Tap a name for details.`;
   const rows = ids.map(id => ({ ...H.per[id], person:S.people[id] || 'Former member', name:(S.people[id] || 'Former member') + (id === S.me.id ? ' (you)' : '') }));
   const ranked = rows.filter(r => r.n).sort((a,b) => b.pts - a.pts || b.wins - a.wins || a.person.localeCompare(b.person));
   const unranked = rows.filter(r => !r.n).sort((a,b) => b.solo.length - a.solo.length);
@@ -1324,12 +1371,23 @@ function renderBoard(){
   lb.innerHTML = (podium.length ? `<div class="podium">${podium.map(pod).join('')}</div>` : '')
     + (ranked.length > podium.length ? `<div class="rows">${ranked.slice(podium.length).map((r,i) => row(r, i + 1 + podium.length)).join('')}</div>` : '')
     + (unranked.length && ranked.length ? `<p class="lbhead">No shared games ${S.period === 1 ? 'today' : 'in this period'}</p>` : '') + (unranked.length ? `<div class="rows">${unranked.map(r => row(r, '')).join('')}</div>` : '')
-    + (rows.length < 2 ? `<div class="empty-lb">Just you so far. Invite a friend to make it a race.</div>` : !ranked.length ? `<div class="empty-lb">No game has ${H.need}+ players ${S.period === 1 ? 'today' : 'in this period'} yet. Play the same games as your friends to start scoring.</div>` : '');
-  renderCounts(H, ids);
+    + (rows.length < 2 ? `<div class="empty-lb">${fr ? 'No friends yet. Send your friend link to add someone, no group needed.' : 'Just you so far. Invite a friend to make it a race.'}</div>` : !ranked.length ? `<div class="empty-lb">No game has ${H.need}+ players ${S.period === 1 ? 'today' : 'in this period'} yet. Play the same games as your friends to start scoring.</div>` : '');
+  renderCounts(H, ids, half);
   renderRecap();
 }
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
-function renderCounts(H, ids){
+// The full rules, always on the Leaderboard page (written from the settings, so they never go out of date).
+function renderRules(){
+  const need = allMode() ? 'everyone in the group' : `at least ${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} of you`;
+  $('#rules').innerHTML = `<ol>
+    <li><b>Each game gets a score out of 100</b><span class="note">Your result is turned into a score from 0 to 100. For example, Wordle 1/6 is 100 and 6/6 is 30, a miss is 0, a faster time scores higher, and golf at even par is 70. Tap any score to see the maths.</span></li>
+    <li><b>Leaderboard points: beat your friends</b><span class="note">On each day's puzzle, you're compared with everyone who played the same game: <b style="display:inline">1 point for each friend you beat, ½ for a tie</b>. You're compared on what actually happened (tries, time, strokes against that day's par), not on the score out of 100.</span></li>
+    <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
+    <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
+    <li><b>Ranking</b><span class="note">Most points first, then most wins (days you beat everyone). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
+  </ol>`;
+}
+function renderCounts(H, ids, half){
   const el = $('#counts'); $('#countSec').hidden = !H;
   if (!H) { el.innerHTML = ''; return; }
   const gs = Object.values(H.games).map(g => ({ ...g, d:defFor(g.id, g.name) }));
@@ -1338,6 +1396,8 @@ function renderCounts(H, ids){
   const line = g => `<div class="lr">${gpic(g.d, 'sm')}<div class="t"><b>${esc(g.d.name)}</b><small>${g.days ? `${g.players.size} players · counted on ${g.days} day${g.days === 1 ? '' : 's'}` : g.players.size === 1 ? `Only ${esc(who([...g.players][0]))} played it ${per}` : `Not enough players on the same day`}</small></div></div>`;
   el.innerHTML = (yes.length ? yes.map(line).join('') : `<p class="note" style="margin:16px 0">No shared games ${per} yet.</p>`)
     + (no.length ? `<p class="lsub">Not counting</p>` + no.map(line).join('') : '')
+    + (half ? (() => { const few = Object.keys(half.count).filter(g => !half.allow.has(g) && half.count[g] >= 1).map(g => ({ g, n:half.count[g], d:defFor(g, half.names[g]) })).sort((a,b) => b.n - a.n).slice(0, 8);
+        return few.length ? `<p class="lsub">Fewer than half of you play</p>` + few.map(f => `<div class="lr">${gpic(f.d, 'sm')}<div class="t"><b>${esc(f.d.name)}</b><small>${f.n} of ${half.people} play it · needs ${half.need}</small></div></div>`).join('') : ''; })() : '')
     + `<p class="note" style="margin:12px 0">The more of you play the same games, the more points are up for grabs.</p><button type="button" class="link" data-goto="friends" style="margin-top:-8px">See what friends play</button>`;
 }
 let lbRows = {};
@@ -1418,7 +1478,7 @@ async function addFriendGame(gid){
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-fadd]'); if (a) return addFriendGame(a.dataset.fadd);
-  if (e.target.closest('[data-invite]')) return openGroups();
+  if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
   const g = e.target.closest('[data-goto]'); if (g) { if ($('#dExplain').open) $('#dExplain').close(); setPage(g.dataset.goto); }
 });
 
@@ -1440,8 +1500,21 @@ function renderCard(){
   $('#howto').innerHTML = '<p>Each game uses one of five rules, set when you add it (change it from the tile\'s ⋯ menu):</p><ul>' + Object.values(RULES).map(R => `<li><b>${esc(R.label)}</b>: ${esc(R.how(R.def))}</li>`).join('') + '</ul><p>Your games:</p><ul>' + (active().map(g => { const d = gameDef(g); return `<li><b>${esc(d.name)}</b>: ${esc(d.how)}</li>`; }).join('') || '<li>none yet</li>') + '</ul>';
 }
 
+function featAdHtml(){
+  const url = safeUrl(FEAT.url), pic = safeUrl(FEAT.banner), d = defFor(featId), have = active().some(g => g.game_id === featId || hostOf(gameDef(g).url) === hostOf(FEAT.url));
+  const go = `href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored"`;
+  return `<span class="tag">${esc(FEAT.label || 'Featured')}</span>`
+    + (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
+    + `<div class="adhead">${gpic(d)}<div><h3>${esc(FEAT.name)}</h3><small class="note">${esc(hostOf(url))} · Sponsored</small></div></div>`
+    + (FEAT.blurb ? `<p class="note adblurb">${esc(FEAT.blurb)}</p>` : '')
+    + `<div class="adbtns"><a class="btn pri" ${go}>${esc(FEAT.cta || 'Try this game')} ↗<span class="sr"> (opens ${esc(FEAT.name)})</span></a>`
+    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(featId)}">+ Add to my games</button>`) + `</div>`;
+}
 function renderAd(){
-  const a = CFG.ad || {}, el = $('#adSlot'), on = a.enabled && (a.sponsor || !LIVE); el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+  const a = CFG.ad || {}, el = $('#adSlot');
+  if (!a.sponsor && featOn) { el.hidden = false; el.classList.add('featad'); el.setAttribute('aria-label', 'Featured game'); el.innerHTML = featAdHtml(); return; }
+  el.classList.remove('featad');
+  const on = a.enabled && (a.sponsor || !LIVE); el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
   const link = safeUrl(a.link), img = safeUrl(a.image);
   el.setAttribute('aria-label', 'Advertisement');
   el.innerHTML = a.sponsor
@@ -2053,11 +2126,47 @@ $('#acDelete').addEventListener('click', async () => {
   catch(e) { $('#acErr').textContent = e.message; }
 });
 
+// ---------- Friends: add people directly with your friend link ----------
+const friendLink = code => `${location.origin}${location.pathname}?friend=${encodeURIComponent(code)}`;
+async function openFriends(){
+  if (LIVE && !S.me) return openAuth();
+  $('#frErr').className = 'err'; $('#frErr').textContent = ''; $('#frLink').value = LIVE ? 'Loading…' : 'https://your-site/?friend=DEMO234XYZ';
+  renderFriendList(); if (!$('#dFriend').open) $('#dFriend').showModal();
+  if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friend links are off. They work on the live site.'; return; }
+  try { $('#frLink').value = friendLink(await API.rpc('my_friend_code', {})); }
+  catch(e) { $('#frLink').value = ''; $('#frErr').textContent = /my_friend_code|function/i.test(e.message || '') ? 'Friends need the latest schema.sql. Run it in Supabase, then try again.' : e.message; }
+}
+function renderFriendList(){
+  const ids = S.direct || [];
+  $('#frList').innerHTML = ids.length ? ids.map(id => `<div class="lr">${avatar(S.people[id] || '?')}<div class="t"><b>${esc(S.people[id] || 'Friend')}</b></div><button type="button" class="link danger" data-unfriend="${esc(id)}">Remove</button></div>`).join('')
+    : `<p class="note" style="margin:8px 0">No friends added yet. People in your groups are on the All friends leaderboard too.</p>`;
+}
+$('#frList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-unfriend]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
+  if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friends can\'t be removed.'; return; }
+  try { await API.rpc('remove_friend', { other:b.dataset.unfriend }); await API.loadBoard(); render(); renderFriendList(); toast('Friend removed'); }
+  catch(err) { $('#frErr').className = 'err'; $('#frErr').textContent = err.message; }
+});
+async function copyFriendLink(){
+  if (!/^https?:/.test($('#frLink').value)) return;
+  try { await navigator.clipboard.writeText($('#frLink').value); toast('Link copied. Send it to a friend.'); }
+  catch(e) { $('#frLink').select(); $('#frErr').textContent = 'Copy was blocked. The link is selected, so copy it by hand.'; }
+}
+$('#frCopy').addEventListener('click', copyFriendLink);
+$('#frShare').addEventListener('click', async () => {
+  if (!/^https?:/.test($('#frLink').value)) return;
+  const data = { title:`Be my friend on ${CFG.siteName || 'Daily Stack'}`, text:`Let's compare our daily game scores on ${CFG.siteName || 'Daily Stack'}.`, url:$('#frLink').value };
+  if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
+  copyFriendLink();
+});
+$('#frGroups').addEventListener('click', () => { $('#dFriend').close(); openGroups(); });
+
 // ---------- Groups, invites, join page ----------
 const inviteLink = code => `${location.origin}${location.pathname}?join=${encodeURIComponent(code)}`;
 function openGroups(){
   if (LIVE && !S.me) return openAuth();
-  const g = S.groups.find(x => x.id === S.group), ids = g ? (S.members[g.id] || []) : [];
+  const g = realGroup(), ids = g ? (S.members[g.id] || []) : [];
   $('#invHave').hidden = !g; $('#invLeaveWrap').hidden = !g; $('#invMore').open = !g;
   $('#invH').textContent = g ? 'Invite friends' : 'Start or join a group';
   $('#leaveNote').hidden = true; $('#invLeave').textContent = 'Leave this group';
@@ -2066,7 +2175,7 @@ function openGroups(){
   $('#joinCode').value = ''; $('#newGrp').value = '';
   if (!$('#dInvite').open) $('#dInvite').showModal();
 }
-$('#inviteBtn').addEventListener('click', openGroups);
+$('#inviteBtn').addEventListener('click', () => S.group === 'friends' ? openFriends() : openGroups());
 $('#invClose').addEventListener('click', () => $('#dInvite').close());
 async function copyLink(){
   try { await navigator.clipboard.writeText($('#invLink').value); toast('Link copied. Paste it to your friends.'); }
@@ -2074,7 +2183,7 @@ async function copyLink(){
 }
 $('#invCopy').addEventListener('click', copyLink);
 $('#invShare').addEventListener('click', async () => {
-  const g = S.groups.find(x => x.id === S.group); if (!g) return;
+  const g = realGroup(); if (!g) return;
   const data = { title:`Join ${g.name}`, text:`Join my group "${g.name}" on ${CFG.siteName || 'Daily Stack'} and let's compare our daily game scores. Code: ${g.invite_code}`, url:$('#invLink').value };
   if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
   copyLink();
@@ -2089,14 +2198,31 @@ async function groupAction(fn, args, msg){
 $('#joinBtn').addEventListener('click', () => { const c = $('#joinCode').value.trim(); if (c) groupAction('join_group', { code:c }, g => `You joined ${g.name}`); });
 $('#newBtn').addEventListener('click', () => groupAction('create_group', { gname:$('#newGrp').value.trim() }, g => `${g.name} created. Share the invite with friends.`));
 $('#invLeave').addEventListener('click', () => {
-  const g = S.groups.find(x => x.id === S.group); if (!g) return;
+  const g = realGroup(); if (!g) return;
   if ($('#leaveNote').hidden) { $('#leaveNote').hidden = false; $('#invLeave').textContent = 'Yes, leave this group'; return; }
   groupAction('leave_group', { gid:g.id }, () => `You left ${g.name}`);
 });
 
-let joinCode = null;
+let joinCode = null, joinKind = 'group';
 async function handleInvite(){
-  const u = new URL(location.href), fromUrl = u.searchParams.get('join');
+  const u = new URL(location.href), fr = u.searchParams.get('friend');
+  if (fr) { store.set('dgd_friend', fr.slice(0,20)); store.set('dgd_join_at', Date.now()); history.replaceState(null, '', u.pathname); }
+  const fcode = store.get('dgd_friend', null);
+  if (fcode && Date.now() - (store.get('dgd_join_at', 0) || 0) > 36e5) store.set('dgd_friend', null);
+  else if (fcode) {
+    joinKind = 'friend'; joinCode = fcode;
+    if (!LIVE) { $('#jAvs').innerHTML = avatar('?'); $('#jTitle').textContent = 'Friend link'; $('#jText').textContent = 'Friend links work on the live site. This is the demo.'; $('#jYes').hidden = true; $('#dJoin').showModal(); store.set('dgd_friend', null); return; }
+    if (S.me && !fr) { store.set('dgd_friend', null); return doFriend(true); } // just signed up from a friend link
+    let info = null;
+    try { const rows = await API.rpc('friend_preview', { code:fcode }); info = rows && rows[0]; } catch(e) {}
+    if (!info) { store.set('dgd_friend', null); toast('That friend link is not valid any more.'); return; }
+    $('#jAvs').innerHTML = avatar(info.name || 'Friend'); $('#jTitle').textContent = `Add ${info.name || 'a friend'} as a friend`;
+    $('#jText').textContent = `You'll both be on each other's All friends leaderboard and see each other's scores, pasted results and game lists. No group needed.`;
+    $('#jYes').textContent = S.me ? 'Add friend' : 'Add with a free account'; $('#jYes').hidden = false; $('#jErr').textContent = '';
+    $('#dJoin').showModal(); return;
+  }
+  joinKind = 'group'; $('#jTitle').textContent = 'You\'re invited';
+  const fromUrl = u.searchParams.get('join');
   if (fromUrl) { store.set('dgd_join', fromUrl.slice(0,20)); store.set('dgd_join_at', Date.now()); history.replaceState(null, '', u.pathname); }
   if (!fromUrl && Date.now() - (store.get('dgd_join_at', 0) || 0) > 36e5) store.set('dgd_join', null); // invites expire after an hour
   joinCode = store.get('dgd_join', null);
@@ -2112,12 +2238,17 @@ async function handleInvite(){
   $('#jYes').textContent = S.me ? 'Join group' : 'Join with a free account'; $('#jYes').hidden = false; $('#jErr').textContent = '';
   $('#dJoin').showModal();
 }
+async function doFriend(quiet){
+  try { const rows = await API.rpc('add_friend', { code:joinCode }), f = rows && rows[0]; S.group = 'friends'; store.set('dgd_group', 'friends'); store.set('dgd_friend', null);
+    await API.loadBoard(); render(); toast(`You and ${f?.name || 'your friend'} are now friends`); $('#dJoin').open && $('#dJoin').close(); }
+  catch(e) { store.set('dgd_friend', null); if (quiet) toast(e.message); else $('#jErr').textContent = e.message; }
+}
 async function doJoin(quiet){
   try { const g = await API.rpc('join_group', { code:joinCode }); S.group = g.id; store.set('dgd_group', g.id); store.set('dgd_join', null); await API.loadBoard(); render(); toast(`You joined ${g.name}`); $('#dJoin').open && $('#dJoin').close(); }
   catch(e) { if (quiet) toast(e.message); else $('#jErr').textContent = e.message; }
 }
-$('#jYes').addEventListener('click', () => { if (S.me) doJoin(false); else { $('#dJoin').close(); openAuth('Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
-$('#jNo').addEventListener('click', () => { store.set('dgd_join', null); $('#dJoin').close(); });
+$('#jYes').addEventListener('click', () => { if (S.me) (joinKind === 'friend' ? doFriend : doJoin)(false); else { $('#dJoin').close(); openAuth(joinKind === 'friend' ? 'Make an account (or sign in) and you\'ll be friends straight away.' : 'Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
+$('#jNo').addEventListener('click', () => { store.set('dgd_join', null); store.set('dgd_friend', null); $('#dJoin').close(); });
 
 // ---------- Start ----------
 let busy = false, again = false;
@@ -2130,7 +2261,7 @@ async function boot(){
   } catch(e) { console.error(e); if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : (e.message || 'Something went wrong')); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
-window.DGD_DEBUG = { gameDef, detectPreset, matchPaste, PRESETS, headToHead, S, render, ruleFromShare, catKey, guessName, presetForUrl, learnFrom };
+window.DGD_DEBUG = { gameDef, detectPreset, matchPaste, PRESETS, headToHead, halfGames, S, render, ruleFromShare, catKey, guessName, presetForUrl, learnFrom };
 render();
 // Setup guard: a secret key in the page would give every visitor full access to the database.
 const badKey = (() => { const k = String(CFG.supabaseAnonKey || ''); if (/^sb_secret_/i.test(k)) return true; try { return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role === 'service_role'; } catch(e) { return false; } })();
