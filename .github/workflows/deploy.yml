@@ -1,5 +1,5 @@
 # Publishes the site to Cloudflare whenever main changes.
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Needs two repository secrets: CloudflareAPIToken and CloudflareAcountID (GitHub stores them in capitals).
 name: Deploy
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLAREAPITOKEN }}
+          accountId: ${{ secrets.CLOUDFLAREACOUNTID }}
           wranglerVersion: "4.171.0"
           command: deploy
