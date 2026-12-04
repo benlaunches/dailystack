@@ -1478,6 +1478,7 @@ async function addFriendGame(gid){
   await API.saveGames(); render(); toast(`${d.name} added to your games`); fetchIcons();
 }
 document.addEventListener('click', e => {
+  const ac = e.target.closest('[data-adclick]'); if (ac) adClick(ac.dataset.adclick);
   const a = e.target.closest('[data-fadd]'); if (a) return addFriendGame(a.dataset.fadd);
   if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
   const g = e.target.closest('[data-goto]'); if (g) { if ($('#dExplain').open) $('#dExplain').close(); setPage(g.dataset.goto); }
@@ -1501,14 +1502,26 @@ function renderCard(){
   $('#howto').innerHTML = '<p>Each game uses one of five rules, set when you add it (change it from the tile\'s ⋯ menu):</p><ul>' + Object.values(RULES).map(R => `<li><b>${esc(R.label)}</b>: ${esc(R.how(R.def))}</li>`).join('') + '</ul><p>Your games:</p><ul>' + (active().map(g => { const d = gameDef(g); return `<li><b>${esc(d.name)}</b>: ${esc(d.how)}</li>`; }).join('') || '<li>none yet</li>') + '</ul>';
 }
 
+// The sponsor's link carries utm tags so they can see Daily Stack visits in their own analytics.
+function featLink(){
+  const u = safeUrl(FEAT.url); if (!u) return '';
+  try { const x = new URL(u); x.searchParams.set('utm_source', 'dailystack'); x.searchParams.set('utm_medium', 'featured'); x.searchParams.set('utm_campaign', 'featured-' + new Date().toISOString().slice(0, 7)); return x.href; } catch(e) { return u; }
+}
+// Counts a click on the Featured ad: once per person, per kind, per day (the server ignores repeats).
+function adClick(kind){
+  const sponsor = hostOf(FEAT.url).toLowerCase(); if (!sponsor) return;
+  let vid = store.get('dgd_vid', ''); if (!/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9]/g, ''); store.set('dgd_vid', vid); }
+  if (LIVE && sb) { sb.rpc('log_ad_click', { p_sponsor:sponsor, p_kind:kind, p_visitor:vid }).then(() => {}, () => {}); return; }
+  const c = store.get('dgd_adclicks', {}), k = `${sponsor}|${kind}|${today()}`; c[k] = 1; store.set('dgd_adclicks', c);
+}
 function featAdHtml(){
-  const url = safeUrl(FEAT.url), pic = safeUrl(FEAT.banner), d = defFor(featId), have = active().some(g => g.game_id === featId || hostOf(gameDef(g).url) === hostOf(FEAT.url));
-  const go = `href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored"`;
+  const url = featLink(), pic = safeUrl(FEAT.banner), d = defFor(featId), have = active().some(g => g.game_id === featId || hostOf(gameDef(g).url) === hostOf(FEAT.url));
+  const go = `href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored" data-adclick="try"`;
   return (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
-    + `<div class="adbody"><span class="tag">${esc(FEAT.label || 'Featured')}</span><div class="adhead">${gpic(d)}<div><h3>${esc(FEAT.name)}</h3><small class="note">${esc(hostOf(url))} · Sponsored</small></div></div>`
+    + `<div class="adbody"><span class="tag">${esc(FEAT.label || 'Featured')}</span><div class="adhead">${gpic(d)}<div><h3>${esc(FEAT.name)}</h3><small class="note">${esc(hostOf(FEAT.url))} · Sponsored</small></div></div>`
     + (FEAT.blurb ? `<p class="note adblurb">${esc(FEAT.blurb)}</p>` : '')
     + `<div class="adbtns"><a class="btn pri" ${go}>${esc(FEAT.cta || 'Try this game')} ↗<span class="sr"> (opens ${esc(FEAT.name)})</span></a>`
-    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(featId)}">+ Add to my games</button>`) + `</div></div>`;
+    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(featId)}" data-adclick="add">+ Add to my games</button>`) + `</div></div>`;
 }
 function renderAd(){
   const a = CFG.ad || {}, el = $('#adSlot');
