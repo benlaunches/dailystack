@@ -851,7 +851,8 @@ function golfRead(raw, defPar){
   const P = par || Math.max(1, +defPar || 3);
   if (rel == null && (st == null || st < 1)) return null;
   if (rel == null) rel = st - P;
-  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(1, Math.round(P / 4)), k = Math.sqrt(holes);
+  // When the result doesn't say how many holes, 3 or more under/over par can't be one hole: treat it as 9.
+  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.round(P / 4)), k = Math.sqrt(holes);
   const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
   const where = `${par || hm ? `par ${P}` : `par ${P} (your tile's usual par)`}${holes > 1 ? `, ${holes} holes` : ''}`;
   return { points, detail:(st != null ? `${st} strokes (${r}, par ${P})` : `${r}${holes > 1 ? `, ${holes} holes` : ''}`).slice(0, 100),
@@ -1382,6 +1383,7 @@ function renderRules(){
   const need = allMode() ? 'everyone in the group' : `at least ${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} of you`;
   $('#rules').innerHTML = `<ol>
     <li><b>Each game gets a score out of 100</b><span class="note">Your result is turned into a score from 0 to 100. Every extra try costs the same: Wordle 1/6 is 100, 2/6 is 83, 3/6 is 67, 4/6 is 50, 5/6 is 33, 6/6 is 17 and a miss is 0. A time twice your target scores 50, and golf at even par is 50 (15 per stroke under or over). Tap any score to see the maths.</span></li>
+    <li><b>Scores learn from everyone</b><span class="note">The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more results, it's purely how you rank. So a great round on an easy course doesn't automatically get 100, and every game's scale gets fairer as more people play.</span></li>
     <li><b>Leaderboard points: beat your friends</b><span class="note">On each day's puzzle, you're compared with everyone who played the same game: <b style="display:inline">1 point for each friend you beat, ½ for a tie</b>. You're compared on what actually happened (tries, time, strokes against that day's par), not on the score out of 100.</span></li>
     <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
     <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
@@ -1648,8 +1650,10 @@ function explainScore(gid, day, uid){
   if (tile) {
     const d = gameDef(tile), r = (x.raw && d.score(x.raw)) || d.score(x.detail || '');
     html += `<p><b>Rule:</b> ${esc(d.R.label)}${d.sc.type !== 'done' && d.sc.n ? ` (${esc(d.R.nLabel?.toLowerCase())} ${esc(d.sc.type === 'time' ? fmtT(d.n) : d.n)})` : ''}: ${esc(d.how)}</p>`;
-    html += r && r.points === x.points ? `<div class="math">${esc(r.work)}</div>` : `<div class="math">Score ${x.points} (worked out with the rule this game had when it was logged)</div>`;
-  } else html += `<div class="math">Score ${x.points}, worked out with the rule they set for this game</div>`;
+    const base = x.formula_points ?? x.points;
+    html += r && r.points === base ? `<div class="math">${esc(r.work)}</div>` : `<div class="math">Score ${base} (worked out with the rule this game had when it was logged)</div>`;
+  } else html += `<div class="math">Score ${x.formula_points ?? x.points}, worked out with the rule they set for this game</div>`;
+  if (x.curve_n) { const w = Math.min(1, x.curve_n / 50); html += `<p><b>Compared with everyone:</b> this result beat ${x.curve_pct}% of the ${x.curve_n} other results for this game in the last 30 days.</p><div class="math">${w < 1 ? `${Math.round((1-w)*100)}% × ${x.formula_points} + ${Math.round(w*100)}% × ${x.curve_pct} = ${x.points}` : `With ${x.curve_n} results the score is how you rank: ${x.points}`}</div>`; }
   const dayTotal = S.scores.filter(s => s.user_id === x.user_id && s.puzzle_date === x.puzzle_date);
   html += `<p class="note">That day's combined score: ${dayTotal.map(s => s.points).join(' + ')} = <b>${dayTotal.reduce((a,s) => a + s.points, 0)}</b> across ${dayTotal.length} game${dayTotal.length===1?'':'s'}.</p>`;
   $('#exTitle').textContent = `${x.game_name || 'Game'}: score ${x.points}`; $('#exBody').innerHTML = html; $('#dExplain').showModal();
@@ -1815,7 +1819,7 @@ $('#fLog').addEventListener('submit', async e => {
   if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Couldn't read a ${logDef.name} score. Paste the share text or type the number.`; return; }
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
-    await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); await API.loadBoard(); $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
+    await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
   catch(err) { $('#logErr').textContent = err.message || 'Could not save'; }
 });
 
