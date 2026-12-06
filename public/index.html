@@ -325,6 +325,16 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .filters select{flex:1}
 .seg{display:flex;background:var(--surf2);border-radius:999px;padding:4px;gap:4px;margin-bottom:8px}
 .seg button{flex:1;background:none;border-radius:999px;color:var(--mut)}
+.scope{margin:0 0 12px}
+.glob #countSec,.glob #recap{display:none}
+.soon{display:inline-block;font:700 11px/1 var(--font);letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:var(--hiBg);color:var(--hiT,var(--ink))}
+.gsoon{padding:24px;text-align:center}
+.gsoon h3{margin:12px 0 4px;font-size:var(--t4)}
+.gsoon .avs{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:8px 0 4px}
+.gsoon .gav{border-radius:50%;background:var(--surf2);border:2px dashed var(--ghost);display:grid;place-items:center;color:var(--mut);font-weight:800}
+.gsoon ul{list-style:none;padding:0;margin:16px auto 0;max-width:360px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.gsoon li{display:flex;gap:10px;font-size:var(--t2);color:var(--mut)}
+.gsoon li::before{content:"✓";color:var(--ink);font-weight:800}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:16px 0 8px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0;min-height:0;border-radius:16px;font-weight:600}
@@ -551,7 +561,20 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <div class="col">
     <section class="sec" id="board" aria-labelledby="lbH">
       <div class="sech"><h2 id="lbH">Standings</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div>
-      <div class="card lbc">
+      <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="global" aria-pressed="false">Global <span class="soon">Soon</span></button></div>
+      <div class="card gsoon" id="gsoon" hidden>
+        <div class="avs" aria-hidden="true"><span class="gav" style="width:52px;height:52px">2</span><span class="gav" style="width:64px;height:64px">1</span><span class="gav" style="width:52px;height:52px">3</span></div>
+        <span class="soon">Coming soon</span>
+        <h3>The global leaderboard</h3>
+        <p class="note" style="margin:0 auto;max-width:380px">See how you stack up against everyone who plays on Daily Stack, not just your friends.</p>
+        <ul>
+          <li>Ranked by your average score over the last 7 days</li>
+          <li>Only results pasted from the game count</li>
+          <li>Only games lots of people play count, so it's fair</li>
+          <li>Just your display name is shown, and you can hide yourself</li>
+        </ul>
+      </div>
+      <div class="card lbc" id="lbcard">
         <div class="filters" id="filters"><select id="grpSel" aria-label="Leaderboard group"></select><select id="gameSel" aria-label="Which games to compare" hidden></select></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
         <div id="lb"></div>
@@ -2077,6 +2100,7 @@ const net = () => { $('#offline').hidden = navigator.onLine !== false; };
 addEventListener('online', () => { net(); if (LIVE) boot(); }); addEventListener('offline', net); net();
 
 // ---------- Leaderboard controls ----------
+$('#scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.s === 'global'; document.querySelectorAll('#scope button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#gsoon').hidden = !g; $('#lbcard').hidden = g; $('#pgBoard').classList.toggle('glob', g); document.querySelector('#board .info').hidden = g; });
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.period = +b.dataset.p; document.querySelectorAll('#seg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); renderBoard(); });
 $('#gameSel').addEventListener('change', e => { S.game = e.target.value; renderBoard(); });
 $('#grpSel').addEventListener('change', e => { S.group = e.target.value; store.set('dgd_group', S.group); renderBoard(); });
