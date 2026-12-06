@@ -1046,7 +1046,7 @@ const API = {
     if (!LIVE) { Demo.d.games = S.games; Demo.save(); return; }
     if (!S.me || !S.games.length) return;
     const { error } = await sb.from('user_games').upsert(S.games.map(g => ({ user_id:S.me.id, game_id:g.game_id, name:g.name || null, url:(u => u && u.length <= 500 ? u : null)(safeUrl(g.url)), scoring:g.scoring || null, color:g.color || null, image:httpsImg(g.image) || null, archived:!!g.archived, position:g.position })));
-    if (error) toast(error.message);
+    if (error) toast(oops(error, "Couldn't save your games. Please try again."));
   },
   async loadBoard(){
     const since = daysAgo(29);
@@ -1088,12 +1088,12 @@ const API = {
     const row = { user_id:S.me.id, game_id:g.id, game_name:g.name.slice(0,60), puzzle_date:day, raw:(raw || '').slice(0,2000), detail:String(res.detail).slice(0,100), points:res.points, cmp:Number.isFinite(res.cmp) ? res.cmp : null, kind:res.kind || null };
     if (!LIVE) { Demo.d.scores = Demo.d.scores.filter(x => !(x.game_id === g.id && x.puzzle_date === day)).concat({ ...row, official:res.detail !== 'played' && !isTyped(row.raw) && !resultProblem(g.id, row.raw, day, true), created_at:prev?.created_at || new Date().toISOString(), edited_at:prev ? new Date().toISOString() : null }); Demo.save(); return; }
     const { error } = await sb.from('scores').upsert(row, { onConflict:'user_id,game_id,puzzle_date' });
-    if (error) throw new Error(/row-level security/.test(error.message) ? 'Scores can only be changed within 24 hours of logging them.' : /fetch|network/i.test(error.message) ? 'No connection. Try again when you are back online.' : error.message);
+    if (error) throw /row-level security/.test(error.message || '') ? (console.error('Daily Stack:', error), userErr('Scores can only be changed within 24 hours of logging them.')) : error;
   },
   async deleteScore(gid, day){
     if (!LIVE) { Demo.d.scores = Demo.d.scores.filter(x => !(x.game_id === gid && x.puzzle_date === day)); Demo.save(); return; }
     const { data, error } = await sb.from('scores').delete().eq('user_id', S.me.id).eq('game_id', gid).eq('puzzle_date', day).select('id');
-    if (error) throw error; if (!data?.length) throw new Error('Scores can only be deleted within 24 hours of logging them.');
+    if (error) throw error; if (!data?.length) throw userErr('Scores can only be deleted within 24 hours of logging them.');
   },
   async rpc(fn, args){ const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; },
   async siteInfo(url){
@@ -1137,6 +1137,22 @@ function libRow(d){
 }
 
 // ---------- Rendering ----------
+// Turns any error into words a player can read. The raw error goes to the browser console only,
+// so players never see database, server or setup details.
+function userErr(msg){ const e = new Error(msg); e.own = true; return e; }
+const AUTH_ERR = { invalid_credentials:"That email and password don't match. Try again, or reset your password.", user_already_exists:'There is already an account with that email. Sign in instead.', email_exists:'There is already an account with that email. Sign in instead.', weak_password:'Pick a stronger password (6 or more characters).', email_not_confirmed:'Confirm your email first. Check your inbox for the link.', over_email_send_rate_limit:'Too many emails sent. Wait a few minutes and try again.', over_request_rate_limit:'Too many tries. Wait a minute and try again.', email_address_invalid:"That email address doesn't look right.", same_password:'That is already your password. Pick a new one.', signup_disabled:'New accounts are paused right now. Please try again later.' };
+function oops(e, fallback = 'Something went wrong. Please try again.'){
+  console.error('Daily Stack:', e);
+  if (e?.own) return e.message;
+  const m = String(e?.message || ''), c = String(e?.code || '');
+  if (navigator.onLine === false || /failed to fetch|networkerror|network request|load failed/i.test(m)) return 'No connection. Try again when you are back online.';
+  if (c === 'P0001' && m && m.length <= 120) return m; // our own plain-English messages from the database
+  if (AUTH_ERR[c]) return AUTH_ERR[c];
+  if (/invalid login credentials/i.test(m)) return AUTH_ERR.invalid_credentials;
+  if (/already registered/i.test(m)) return AUTH_ERR.user_already_exists;
+  if (/email not confirmed/i.test(m)) return AUTH_ERR.email_not_confirmed;
+  return fallback;
+}
 function toast(msg, action, fn){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); t.textContent = msg;
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = action; b.addEventListener('click', () => { t.remove(); fn(); }); t.appendChild(b); }
   const dl = document.querySelector('dialog[open]'); (dl || document.body).appendChild(t);
@@ -1738,7 +1754,7 @@ async function savePending(){
     await API.saveScore(d, today(), t, r); await API.loadBoard();
     $('#pasteAny').value = ''; $('#pastePrev').innerHTML = pasteHint; pending = null; if ($('#dPaste').open) $('#dPaste').close(); S.fresh = d.id; render(); S.fresh = null;
     if (before) toast(`${d.name} updated: ${before.points} → ${r.points}`); else celebrate(d, r); if (isNew) fetchIcons();
-  } catch(e) { toast(e.message || 'Could not save'); }
+  } catch(e) { toast(oops(e, "Couldn't save that result. Please try again.")); }
 }
 
 // A result for a game you don't have yet, with the game's address in it: learn the game, add it, then save.
@@ -1807,7 +1823,7 @@ $('#logText').addEventListener('input', logPreview);
 $('#logCancel').addEventListener('click', () => $('#dLog').close());
 $('#logDel').addEventListener('click', async () => {
   try { await API.deleteScore(logDef.id, logDay()); await Promise.all([API.loadBoard(), API.loadMyDates()]); $('#dLog').close(); render(); toast('Score deleted'); }
-  catch(e) { $('#logErr').textContent = e.message; }
+  catch(e) { $('#logErr').textContent = oops(e, "Couldn't delete that score. Please try again."); }
 });
 $('#fLog').addEventListener('submit', async e => {
   e.preventDefault(); const r = logResult();
@@ -1820,7 +1836,7 @@ $('#fLog').addEventListener('submit', async e => {
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
     await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
-  catch(err) { $('#logErr').textContent = err.message || 'Could not save'; }
+  catch(err) { $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
 });
 
 // ---------- Add a game ----------
@@ -2083,30 +2099,30 @@ function openAuth(sub, mode){
 $('#aCancel').addEventListener('click', () => $('#dAuth').close());
 $('#aGoogle').addEventListener('click', async () => {
   const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin + location.pathname } });
-  if (error) $('#aErr').textContent = error.message;
+  if (error) $('#aErr').textContent = oops(error, "Couldn't start Google sign-in. Please try again.");
 });
 $('#aForgot').addEventListener('click', async () => {
   const email = $('#aEmail').value.trim(); $('#aErr').className = 'err';
   if (!email) { $('#aErr').textContent = 'Enter your email above first.'; $('#aEmail').focus(); return; }
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo:location.origin + location.pathname });
-  if (error) $('#aErr').textContent = error.message; else { $('#aErr').className = 'err ok'; $('#aErr').textContent = 'If that email has an account, a reset link is on its way.'; }
+  if (error) $('#aErr').textContent = oops(error, "Couldn't send the reset email. Please try again."); else { $('#aErr').className = 'err ok'; $('#aErr').textContent = 'If that email has an account, a reset link is on its way.'; }
 });
 $('#fPw').addEventListener('submit', async e => {
   e.preventDefault(); const pw = $('#pwNew').value;
   if (pw.length < 6) { $('#pwErr').textContent = 'Use 6 or more characters.'; return; }
   const { error } = await sb.auth.updateUser({ password:pw });
-  if (error) $('#pwErr').textContent = error.message; else { $('#dPw').close(); toast('Password updated.'); }
+  if (error) $('#pwErr').textContent = oops(error, "Couldn't change your password. Please try again."); else { $('#dPw').close(); toast('Password updated.'); }
 });
 $('#fAuth').addEventListener('submit', async e => {
   e.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email:$('#aEmail').value.trim(), password:$('#aPass').value });
-  if (error) $('#aErr').textContent = error.message; else $('#dAuth').close();
+  if (error) $('#aErr').textContent = oops(error, "Couldn't sign you in. Please try again."); else $('#dAuth').close();
 });
 $('#aUp').addEventListener('click', async () => {
   const email = $('#aEmail').value.trim(), password = $('#aPass').value, name = $('#aName').value.trim().slice(0,40);
   if (!email || password.length < 6) { $('#aErr').textContent = 'Enter an email and a password of 6 or more characters.'; return; }
   const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ display_name:name || email.split('@')[0] }, emailRedirectTo:location.origin + location.pathname } });
-  if (error) $('#aErr').textContent = error.message;
+  if (error) $('#aErr').textContent = oops(error, "Couldn't create your account. Please try again.");
   else if (!data.session) { $('#aErr').className = 'err ok'; $('#aErr').textContent = 'Check your email to confirm, then come back and sign in.'; }
   else $('#dAuth').close();
 });
@@ -2121,12 +2137,12 @@ $('#outBtn').addEventListener('click', async () => { $('#dAcct').close(); await 
 $('#acNameSave').addEventListener('click', async () => {
   const n = $('#acName').value.trim().slice(0,40); if (!n) return;
   const { error } = await sb.from('profiles').update({ display_name:n }).eq('id', S.me.id);
-  if (error) { $('#acErr').textContent = error.message; return; }
+  if (error) { $('#acErr').textContent = oops(error, "Couldn't save your name. Please try again."); return; }
   S.me.display_name = n; S.people[S.me.id] = n; render(); $('#acErr').className = 'err ok'; $('#acErr').textContent = 'Name saved.';
 });
 $('#acExport').addEventListener('click', async () => {
   try { const data = await API.exportData(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:'application/json' })); a.download = `daily-stack-data-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); }
-  catch(e) { $('#acErr').textContent = e.message; }
+  catch(e) { $('#acErr').textContent = oops(e, "Couldn't download your data. Please try again."); }
 });
 const confirmed = () => { if ($('#acConfirm').value.trim() === 'DELETE') return true; $('#acErr').className = 'err'; $('#acErr').textContent = 'Type DELETE in the box first.'; $('#acConfirm').focus(); return false; };
 $('#acWipe').addEventListener('click', async () => {
@@ -2134,12 +2150,12 @@ $('#acWipe').addEventListener('click', async () => {
   try {
     if (!LIVE) { try { localStorage.removeItem(Demo.key); } catch(e) {} location.reload(); return; }
     await API.rpc('delete_my_data', {}); await boot(); $('#dAcct').close(); toast('Your scores, games and group memberships were deleted.');
-  } catch(e) { $('#acErr').textContent = e.message; }
+  } catch(e) { $('#acErr').textContent = oops(e, "Couldn't delete your data. Please try again."); }
 });
 $('#acDelete').addEventListener('click', async () => {
   if (!confirmed()) return;
   try { await API.rpc('delete_my_account', {}); $('#dAcct').close(); await sb.auth.signOut(); toast('Your account was deleted.'); }
-  catch(e) { $('#acErr').textContent = e.message; }
+  catch(e) { $('#acErr').textContent = oops(e, "Couldn't delete your account. Please try again."); }
 });
 
 // ---------- Friends: add people directly with your friend link ----------
@@ -2150,7 +2166,7 @@ async function openFriends(){
   renderFriendList(); if (!$('#dFriend').open) $('#dFriend').showModal();
   if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friend links are off. They work on the live site.'; return; }
   try { $('#frLink').value = friendLink(await API.rpc('my_friend_code', {})); }
-  catch(e) { $('#frLink').value = ''; $('#frErr').textContent = /my_friend_code|function/i.test(e.message || '') ? 'Friends need the latest schema.sql. Run it in Supabase, then try again.' : e.message; }
+  catch(e) { $('#frLink').value = ''; $('#frErr').textContent = oops(e, "Friend links aren't available right now. Please try again later."); }
 }
 function renderFriendList(){
   const ids = S.direct || [];
@@ -2162,7 +2178,7 @@ $('#frList').addEventListener('click', async e => {
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
   if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friends can\'t be removed.'; return; }
   try { await API.rpc('remove_friend', { other:b.dataset.unfriend }); await API.loadBoard(); render(); renderFriendList(); toast('Friend removed'); }
-  catch(err) { $('#frErr').className = 'err'; $('#frErr').textContent = err.message; }
+  catch(err) { $('#frErr').className = 'err'; $('#frErr').textContent = oops(err, "Couldn't remove that friend. Please try again."); }
 });
 async function copyFriendLink(){
   if (!/^https?:/.test($('#frLink').value)) return;
@@ -2209,7 +2225,7 @@ async function groupAction(fn, args, msg){
   if (!LIVE) { $('#invErr').className = 'note'; $('#invErr').textContent = 'This is the demo, so groups are off. They work on the live site.'; return; }
   $('#invErr').textContent = '';
   try { const g = await API.rpc(fn, args); if (g?.id) { S.group = g.id; store.set('dgd_group', g.id); } await API.loadBoard(); render(); toast(msg(g)); openGroups(); }
-  catch(e) { $('#invErr').textContent = e.message; }
+  catch(e) { $('#invErr').textContent = oops(e, "That didn't work. Please try again."); }
 }
 $('#joinBtn').addEventListener('click', () => { const c = $('#joinCode').value.trim(); if (c) groupAction('join_group', { code:c }, g => `You joined ${g.name}`); });
 $('#newBtn').addEventListener('click', () => groupAction('create_group', { gname:$('#newGrp').value.trim() }, g => `${g.name} created. Share the invite with friends.`));
@@ -2257,11 +2273,11 @@ async function handleInvite(){
 async function doFriend(quiet){
   try { const rows = await API.rpc('add_friend', { code:joinCode }), f = rows && rows[0]; S.group = 'friends'; store.set('dgd_group', 'friends'); store.set('dgd_friend', null);
     await API.loadBoard(); render(); toast(`You and ${f?.name || 'your friend'} are now friends`); $('#dJoin').open && $('#dJoin').close(); }
-  catch(e) { store.set('dgd_friend', null); if (quiet) toast(e.message); else $('#jErr').textContent = e.message; }
+  catch(e) { store.set('dgd_friend', null); const m = oops(e, "Couldn't add your friend. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
 async function doJoin(quiet){
   try { const g = await API.rpc('join_group', { code:joinCode }); S.group = g.id; store.set('dgd_group', g.id); store.set('dgd_join', null); await API.loadBoard(); render(); toast(`You joined ${g.name}`); $('#dJoin').open && $('#dJoin').close(); }
-  catch(e) { if (quiet) toast(e.message); else $('#jErr').textContent = e.message; }
+  catch(e) { const m = oops(e, "Couldn't join the group. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
 $('#jYes').addEventListener('click', () => { if (S.me) (joinKind === 'friend' ? doFriend : doJoin)(false); else { $('#dJoin').close(); openAuth(joinKind === 'friend' ? 'Make an account (or sign in) and you\'ll be friends straight away.' : 'Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
 $('#jNo').addEventListener('click', () => { store.set('dgd_join', null); store.set('dgd_friend', null); $('#dJoin').close(); });
@@ -2274,14 +2290,14 @@ async function boot(){
   try {
     if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; }
     await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons();
-  } catch(e) { console.error(e); if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : (e.message || 'Something went wrong')); render(); }
+  } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
 window.DGD_DEBUG = { gameDef, detectPreset, matchPaste, PRESETS, headToHead, halfGames, S, render, ruleFromShare, catKey, guessName, presetForUrl, learnFrom };
 render();
 // Setup guard: a secret key in the page would give every visitor full access to the database.
 const badKey = (() => { const k = String(CFG.supabaseAnonKey || ''); if (/^sb_secret_/i.test(k)) return true; try { return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role === 'service_role'; } catch(e) { return false; } })();
-if (LIVE && badKey) { console.error('Daily Stack: supabaseAnonKey is a SECRET key. Replace it with the publishable (or anon public) key, and rotate the secret key in Supabase.'); S.failed = true; render(); toast('Setup error: this site has the wrong Supabase key. See the browser console.'); }
+if (LIVE && badKey) { console.error('Daily Stack: supabaseAnonKey is a SECRET key. Replace it with the publishable (or anon public) key, and rotate the secret key in Supabase.'); S.failed = true; render(); toast("Daily Stack isn't available right now. Please try again later."); }
 else if (LIVE) {
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
