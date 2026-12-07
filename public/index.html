@@ -1226,9 +1226,11 @@ function resultProblem(gid, raw, day, quiet){
 }
 
 // ---------- Friends ranking ----------
-// On each day's puzzle of a game, everyone in the group who played it is compared with everyone else who did:
-// 1 point for each person you beat, half a point for a tie. A game only counts on a day when enough of the group
-// played it, so a game only you play can't earn points. "Just played" results have nothing to compare and don't count.
+// Total points out of the counted games: a game counts on a day when enough of the group played it (so a game only
+// you play can't earn points). Each counted game is worth up to 100, and your total is the sum of your 0-100 scores
+// on them. Everyone's out of the same maximum (100 × counted games), so a counted game you skip scores 0.
+// "Just played" results have no score to compare and count as 0. Rank: highest total first.
+// We still work out who beat whom on each puzzle (shown in a player's details, and "wins" break ties).
 // Two results on the same puzzle are compared on what actually happened (tries, time, strokes, share of the points),
 // not on each player's own 0-100 conversion, so changing your own tile's target can't win a head-to-head.
 // Results read under different kinds of rule aren't comparable and are skipped; older scores fall back to points.
@@ -1240,7 +1242,7 @@ const official = x => x.official != null ? !!x.official : !isTyped(x.raw);
 const cmpable = (x, y) => !(x.kind && y.kind && x.kind !== y.kind);
 const versus = (x, y) => { const a = x.kind && y.kind && x.cmp != null && y.cmp != null ? [x.cmp, y.cmp] : [x.points, y.points]; return a[0] > a[1] ? 1 : a[0] < a[1] ? -1 : 0; };
 function headToHead(ids, since, only, until, allow){
-  const need = needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null);
+  const need = needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, tot:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null), slots = [];
   S.scores.forEach(x => { if (!per[x.user_id] || x.puzzle_date < since || (until && x.puzzle_date > until) || (only && x.game_id !== only) || (allow && !allow.has(x.game_id))) return; (buckets[x.game_id + '|' + x.puzzle_date] ||= []).push(x); });
   Object.values(buckets).forEach(b => {
     const real = b.filter(x => x.detail !== 'played' && official(x)), gid = b[0].game_id;
@@ -1249,16 +1251,17 @@ function headToHead(ids, since, only, until, allow){
     b.filter(x => x.detail === 'played').forEach(x => per[x.user_id].solo.push({ x, why:'played' }));
     b.filter(x => x.detail !== 'played' && !official(x)).forEach(x => per[x.user_id].solo.push({ x, why:'typed' }));
     if (real.length < need) { real.forEach(x => per[x.user_id].solo.push({ x, why:real.length < 2 ? 'alone' : 'few' })); return; }
-    gs.days++;
+    gs.days++; slots.push({ gid, day:b[0].puzzle_date, name:b[0].game_name || 'Game', who:new Set(real.map(x => x.user_id)) });
     real.forEach(x => {
       const o = real.filter(y => y !== x && cmpable(x, y)), vs = y => versus(x, y);
       const beat = o.filter(y => vs(y) > 0).map(y => y.user_id), lost = o.filter(y => vs(y) < 0).map(y => y.user_id), tied = o.filter(y => vs(y) === 0).map(y => y.user_id);
       const pts = beat.length + tied.length / 2, p = per[x.user_id];
-      p.pts += pts; p.n++; if (!lost.length && !tied.length) p.wins++;
+      p.pts += pts; p.tot += +x.points || 0; p.n++; if (!lost.length && !tied.length) p.wins++;
       p.ents.push({ x, pts, beat, lost, tied });
     });
   });
-  return { per, games, need };
+  Object.values(per).forEach(p => { p.missed = slots.filter(s => !s.who.has(p.id)); });
+  return { per, games, need, slots, max:slots.length * 100 };
 }
 // A game definition for any game id: your tile, a friend's tile, a preset, or just its name.
 function defFor(gid, name){
@@ -1289,17 +1292,17 @@ function renderBoard(){
   $('#gameSel').hidden = !shared.length; $('#filters').hidden = sel.hidden && !shared.length;
   $('#gameSel').innerHTML = `<option value="">All games</option>` + shared.map(g => `<option value="${esc(g.id)}" ${g.id === S.game ? 'selected' : ''}>${esc(defFor(g.id, g.name).name)} only</option>`).join('');
   const H = headToHead(ids, since, S.game, null, allow);
-  $('#rankNote').textContent = grp ? `Everyone in ${S.groups.find(g => g.id === S.group)?.name || 'this group'} is compared, friends or not: 1 point for each member you beat on the same puzzle, ½ for a tie. Only results pasted from the game count. A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it. Tap a name for details.` : `1 point for every friend you beat on the same puzzle, ½ for a tie. Only results pasted from the game count.${fr ? ` Only games at least half of you play count here (${half.need} of ${half.people}).` : ''} A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it. Tap a name for details.`;
+  $('#rankNote').textContent = grp ? `Everyone in ${S.groups.find(g => g.id === S.group)?.name || 'this group'} is ranked, friends or not: your scores out of 100 added up across the counted games${H.slots.length ? ` (${H.slots.length} so far, so up to ${H.max} points)` : ''}. A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it, and a counted game you skip scores 0. Only results pasted from the game count. Tap a name for details.` : `Your scores out of 100 added up across the counted games${H.slots.length ? ` (${H.slots.length} so far, so up to ${H.max} points)` : ''}. A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it${fr ? `, and only games at least half of you play count here (${half.need} of ${half.people})` : ''}. A counted game you skip scores 0. Only results pasted from the game count. Tap a name for details.`;
   const rows = ids.map(id => ({ ...H.per[id], person:S.people[id] || 'Former member', name:(S.people[id] || 'Former member') + (id === S.me.id ? ' (you)' : '') }));
-  const ranked = rows.filter(r => r.n).sort((a,b) => b.pts - a.pts || b.wins - a.wins || a.person.localeCompare(b.person));
+  const ranked = rows.filter(r => r.n).sort((a,b) => b.tot - a.tot || b.wins - a.wins || a.person.localeCompare(b.person)), M = H.max, C = H.slots.length;
   const unranked = rows.filter(r => !r.n).sort((a,b) => b.solo.length - a.solo.length);
-  lbRows = Object.fromEntries(rows.map(r => [r.id, r]));
+  lbRows = Object.fromEntries(rows.map(r => [r.id, { ...r, max:H.max, count:H.slots.length }]));
   const me = r => r.id === S.me.id, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const sub = r => `${pl(r.n, 'head-to-head')} · ${pl(r.wins, 'win')}`;
+  const sub = r => `${r.n} of ${C} played · ${pl(r.wins, 'win')}`;
   const ORD = ['1st','2nd','3rd'], MED = ['#f5c542','#cfd5dd','#e0a36a'];
   const podium = ranked.length >= 3 ? ranked.slice(0,3) : [];
-  const pod = (r, i) => `<button type="button" class="pod p${i+1}${me(r) ? ' me' : ''}" data-player="${esc(r.id)}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.person)}">${esc(initials(r.person))}<span class="medal" style="background:${MED[i]}">${i+1}</span></span><span class="nm"><span class="sr">${ORD[i]}: </span>${esc(r.name)}</span><span class="step">${fmtP(r.pts)}<small class="u"> pts</small></span></button>`;
-  const row = (r, rank) => `<button type="button" class="row${me(r) ? ' me' : ''}" data-player="${esc(r.id)}"><span class="rk">${rank || '–'}</span>${avatar(r.person)}<span><b>${esc(r.name)}</b><small>${r.n ? sub(r) : r.solo.length ? `${pl(r.solo.length, 'result')}, none shared yet` : `No games ${S.period === 1 ? 'today' : 'yet'}`}</small></span><span class="pv">${r.n ? `${fmtP(r.pts)}<small>pts</small>` : '<span class="note">–</span>'}</span></button>`;
+  const pod = (r, i) => `<button type="button" class="pod p${i+1}${me(r) ? ' me' : ''}" data-player="${esc(r.id)}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.person)}">${esc(initials(r.person))}<span class="medal" style="background:${MED[i]}">${i+1}</span></span><span class="nm"><span class="sr">${ORD[i]}: </span>${esc(r.name)}</span><span class="step">${fmtP(r.tot)}<small class="u"> of ${M}</small></span></button>`;
+  const row = (r, rank) => `<button type="button" class="row${me(r) ? ' me' : ''}" data-player="${esc(r.id)}"><span class="rk">${rank || '–'}</span>${avatar(r.person)}<span><b>${esc(r.name)}</b><small>${r.n ? sub(r) : r.solo.length ? `${pl(r.solo.length, 'result')}, none shared yet` : `No games ${S.period === 1 ? 'today' : 'yet'}`}</small></span><span class="pv">${r.n ? `${fmtP(r.tot)}<small>of ${M}</small>` : '<span class="note">–</span>'}</span></button>`;
   lb.innerHTML = (podium.length ? `<div class="podium">${podium.map(pod).join('')}</div>` : '')
     + (ranked.length > podium.length ? `<div class="rows">${ranked.slice(podium.length).map((r,i) => row(r, i + 1 + podium.length)).join('')}</div>` : '')
     + (unranked.length && ranked.length ? `<p class="lbhead">No shared games ${S.period === 1 ? 'today' : 'in this period'}</p>` : '') + (unranked.length ? `<div class="rows">${unranked.map(r => row(r, '')).join('')}</div>` : '')
@@ -1328,11 +1331,11 @@ function renderRules(){
   $('#rules').innerHTML = `<ol>
     <li><b>Each game gets a score out of 100</b><span class="note">Your result is turned into a score from 0 to 100. Every extra try costs the same: Wordle 1/6 is 100, 2/6 is 83, 3/6 is 67, 4/6 is 50, 5/6 is 33, 6/6 is 17 and a miss is 0. A time twice your target scores 50, and golf at even par is 50 (15 per stroke under or over). Tap any score to see the maths.</span></li>
     <li><b>Scores learn from everyone</b><span class="note">The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more results, it's purely how you rank. So a great round on an easy course doesn't automatically get 100, and every game's scale gets fairer as more people play.</span></li>
-    <li><b>Leaderboard points: beat your friends</b><span class="note">On each day's puzzle, you're compared with everyone who played the same game: <b style="display:inline">1 point for each friend you beat, ½ for a tie</b>. You're compared on what actually happened (tries, time, strokes against that day's par), not on the score out of 100.</span></li>
-    <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
-    <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same points, friends or not, and every game counts there. Join with an invite link or code. The person who started the group can remove members.</span></li>
+    <li><b>Leaderboard: total points out of the counted games</b><span class="note">Every counted game is worth up to 100 points, and your total adds up your scores on them, shown as <b style="display:inline">total of maximum</b> (for example 245 of 400 for 4 counted games). Everyone in the board has the same maximum, so a counted game you skip scores 0.</span></li>
+    <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing and doesn't raise the maximum. Each day's puzzle is its own counted game. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
+    <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same total points, friends or not, and every game counts there. Join with an invite link or code. The person who started the group can remove members.</span></li>
     <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
-    <li><b>Ranking</b><span class="note">Most points first, then most wins (days you beat everyone). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
+    <li><b>Ranking</b><span class="note">Highest total first. Ties go to most wins (puzzles where you beat everyone who played). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
   </ol>`;
 }
 function renderCounts(H, ids, half){
@@ -1354,13 +1357,14 @@ function detailHtml(r){
   const ents = r.ents.slice().sort((a,b) => b.x.puzzle_date.localeCompare(a.x.puzzle_date)), names = ids => esc(listNames(ids));
   const flags = x => `${isLate(x) ? '<span class="flag">logged late</span>' : ''}${x.edited_at ? '<span class="flag">edited</span>' : ''}`;
   const why = { alone:'nobody else in the group played it that day', few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count' };
-  return (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(e.x.puzzle_date))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!e.pts ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(e.pts)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
+  return (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(e.x.puzzle_date))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!+e.x.points ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(+e.x.points || 0)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
+    + (r.missed?.length ? `<p class="lbhead" style="margin-left:0">Counted, not played (0 points)</p>` + r.missed.slice().sort((a,b) => b.day.localeCompare(a.day)).map(s => `<div class="ent"><div class="l1"><b>${esc(defFor(s.gid, s.name).name)}</b><span class="note">${esc(dayLabel(s.day))}</span><span class="h2p zero">+0</span></div><p class="vs">${s.who.size} of you played it that day${r.solo.some(o => o.x.game_id === s.gid && o.x.puzzle_date === s.day) ? ', but this result had no score to compare' : ''}</p></div>`).join('') : '')
     + (r.solo.length ? `<p class="lbhead" style="margin-left:0">Didn't count</p>` + r.solo.sort((a,b) => b.x.puzzle_date.localeCompare(a.x.puzzle_date)).map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(why[s.why])}</p></div>`).join('') : '');
 }
 function openPlayer(id){
   const r = lbRows[id]; if (!r) return;
   $('#exTitle').textContent = r.name;
-  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel').selectedOptions[0]?.textContent || '') : ''}: <b>${fmtP(r.pts)} points</b> from ${r.n} head-to-head${r.n === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'}.</p>` + detailHtml(r);
+  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel').selectedOptions[0]?.textContent || '') : ''}: <b>${fmtP(r.tot)} of ${r.max} points</b>. Played ${r.n} of ${r.count} counted game${r.count === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'} (best of everyone on the day).</p>` + detailHtml(r);
   if ($('#dExplain').open) $('#dExplain').close(); $('#dExplain').showModal();
 }
 $('#lb').addEventListener('click', e => { const b = e.target.closest('[data-player]'); if (b) openPlayer(b.dataset.player); });
@@ -1370,12 +1374,12 @@ let recapText = '';
 function renderRecap(){
   const y = daysAgo(1), ids = S.members[S.group] || [], g = S.groups.find(x => x.id === S.group);
   if (!g || ids.length < 2) { $('#recap').innerHTML = ''; recapText = ''; return; }
-  const H = headToHead(ids, y, '', y), per = ids.map(id => H.per[id]).filter(p => p.n).sort((a,b) => b.pts - a.pts || b.wins - a.wins);
+  const H = headToHead(ids, y, '', y), per = ids.map(id => H.per[id]).filter(p => p.n).sort((a,b) => b.tot - a.tot || b.wins - a.wins);
   const xs = S.scores.filter(x => x.puzzle_date === y && ids.includes(x.user_id) && x.detail !== 'played' && official(x));
   if (!per.length) { $('#recap').innerHTML = ''; recapText = ''; return; }
   const cap = s => s[0].toUpperCase() + s.slice(1), top = per[0], best = xs.slice().sort((a,b) => b.points - a.points)[0];
   const played = new Set(xs.map(x => x.user_id)).size;
-  const line1 = `${cap(who(top.id))} won ${new Date(y + 'T12:00').toLocaleDateString(undefined, { weekday:'long' })} with ${fmtP(top.pts)} point${top.pts === 1 ? '' : 's'} from ${top.n} shared game${top.n === 1 ? '' : 's'}.`;
+  const line1 = `${cap(who(top.id))} won ${new Date(y + 'T12:00').toLocaleDateString(undefined, { weekday:'long' })} with ${fmtP(top.tot)} of ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}.`;
   const line2 = `${played} of ${ids.length} played. Best result: ${who(best.user_id) === 'you' ? 'your' : who(best.user_id) + "'s"} ${best.game_name || 'game'} (${best.detail || 'score ' + best.points}).`;
   recapText = `${CFG.siteName || 'Daily Game Stack'} · ${g.name} · ${dayLabel(y)}\n${line1}\n${line2}`;
   $('#recap').innerHTML = `<div class="recap"><b>Yesterday in ${esc(g.name)}</b><p>${esc(line1)} ${esc(line2)}</p><button type="button" id="recapShare">Share recap</button></div>`;
@@ -1405,7 +1409,7 @@ function renderFriends(){
   const recs = fg.filter(m => !mine.has(m.id) && !(featOn && (m.id === featId || catKey(m.d.url || '') === catKey(FEAT.url)))).slice(0, 6), feat = featOn && !mine.has(featId) && !active().some(g => hostOf(gameDef(g).url) === hostOf(FEAT.url)) ? defFor(featId) : null;
   const featImg = safeUrl(FEAT.image);
   let html = feat ? `<div class="card rec feat" style="--gc:${feat.shade}">${featImg ? `<span class="gpic" aria-hidden="true" style="--gc:${feat.shade}"><img class="ok" src="${esc(featImg)}" alt="" onerror="this.remove()"></span>` : gpic(feat)}<div class="t"><span><span class="tag">${esc(FEAT.label || 'Featured')}</span></span><b>${esc(feat.name)}</b><span class="note">${esc(FEAT.blurb || '')} · Sponsored</span></div><button type="button" class="pri" data-fadd="${esc(featId)}">Add<span class="sr"> ${esc(feat.name)}</span></button></div>` : '';
-  html += recs.map(m => `<div class="card rec" style="--gc:${m.d.shade}">${gpic(m.d)}<div class="t"><b>${esc(m.d.name)}</b><span class="note">${names(m.players)} play${m.players.size === 1 && !m.players.has(S.me?.id) ? 's' : ''} this</span><span class="gain">+${m.players.size} head-to-head${m.players.size === 1 ? '' : 's'} a day</span></div><button type="button" class="pri" data-fadd="${esc(m.id)}">Add<span class="sr"> ${esc(m.d.name)}</span></button></div>`).join('');
+  html += recs.map(m => `<div class="card rec" style="--gc:${m.d.shade}">${gpic(m.d)}<div class="t"><b>${esc(m.d.name)}</b><span class="note">${names(m.players)} play${m.players.size === 1 && !m.players.has(S.me?.id) ? 's' : ''} this</span><span class="gain">Counts on your leaderboard</span></div><button type="button" class="pri" data-fadd="${esc(m.id)}">Add<span class="sr"> ${esc(m.d.name)}</span></button></div>`).join('');
   if (!recs.length) {
     const pops = PRESETS.filter(p => !mine.has(p.id) && p.id !== featId).slice(0, fids.length ? 0 : 4).map(p => defFor(p.id));
     html += pops.map(d => `<div class="card rec" style="--gc:${d.shade}">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><span class="note">Popular daily game</span></div><button type="button" data-fadd="${esc(d.id)}">Add<span class="sr"> ${esc(d.name)}</span></button></div>`).join('');
@@ -1415,7 +1419,7 @@ function renderFriends(){
   $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?')).join('')}</div>${mine.has(m.id) ? '<span class="have">✓ You play it</span>' : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
     : `<div class="empty-lb"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No friends here yet. Invite a few and you'll see what they play.</div>`;
   const sharedN = active().filter(g => fg.some(m => m.id === g.game_id)).length;
-  $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0 0 16px">Only shared games count on the leaderboard, and every friend who plays the same game adds a head-to-head each day.</p><button type="button" class="wide inv" data-invite style="margin-top:0">+ Invite a friend</button>`;
+  $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0 0 16px">Only shared games count on the leaderboard. Each one is worth up to 100 points a day, and skipping a counted game scores 0.</p><button type="button" class="wide inv" data-invite style="margin-top:0">+ Invite a friend</button>`;
 }
 async function addFriendGame(gid){
   if (LIVE && !S.me) return openAuth();
@@ -1607,9 +1611,9 @@ function explainStat(kind){
   const mine = myScores(), list = kind === 'week' ? mine.filter(x => x.puzzle_date >= daysAgo(6)) : mine.filter(x => x.puzzle_date === today());
   let html;
   if (kind === 'streak') { const si = streakInfo(); html = `<p>Days in a row with at least one score. Today doesn't break it until the day is over. Current streak: <b>${si.streak} day${si.streak===1?'':'s'}</b>${si.today ? '' : ' (play today to keep it going)'}.</p><p><b>Streak freezes:</b> you earn one for every 7 days in a row, and can save up to 2. If you miss a day, a saved freeze is used automatically and your streak carries on.</p><p>Freezes saved: <b>${si.freezes}</b>${si.used.length ? `. Used recently: ${si.used.map(dayLabel).map(esc).join(', ')}` : ''}.</p>`; }
-  else if (kind === 'rank') html = `<p>The leaderboard ranks you <b>against your friends, game by game</b>.</p><p>On each day's puzzle, everyone in the group who played it is compared. You get <b>1 point for every friend you beat</b> and <b>½ for a tie</b>. Only results pasted from the game count; typed-in scores stay on your own tiles.</p><div class="math">Wordle: you 2/6, Maya 3/6, Jordan 4/6<br>You +2 · Maya +1 · Jordan 0</div><p>A game only counts on a day when ${allMode() ? '<b>everyone in the group</b> played it' : `at least <b>${needPlayers([])} people</b> in the group played it`}, so a game only you play can't win you points. Points add up across every shared game in the period.</p><p>The more of you play the same games, the more points are up for grabs. Each game's own scoring (tries, time, points) decides who beat whom. "Just played" results have nothing to compare, so they don't count.</p><p>Tap anyone to see each head-to-head and the exact result they pasted. Scores logged more than a day late, or edited, are flagged.</p>`;
+  else if (kind === 'rank') html = `<p>The leaderboard shows your <b>total points out of the counted games</b>.</p><p>A game counts on a day when ${allMode() ? '<b>everyone in the group</b> played it' : `at least <b>${needPlayers([])} people</b> in the group played it`}. Each counted game is worth up to 100, and your total adds up your scores out of 100 on them. Only results pasted from the game count; typed-in scores stay on your own tiles.</p><div class="math">4 counted games, so up to 400<br>You 83 + 67 + 90 + 0 (skipped) = 240 of 400</div><p>Everyone has the same maximum, so a counted game you skip scores 0, and a game only you play doesn't count at all. "Just played" results have no score, so they count as 0. Ties go to whoever beat everyone on the most puzzles.</p><p>Tap anyone to see each counted game, who they beat and the exact result they pasted. Scores logged more than a day late, or edited, are flagged.</p>`;
   else if (!list.length) html = `<p>No scores ${kind === 'week' ? 'in the last 7 days' : 'yet today'}. ${kind === 'today' ? 'A day without games simply scores 0.' : ''}</p>`;
-  else { const tot = list.reduce((a,x) => a + x.points, 0); html = `<div class="math">${list.map(x => `${esc(x.game_name || 'Game')} ${x.points}`).join(' + ')} = <b>${tot}</b></div><p class="note">This is your own total. The leaderboard compares you with friends game by game instead.</p>`; }
+  else { const tot = list.reduce((a,x) => a + x.points, 0); html = `<div class="math">${list.map(x => `${esc(x.game_name || 'Game')} ${x.points}`).join(' + ')} = <b>${tot}</b></div><p class="note">This is your own total. The leaderboard adds up only the games that count for your friends or group.</p>`; }
   if (kind === 'today' || kind === 'week') html += `<p class="note">Every game scores 0 to 100, and your daily score adds them up. Tap any score to see its sum.</p>`;
   $('#exTitle').textContent = kind === 'week' ? 'Last 7 days' : kind === 'streak' ? 'Day streak' : kind === 'rank' ? 'How ranking works' : "Today's score";
   $('#exBody').innerHTML = html; $('#dExplain').showModal();
