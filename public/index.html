@@ -307,6 +307,25 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .avs.sm .av{width:28px;height:28px;font-size:11px;margin-left:-8px;box-shadow:0 0 0 2px var(--surf)}.avs.sm .av:first-child{margin-left:0}
 .have{font-size:var(--t1);font-weight:700;color:var(--good);white-space:nowrap;min-width:72px;text-align:right}
 .lsub{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 0}
+/* friends: requests, search, badges */
+.nbadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:var(--on);font:800 12px/20px var(--font);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+.nbadge[hidden]{display:none}
+.railnav .nbadge{margin-left:auto}
+.tabbar button{position:relative}.tabbar .nbadge{position:absolute;top:2px;left:calc(50% + 6px)}
+.lr .acts2{display:flex;gap:8px;flex:none;align-items:center}
+.lr .acts2 button{min-width:0}
+.lr .t .un{color:var(--mut);font-weight:500}
+.lr .link{font-size:var(--t2);color:var(--mut);flex:none}
+.lr .link.danger{color:var(--red)}
+.lr .state{font-size:var(--t1);font-weight:700;color:var(--mut);white-space:nowrap}
+.lr .state.ok{color:var(--good)}
+.lgap{margin-top:8px}
+#frRes .lr{min-height:60px}
+#frRes:empty{display:none}
+#frRes{margin-top:4px}
+.frme{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:12px 0 0;font-size:var(--t2);color:var(--mut)}
+.frme b{color:var(--ink)}
+@media(max-width:419px){.lr .acts2 .link{padding:0 2px}}
 @media(max-width:479px){.lr .avs{display:none}}
 .side .card.pad24{padding:24px}
 .rules ol{margin:0;padding-left:20px;display:grid;gap:12px;font-size:var(--t2)}
@@ -540,7 +559,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <nav class="railnav" aria-label="Pages">
     <a href="#games" data-nav="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Games</a>
     <a href="#leaderboard" data-nav="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg>Leaderboard</a>
-    <a href="#friends" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg>Friends</a>
+    <a href="#friends" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg>Friends<span class="nbadge" data-reqn hidden></span></a>
     <a href="#me" data-nav="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
   </nav>
   <div class="who" id="who"></div>
@@ -629,7 +648,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <footer class="foot" id="foot"></footer>
 </div></div>
 <button type="button" class="pri big fab" id="logAny" hidden>Log a result</button>
-<nav class="tabbar" id="tabbar" aria-label="Pages" hidden><button type="button" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Games</span></button><button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg><span>Leaderboard</span></button><button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg><span>Friends</span></button><button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Pages" hidden><button type="button" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Games</span></button><button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg><span>Leaderboard</span></button><button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg><span>Friends</span><span class="nbadge" data-reqn hidden></span></button><button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button></nav>
 
 <dialog id="dPaste" aria-labelledby="pasteH"><form id="fPaste">
   <div class="dh"><h2 id="pasteH">Log a result</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
@@ -755,13 +774,20 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p class="note" id="leaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept. Tap again to leave.</p></div>
 </form></dialog>
 
-<dialog id="dFriend" aria-labelledby="frH"><form>
+<dialog id="dFriend" aria-labelledby="frH"><form id="fFriend">
   <div class="dh"><h2 id="frH">Add friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
-  <p class="note" style="margin:0 0 16px">Send your friend link to anyone. When they open it, you're friends: you're both on each other's <b>Friends</b> leaderboard. Groups are separate.</p>
-  <button type="button" class="pri big wide" id="frShare">Share my friend link</button>
+  <p class="note" style="margin:0 0 16px">Your friends list is your own. Send a request, and once they accept you're on each other's <b>Friends</b> leaderboard.</p>
+  <label for="frQ">Find someone by username or name</label>
+  <input id="frQ" type="search" placeholder="Username or name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="search">
+  <div id="frRes" aria-live="polite"></div>
+  <p class="lsub" style="margin-top:24px">Or send your friend link</p>
+  <button type="button" class="pri big wide" id="frShare" style="margin-top:12px">Share my friend link</button>
   <div class="linkrow"><label for="frLink" class="sr">Your friend link</label><input id="frLink" readonly><button type="button" id="frCopy">Copy</button></div>
+  <p class="frme"><span>Username <b id="frUser">…</b> <button type="button" class="link" id="frUserEdit">Change</button></span><span>Friend code <b class="code" id="frCode">…</b></span></p>
+  <div class="inline lgap" id="frUserWrap" hidden><label for="frUserIn" class="sr">New username</label><input id="frUserIn" maxlength="20" placeholder="new_username" autocapitalize="none" autocomplete="off" spellcheck="false"><button type="button" id="frUserSave">Save</button></div>
+  <p class="lsub" style="margin-top:24px">Got a friend's code?</p>
+  <div class="inline lgap"><label for="frCodeIn" class="sr">Friend code</label><input id="frCodeIn" placeholder="10-letter code" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" id="frCodeBtn">Send request</button></div>
   <div class="err" id="frErr"></div>
-  <p class="lsub">Friends you've added</p><div id="frList"></div>
   <p style="margin:8px 0 0"><button type="button" class="link" id="frGroups">Groups are separate: start one, or join with a code</button></p>
 </form></dialog>
 
@@ -954,12 +980,18 @@ const API = {
   async loadBoard(){
     const since = daysAgo(29);
     if (!LIVE) {
-      S.groups = [FRIENDS, { id:'demo', name:'Sample group', invite_code:'DEMO234XYZ', owner:'me' }]; S.direct = ['f0','f1','f2','f3'];
-      S.members = { friends:['me','f0','f1','f2','f3'], demo:['me','f0','f1','f2'] }; S.people = { me:'Me', f0:'Maya', f1:'Jordan', f2:'Priya', f3:'Sam' };
+      const fx = FR.st(), pr = id => ({ id, name:DEMO_PEOPLE[id][0], username:DEMO_PEOPLE[id][1] });
+      S.groups = [FRIENDS, { id:'demo', name:'Sample group', invite_code:'DEMO234XYZ', owner:'me' }]; S.direct = fx.friends.slice();
+      S.members = { friends:['me', ...S.direct], demo:['me','f0','f1','f2'] };
+      S.people = { me:'Me', ...Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [n]]) => [id, n])) };
+      S.unames = Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [, u]]) => [id, u]));
+      S.reqIn = fx.in.map(pr); S.reqOut = fx.out.map(pr);
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
-    } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; }
+    } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
     else {
-      const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner').order('created_at'), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id')]);
+      const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner').order('created_at'), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
+      // Friend requests: received ones wait for your answer, sent ones for theirs (none if the database is older).
+      S.reqIn = (rq || []).filter(r => r.incoming); S.reqOut = (rq || []).filter(r => !r.incoming);
       if (e1 || e2) throw e1 || e2;
       S.friendsOff = !!e3; // schema.sql from before friends: everything else still works
       S.direct = (fr || []).map(f => f.friend_id);
@@ -968,12 +1000,14 @@ const API = {
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
       const [{ data:pr }, { data:sc, error }, { data:fg }] = await Promise.all([
-        sb.from('profiles').select('id,display_name').in('id', ids),
+        sb.from('profiles').select('id,display_name,username').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
         fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] })]);
       if (error) throw error;
       S.fgames = fg || [];
       S.people = Object.fromEntries((pr || []).map(p => [p.id, p.display_name]));
+      S.unames = Object.fromEntries((pr || []).filter(p => p.username).map(p => [p.id, p.username]));
+      [...S.reqIn, ...S.reqOut].forEach(r => { S.people[r.id] ||= r.name; if (r.username) S.unames[r.id] ||= r.username; });
       S.scores = sc || [];
     }
     if (!LIVE) S.members.friends = S.members.friends || [];
@@ -1320,7 +1354,7 @@ function renderBoard(){
   lb.innerHTML = (podium.length ? `<div class="podium">${podium.map(pod).join('')}</div>` : '')
     + (ranked.length > podium.length ? `<div class="rows">${ranked.slice(podium.length).map((r,i) => row(r, i + 1 + podium.length)).join('')}</div>` : '')
     + (unranked.length && ranked.length ? `<p class="lbhead">No shared games ${S.period === 1 ? 'today' : 'in this period'}</p>` : '') + (unranked.length ? `<div class="rows">${unranked.map(r => row(r, '')).join('')}</div>` : '')
-    + (rows.length < 2 ? `<div class="empty-lb">${fr ? 'No friends yet. Send your friend link to add someone, no group needed.' : 'Just you so far. Invite a friend to make it a race.'}</div>` : !ranked.length ? `<div class="empty-lb">No game has ${H.need}+ players ${S.period === 1 ? 'today' : 'in this period'} yet. Play the same games as your friends to start scoring.</div>` : '');
+    + (rows.length < 2 ? `<div class="empty-lb">${fr ? 'No friends yet. Add a friend: they show up here once they accept.' : 'Just you so far. Invite a friend to make it a race.'}</div>` : !ranked.length ? `<div class="empty-lb">No game has ${H.need}+ players ${S.period === 1 ? 'today' : 'in this period'} yet. Play the same games as your friends to start scoring.</div>` : '');
   renderCounts(H, ids, half);
   renderRecap();
 }
@@ -1348,6 +1382,7 @@ function renderRules(){
     <li><b>Scores learn from everyone</b><span class="note">The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more results, it's purely how you rank. So a great round on an easy course doesn't automatically get 100, and every game's scale gets fairer as more people play.</span></li>
     <li><b>Leaderboard: total points out of the counted games</b><span class="note">Every counted game is worth up to 100 points, and your total adds up your scores on them, shown as <b style="display:inline">total of maximum</b> (for example 245 of 400 for 4 counted games). Everyone in the board has the same maximum, so a counted game you skip scores 0.</span></li>
     <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing and doesn't raise the maximum. Each day's puzzle is its own counted game. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
+    <li><b>Friends</b><span class="note">Everyone has their own friends list. Someone is on your <b style="display:inline">Friends</b> board only after one of you sends a friend request and the other accepts. Being in the same group doesn't make you friends.</span></li>
     <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same total points, friends or not, and every game counts there. Join with an invite link or code, and anyone in the group can invite more people. The person who started the group can remove members.</span></li>
     <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
     <li><b>Ranking</b><span class="note">Highest total first. Ties go to most wins (puzzles where you beat everyone who played). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
@@ -1411,7 +1446,8 @@ function friendGames(){
   return Object.values(map).map(m => ({ ...m, d:defFor(m.id, m.name) })).sort((a,b) => b.players.size - a.players.size || b.recent - a.recent || a.d.name.localeCompare(b.d.name));
 }
 function renderFriends(){
-  const out = !S.ready || (LIVE && !S.me);
+  const out = !S.ready || (LIVE && !S.me), nreq = out ? 0 : (S.reqIn || []).length;
+  document.querySelectorAll('[data-reqn]').forEach(b => { b.textContent = nreq; b.hidden = !nreq; b.title = `${nreq} friend request${nreq === 1 ? '' : 's'}`; });
   if (out) { $('#recs').innerHTML = $('#fplay').innerHTML = $('#fstats').innerHTML = $('#fgroup').innerHTML = $('#fgroups').innerHTML = ''; return; }
   // Your groups: separate from friends. Tap one to open its leaderboard.
   { const gs = S.groups.filter(x => !x.virtual), pl = n => `${n} member${n === 1 ? '' : 's'}`;
@@ -1419,11 +1455,17 @@ function renderFriends(){
         return `<div class="lr gr">${avatar(x.name)}<div class="t"><b>${esc(x.name)}</b><small>${pl(n)}${by ? ' · ' + by : ''}</small></div><div class="gb"><button type="button" data-opengrp="${esc(x.id)}" data-mem="1" aria-label="${esc(x.name)} members">Members</button><button type="button" data-opengrp="${esc(x.id)}" aria-label="See the ${esc(x.name)} leaderboard">Board</button></div></div>`; }).join('')
       : `<p class="note" style="margin:16px 0">No groups yet. A group is its own leaderboard: everyone in it sees each other's scores, friends or not.</p>`)
       + `<div class="lr"><button type="button" class="wide" data-groups>${gs.length ? 'Start or join another group' : 'Start or join a group'}</button></div>`; }
-  { const g = S.groups.find(x => x.id === 'friends'), ids = g ? (S.members.friends || []) : [], t = today();
-    const row = id => { const n = S.scores.filter(x => x.user_id === id && x.puzzle_date === t).length, nm = id === S.me?.id ? (S.me.display_name || 'Me') + ' (you)' : who(id);
-      return `<div class="lr">${avatar(id === S.me?.id ? (S.me.display_name || 'Me') : who(id))}<div class="t"><b>${esc(nm)}</b><small>${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div></div>`; };
-    $('#fgroup').innerHTML = (ids.length > 1 ? `<p class="note" style="margin:12px 0 4px">${ids.length - 1} friend${ids.length === 2 ? '' : 's'}</p>` + [S.me?.id, ...ids.filter(id => id !== S.me?.id)].filter(id => id && ids.includes(id)).map(row).join('')
-      : `<p class="note" style="margin:16px 0">No friends yet. Send your friend link: when someone opens it, you're friends and on each other's Friends leaderboard.</p>`)
+  // Your friends: requests waiting for you first, then your friends, then requests you sent.
+  { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
+    const un = id => S.unames?.[id] ? `@${esc(S.unames[id])} · ` : '';
+    const row = id => { const n = S.scores.filter(x => x.user_id === id && x.puzzle_date === t).length;
+      return `<div class="lr">${avatar(who(id))}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends">Remove</button></div>`; };
+    const req = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}wants to be friends</small></div><div class="acts2"><button type="button" class="link" data-fdecline="${esc(r.id)}" aria-label="Decline ${esc(r.name || 'this')} request">Decline</button><button type="button" class="pri" data-faccept="${esc(r.id)}" aria-label="Accept ${esc(r.name || 'this')} request">Accept</button></div></div>`;
+    const sent = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}request sent</small></div><button type="button" class="link" data-fcancel="${esc(r.id)}" aria-label="Cancel your request to ${esc(r.name || 'them')}">Cancel</button></div>`;
+    $('#fgroup').innerHTML = (inc.length ? `<p class="lsub">Friend request${inc.length === 1 ? '' : 's'}</p>` + inc.map(req).join('') : '')
+      + (ids.length ? `<p class="lsub">${ids.length} friend${ids.length === 1 ? '' : 's'}</p>` + ids.map(row).join('')
+        : `<p class="note" style="margin:16px 0">No friends yet. Find people by username or name, or send your friend link. You're friends once they accept.</p>`)
+      + (out.length ? `<p class="lsub">Waiting for them to accept</p>` + out.map(sent).join('') : '')
       + `<div class="lr"><button type="button" class="wide" data-friends>+ Add a friend</button></div>`; }
   const fg = friendGames(), mine = new Set(active().map(g => g.game_id)), fids = friendIds();
   const names = set => esc(listNames([...set].slice(0, 3))) + (set.size > 3 ? ` and ${set.size - 3} more` : '');
@@ -2171,28 +2213,87 @@ $('#acDelete').addEventListener('click', async () => {
   catch(e) { $('#acErr').textContent = oops(e, "Couldn't delete your account. Please try again."); }
 });
 
-// ---------- Friends: add people directly with your friend link ----------
+// ---------- Friends: everyone has their own list. Request, accept, remove; find by username, name, code or link ----------
+// Demo only: sample people to find, and one request waiting, kept in this browser.
+const DEMO_PEOPLE = { f0:['Maya','maya'], f1:['Jordan','jordan_k'], f2:['Priya','priya'], f3:['Sam','sam'], f4:['Alex','alexr'], f5:['Chris','chris_p'], f6:['Taylor','taylor'] };
+const FR = {
+  st(){ return store.get('dgd_demo_fr', null) || { friends:['f0','f1','f2','f3'], in:['f4'], out:[], user:'me_demo' }; },
+  async call(fn, args = {}){
+    if (LIVE) return API.rpc(fn, args);
+    const x = this.st(), o = args.other, drop = (k, id) => x[k] = x[k].filter(i => i !== id);
+    const status = id => x.friends.includes(id) ? 'friend' : x.in.includes(id) ? 'incoming' : x.out.includes(id) ? 'sent' : 'none';
+    let r;
+    if (fn === 'search_people') { const q = String(args.q || '').toLowerCase().replace(/^@/, '').trim();
+      return q.length < 2 ? [] : Object.entries(DEMO_PEOPLE).filter(([, [n, u]]) => u.startsWith(q) || n.toLowerCase().includes(q)).map(([id, [n, u]]) => ({ id, name:n, username:u, status:status(id) })); }
+    if (fn === 'request_friend') { if (x.in.includes(o)) { drop('in', o); x.friends.push(o); r = 'friend'; } else { if (status(o) === 'none') x.out.push(o); r = status(o); } }
+    else if (fn === 'answer_friend_request') { drop('in', o); if (args.accept) x.friends.push(o); r = args.accept ? 'friend' : 'none'; }
+    else if (fn === 'cancel_friend_request') drop('out', o);
+    else if (fn === 'remove_friend') drop('friends', o);
+    else if (fn === 'set_username') { const v = String(args.u || '').toLowerCase().replace(/^@/, '').trim(); if (!/^[a-z0-9_]{3,20}$/.test(v)) throw userErr('Use 3 to 20 letters, numbers or _ for your username'); x.user = r = v; }
+    else if (fn === 'request_friend_code') throw userErr('This is the demo, so friend codes are off. They work on the live site.');
+    store.set('dgd_demo_fr', x); return r;
+  }
+};
+const myUsername = () => LIVE ? S.me?.username : FR.st().user;
 const friendLink = code => `${location.origin}${location.pathname}?friend=${encodeURIComponent(code)}`;
 async function openFriends(){
   if (LIVE && !S.me) return openAuth();
   $('#frErr').className = 'err'; $('#frErr').textContent = ''; $('#frLink').value = LIVE ? 'Loading…' : 'https://your-site/?friend=DEMO234XYZ';
-  renderFriendList(); if (!$('#dFriend').open) $('#dFriend').showModal();
-  if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friend links are off. They work on the live site.'; return; }
-  try { $('#frLink').value = friendLink(await API.rpc('my_friend_code', {})); }
+  $('#frQ').value = ''; $('#frRes').innerHTML = ''; $('#frCodeIn').value = ''; $('#frUserWrap').hidden = true;
+  $('#frUser').textContent = myUsername() ? '@' + myUsername() : '…'; $('#frCode').textContent = LIVE ? '…' : 'DEMO234XYZ';
+  if (!$('#dFriend').open) $('#dFriend').showModal();
+  if (!LIVE) return;
+  try { const c = await API.rpc('my_friend_code', {}); $('#frLink').value = friendLink(c); $('#frCode').textContent = c; }
   catch(e) { $('#frLink').value = ''; $('#frErr').textContent = oops(e, "Friend links aren't available right now. Please try again later."); }
 }
-function renderFriendList(){
-  const ids = S.direct || [];
-  $('#frList').innerHTML = ids.length ? ids.map(id => `<div class="lr">${avatar(S.people[id] || '?')}<div class="t"><b>${esc(S.people[id] || 'Friend')}</b></div><button type="button" class="link danger" data-unfriend="${esc(id)}">Remove</button></div>`).join('')
-    : `<p class="note" style="margin:8px 0">No friends added yet. People in your groups stay on the Groups leaderboard, separate from friends.</p>`;
+// Search as you type (2+ letters). Each result shows where you stand: Add, Requested, Accept or Friends.
+let frSeq = 0, frT = null;
+async function frSearch(){
+  const q = $('#frQ').value.trim(), n = ++frSeq;
+  if (q.replace(/^@/, '').length < 2) { $('#frRes').innerHTML = ''; return; }
+  try {
+    const rows = await FR.call('search_people', { q }); if (n !== frSeq) return;
+    $('#frRes').innerHTML = (rows || []).length ? rows.map(r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? '@' + esc(r.username) : ''}</small></div>${
+      r.status === 'friend' ? '<span class="state ok">✓ Friends</span>' : r.status === 'sent' ? '<span class="state">Requested</span>'
+      : r.status === 'incoming' ? `<button type="button" class="pri" data-faccept="${esc(r.id)}">Accept<span class="sr"> ${esc(r.name || '')}</span></button>`
+      : `<button type="button" class="pri" data-freq="${esc(r.id)}">Add<span class="sr"> ${esc(r.name || '')}</span></button>`}</div>`).join('')
+      : `<p class="note" style="margin:12px 0 0">No one found. Check the spelling, or send your friend link instead.</p>`;
+  } catch(e) { if (n === frSeq) $('#frRes').innerHTML = `<p class="err" style="margin:12px 0 0">${esc(oops(e, "Search isn't working right now. Please try again."))}</p>`; }
 }
-$('#frList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-unfriend]'); if (!b) return;
-  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
-  if (!LIVE) { $('#frErr').className = 'note'; $('#frErr').textContent = 'This is the demo, so friends can\'t be removed.'; return; }
-  try { await API.rpc('remove_friend', { other:b.dataset.unfriend }); await API.loadBoard(); render(); renderFriendList(); toast('Friend removed'); }
-  catch(err) { $('#frErr').className = 'err'; $('#frErr').textContent = oops(err, "Couldn't remove that friend. Please try again."); }
+$('#frQ').addEventListener('input', () => { clearTimeout(frT); frT = setTimeout(frSearch, 250); });
+$('#frQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(frT); frSearch(); } });
+$('#fFriend').addEventListener('submit', e => e.preventDefault());
+// Every friend action: run it, reload the lists, and say what happened.
+async function friendAct(fn, args, done, btn){
+  if (btn) btn.disabled = true;
+  try { const r = await FR.call(fn, args); await API.loadBoard(); render(); if ($('#dFriend').open && $('#frQ').value.trim()) frSearch(); toast(done(r)); }
+  catch(e) { const m = oops(e, "That didn't work. Please try again."); if ($('#dFriend').open) { $('#frErr').className = 'err'; $('#frErr').textContent = m; } else toast(m); }
+  finally { if (btn && btn.isConnected) btn.disabled = false; }
+}
+const frName = id => S.people[id] || (S.reqIn || []).concat(S.reqOut || []).find(r => r.id === id)?.name || 'your friend';
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-freq]'); if (q) { const id = q.dataset.freq, n = q.closest('.lr')?.querySelector('b')?.textContent || 'them';
+    return friendAct('request_friend', { other:id }, r => r === 'friend' ? `You and ${n} are now friends` : `Request sent. You'll be friends when ${n} accepts.`, q); }
+  const a = e.target.closest('[data-faccept]'); if (a) { const id = a.dataset.faccept, n = frName(id) !== 'your friend' ? frName(id) : a.closest('.lr')?.querySelector('b')?.textContent;
+    return friendAct('answer_friend_request', { other:id, accept:true }, () => `You and ${n} are now friends`, a); }
+  const d = e.target.closest('[data-fdecline]'); if (d) return friendAct('answer_friend_request', { other:d.dataset.fdecline, accept:false }, () => 'Request declined', d);
+  const c = e.target.closest('[data-fcancel]'); if (c) return friendAct('cancel_friend_request', { other:c.dataset.fcancel }, () => 'Request cancelled', c);
+  const u = e.target.closest('[data-unfriend]'); if (u) {
+    if (!u.dataset.sure) { u.dataset.sure = '1'; u.classList.add('danger'); u.textContent = 'Tap again to remove'; return; }
+    const n = frName(u.dataset.unfriend); return friendAct('remove_friend', { other:u.dataset.unfriend }, () => `${n} removed from your friends`, u);
+  }
 });
+$('#frCodeBtn').addEventListener('click', () => { const c = $('#frCodeIn').value.trim(); if (!c) return $('#frCodeIn').focus();
+  $('#frErr').textContent = '';
+  friendAct('request_friend_code', { code:c }, rows => { const f = rows && rows[0]; $('#frCodeIn').value = ''; return f?.status === 'friend' ? `You and ${f.name} are now friends` : `Request sent. You'll be friends when ${f?.name || 'they'} accept${f?.name ? 's' : ''}.`; }, $('#frCodeBtn')); });
+$('#frCodeIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#frCodeBtn').click(); } });
+$('#frUserEdit').addEventListener('click', () => { $('#frUserWrap').hidden = !$('#frUserWrap').hidden; if (!$('#frUserWrap').hidden) { $('#frUserIn').value = myUsername() || ''; $('#frUserIn').focus(); } });
+$('#frUserSave').addEventListener('click', async () => {
+  $('#frErr').textContent = '';
+  try { const v = await FR.call('set_username', { u:$('#frUserIn').value }); if (LIVE && S.me) S.me.username = v; $('#frUser').textContent = '@' + v; $('#frUserWrap').hidden = true; render(); toast(`Your username is now @${v}`); }
+  catch(e) { $('#frErr').className = 'err'; $('#frErr').textContent = oops(e, "Couldn't change your username. Please try again."); }
+});
+$('#frUserIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#frUserSave').click(); } });
 async function copyFriendLink(){
   if (!/^https?:/.test($('#frLink').value)) return;
   try { await navigator.clipboard.writeText($('#frLink').value); toast('Link copied. Send it to a friend.'); }
@@ -2201,7 +2302,7 @@ async function copyFriendLink(){
 $('#frCopy').addEventListener('click', copyFriendLink);
 $('#frShare').addEventListener('click', async () => {
   if (!/^https?:/.test($('#frLink').value)) return;
-  const data = { title:`Be my friend on ${CFG.siteName || 'Daily Game Stack'}`, text:`Let's compare our daily game scores on ${CFG.siteName || 'Daily Game Stack'}.`, url:$('#frLink').value };
+  const data = { title:`Be my friend on ${CFG.siteName || 'Daily Game Stack'}`, text:`Let's compare our daily game scores on ${CFG.siteName || 'Daily Game Stack'}. Add me${myUsername() ? ` (@${myUsername()})` : ''}:`, url:$('#frLink').value };
   if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
   copyFriendLink();
 });
@@ -2263,8 +2364,8 @@ async function handleInvite(){
     try { const rows = await API.rpc('friend_preview', { code:fcode }); info = rows && rows[0]; } catch(e) {}
     if (!info) { store.set('dgd_friend', null); toast('That friend link is not valid any more.'); return; }
     $('#jAvs').innerHTML = avatar(info.name || 'Friend'); $('#jTitle').textContent = `Add ${info.name || 'a friend'} as a friend`;
-    $('#jText').textContent = `You'll both be on each other's All friends leaderboard and see each other's scores, pasted results and game lists. No group needed.`;
-    $('#jYes').textContent = S.me ? 'Add friend' : 'Add with a free account'; $('#jYes').hidden = false; $('#jErr').textContent = '';
+    $('#jText').textContent = `We'll send ${info.name || 'them'} a friend request. Once they accept, you're on each other's Friends leaderboard and see each other's scores, pasted results and game lists.`;
+    $('#jYes').textContent = S.me ? 'Send friend request' : 'Sign up and send request'; $('#jYes').hidden = false; $('#jErr').textContent = '';
     $('#dJoin').showModal(); return;
   }
   joinKind = 'group'; $('#jTitle').textContent = 'You\'re invited';
@@ -2285,15 +2386,15 @@ async function handleInvite(){
   $('#dJoin').showModal();
 }
 async function doFriend(quiet){
-  try { const rows = await API.rpc('add_friend', { code:joinCode }), f = rows && rows[0]; S.scope = S.group = 'friends'; store.set('dgd_scope', 'friends'); store.set('dgd_group', 'friends'); store.set('dgd_friend', null);
-    await API.loadBoard(); render(); toast(`You and ${f?.name || 'your friend'} are now friends`); $('#dJoin').open && $('#dJoin').close(); }
+  try { const rows = await API.rpc('request_friend_code', { code:joinCode }), f = rows && rows[0]; S.scope = S.group = 'friends'; store.set('dgd_scope', 'friends'); store.set('dgd_group', 'friends'); store.set('dgd_friend', null);
+    await API.loadBoard(); render(); toast(f?.status === 'friend' ? `You and ${f?.name || 'your friend'} are now friends` : `Request sent. You'll be friends when ${f?.name || 'they'} accept${f?.name ? 's' : ''}.`); $('#dJoin').open && $('#dJoin').close(); }
   catch(e) { store.set('dgd_friend', null); const m = oops(e, "Couldn't add your friend. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
 async function doJoin(quiet){
   try { const g = await API.rpc('join_group', { code:joinCode }); pickGroup(g.id); store.set('dgd_join', null); await API.loadBoard(); render(); toast(`You joined ${g.name}`); $('#dJoin').open && $('#dJoin').close(); }
   catch(e) { const m = oops(e, "Couldn't join the group. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
-$('#jYes').addEventListener('click', () => { if (S.me) (joinKind === 'friend' ? doFriend : doJoin)(false); else { $('#dJoin').close(); openAuth(joinKind === 'friend' ? 'Make an account (or sign in) and you\'ll be friends straight away.' : 'Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
+$('#jYes').addEventListener('click', () => { if (S.me) (joinKind === 'friend' ? doFriend : doJoin)(false); else { $('#dJoin').close(); openAuth(joinKind === 'friend' ? 'Make an account (or sign in) and we\'ll send your friend request straight away.' : 'Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
 $('#jNo').addEventListener('click', () => { store.set('dgd_join', null); store.set('dgd_friend', null); $('#dJoin').close(); });
 
 // ---------- Start ----------
