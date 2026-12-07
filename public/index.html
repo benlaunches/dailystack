@@ -112,7 +112,7 @@ label{font-weight:650;font-size:var(--t2);display:block;margin:16px 0 8px}
 .offline{background:var(--ink);color:var(--bg);font-weight:600;font-size:var(--t2);padding:8px 16px;text-align:center}
 /* shell: phone = sticky top bar + bottom tab bar + floating Log button; tablet = plain top bar; desktop = left rail */
 .rail{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 6px) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.railnav,.railfoot{display:none}
+.railnav{display:none}
 kbd{font:700 11px/1 var(--font);display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:var(--surf2);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .kb{display:none;margin-left:4px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;border:0;box-shadow:none}
 .whoname{display:none}
@@ -126,16 +126,14 @@ kbd{font:700 11px/1 var(--font);display:inline-grid;place-items:center;min-width
   .railnav a:hover,.railnav button:hover{background:var(--surf2);color:var(--ink)}
   .railnav a.on{background:var(--surf2);color:var(--ink)}
   .railnav svg{width:20px;height:20px;flex:none}
-  .railfoot{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding:16px 12px;font-size:var(--t1);color:var(--mut);order:3}
-  .railfoot span{display:flex;align-items:center;gap:8px}
-  .rail .who{order:4;border-top:1px solid var(--line);padding-top:12px}
+  .rail .who{order:4;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
   .rail .avbtn{width:100%;height:auto;min-height:56px;border-radius:14px;justify-content:flex-start;gap:12px;padding:6px 8px;background:none}
   .rail .avbtn:hover{background:var(--surf2)}
   .rail .whoname{display:block;font-size:var(--t3);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rail #inBtn{width:100%}
 }
 @media(min-width:1024px) and (hover:hover){.kb{display:inline-grid}}
-body.out .railnav,body.out .railfoot,body.first .railfoot{display:none}
+body.out .railnav{display:none}
 body.out .rail .who,body.first .rail .who{margin-top:auto}
 .tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--surf) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{flex:1;flex-direction:column;gap:3px;background:none;min-height:52px;font-size:11px;font-weight:650;color:var(--mut);border-radius:12px;padding:0}
@@ -542,7 +540,6 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <a href="#friends" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg>Friends</a>
     <a href="#me" data-nav="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
   </nav>
-  <div class="railfoot" aria-label="Keyboard shortcuts"><span><kbd>L</kbd> Log a result</span><span><kbd>A</kbd> Add a game</span><span><kbd>/</kbd> Search games</span><span><kbd>1</kbd>–<kbd>4</kbd> Switch page</span></div>
   <div class="who" id="who"></div>
 </header>
 
