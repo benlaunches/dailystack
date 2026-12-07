@@ -1,0 +1,19 @@
+# Scoring audit: every known result format (tests/fixtures.mjs) must read and score right with public/scoring.js.
+# Runs on every change and every morning, so a scoring change that breaks a game shows up as a red check.
+name: Scoring check
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 11 * * *"   # 6:30 AM Eastern
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tests/scoring-check.mjs

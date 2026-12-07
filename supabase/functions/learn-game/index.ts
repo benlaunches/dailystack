@@ -24,6 +24,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.1";
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
 import { betaZodOutputFormat } from "npm:@anthropic-ai/sdk@1.17.0/helpers/beta/zod";
 import { z } from "npm:zod@4.6.7";
+// The site's own scoring code (public/scoring.js), the same file every browser runs, so the library reads results
+// exactly the way the site does. Taken from the live site when this function is deployed.
+import "https://dailygamestack.com/scoring.js?v=20261207";
+// deno-lint-ignore no-explicit-any
+const DGS = (globalThis as any).DGS;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -166,52 +171,9 @@ async function readPage(url: URL): Promise<Page> {
 }
 
 // ---------- Rules without AI ----------
-// From a pasted share text. index.html has the same function (ruleFromShare); keep them in step.
-export function ruleFromShare(raw: string): (Scoring & { conf: number }) | null {
-  const t = raw.replace(/https?:\/\/\S+/g, " ").replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, " ");
-  const grid = /[\u{1F7E5}-\u{1F7EB}⬛⬜]/u.test(t);
-  // Golf first: a golf result ("-5 (32)", "+2", "4 strokes, par 3") is golf, whatever other numbers it carries ("7/18 pured").
-  const golf0 = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t);
-  const br = t.match(/([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})\s*(?:strokes?|shots?)?\s*\)/i);
-  if (golf0 && (br || /(?:^|[\s(\[:·])(?:[+\-−]\d{1,2}|E|EVEN)(?=$|[\s)\],.!])|\b\d{1,2}\s*(?:under|over)\b|\d\s*(?:strokes?|shots?)\b/m.test(t))) {
-    const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i);
-    const n = par ? +par[1] : br ? +br[2] - (/^e/i.test(br[1]) ? 0 : +br[1].replace("−", "-")) : 3;
-    return { type: "strokes", n: n >= 1 ? n : 3, conf: 0.85 };
-  }
-  let m = t.match(/(?:^|[^\d\/.,])(\d{1,2}|X)\s*\/\s*(\d{1,2})(?![\d\/.])/i);
-  if (m) {
-    const n = +m[2], x = m[1].toUpperCase() === "X";
-    if (n >= 2 && n <= 12 && (x || +m[1] <= n))
-      return grid || x || /guess|tries|try|attempt/i.test(t) ? { type: "guesses", n, conf: 0.85 } : { type: "points", n, conf: 0.6 };
-  }
-  m = t.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?![\d.])/i);
-  if (m && +m[2] > 0 && +m[1] <= +m[2]) return { type: "points", n: Math.round(+m[2]), conf: 0.8 };
-  if (/(?:^|[^\d:])(?:\d+:)?\d{1,2}:\d\d(?![\d:])/.test(t)) return { type: "time", n: 60, conf: 0.75 };
-  m = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i);
-  const golfy = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t);
-  const rel = /(?:^|[\s(\[:])(?:[+\-−]\d{1,2}|E|EVEN|[Ee]ven par)(?=$|[\s)\],.!])|\b\d{1,2}\s*(?:under|over)\b|\bpar\s*:?\s*\d/m.test(t);
-  if (m || (golfy && rel)) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i); return { type: "strokes", n: par ? +par[1] : 3, conf: 0.8 }; }
-  return null;
-}
-// From the page's words. Rough, so always low confidence (the app then asks for one tap to confirm).
-function ruleFromPage(p: Page): Scoring & { conf: number; why: string } {
-  const t = `${p.title} ${p.description} ${p.text}`;
-  let m = t.match(/\b(\d{1,2}|six|five|four|eight|ten)\s+(?:tries|guesses|attempts|chances)\b/i);
-  const words: Record<string, number> = { four: 4, five: 5, six: 6, eight: 8, ten: 10 };
-  if (m) { const n = words[m[1].toLowerCase()] || +m[1]; if (n >= 2 && n <= 20) return { type: "guesses", n, conf: 0.6, why: `The page says ${m[0]}.` }; }
-  m = t.match(/\bpar\s*(?:of\s*)?(\d{1,2})\b/i);
-  const golf = /\bgolf\b|⛳/i.test(t), golfTalk = /\b(par|strokes?|holes?|birdies?|bogeys?|fairway|putts?)\b/i.test(t);
-  if (golf && golfTalk) {
-    const holes = t.match(/\b(\d{1,2}|nine|eighteen|three|one|single)[\s-]*holes?\b/i);
-    const hn = holes ? ({ nine: 9, eighteen: 18, three: 3, one: 1, single: 1 } as Record<string, number>)[holes[1].toLowerCase()] || +holes[1] : 1;
-    return { type: "strokes", n: m ? +m[1] : hn > 1 ? hn * 4 : 3, conf: 0.85, why: `A golf game${hn > 1 ? ` (${hn} holes)` : ""}: strokes against each day's par, read from your result.` };
-  }
-  if (m || /\b(strokes|golf)\b/i.test(t)) return { type: "strokes", n: m ? +m[1] : 3, conf: 0.6, why: "The page talks about strokes and par." };
-  m = t.match(/\bout of (\d{1,5})\b/i);
-  if (m && +m[1] > 1) return { type: "points", n: +m[1], conf: 0.5, why: `The page mentions a score ${m[0]}.` };
-  if (/\b(timer|stopwatch|as fast as|fastest time|beat the clock|against the clock)\b/i.test(t)) return { type: "time", n: 60, conf: 0.45, why: "The page talks about a timer." };
-  return { type: "done", n: 0, conf: 0.3, why: "Couldn't tell how it scores from the page." };
-}
+// From a pasted share text, from many of them, and from the page's words: all in scoring.js (DGS), shared with the site.
+const ruleFromShare = (raw: string): (Scoring & { conf: number; guessN?: boolean }) | null => DGS.ruleFromShare(raw);
+const ruleFromPage = (p: Page): Scoring & { conf: number; why: string } => DGS.ruleFromPage(p);
 const shortName = (title: string, host: string) => {
   const t = title.split(/\s[|–—:·-]\s/)[0].trim();
   // "kindahardgolf.co.uk" -> "Kindahardgolf", not "Co" (same as siteWord in index.html).
@@ -253,14 +215,18 @@ name: the game's short name as it should appear on a tile, at most 30 characters
 confidence: from 0 to 1, how sure you are of both the rule and n.
 reason: one short sentence a player would understand, at most 120 characters.`;
 
-async function askClaude(url: URL, p: Page, share: string): Promise<Learned | null> {
+type Example = { name: string; scoring: Scoring; example: string };
+async function askClaude(url: URL, p: Page, share: string, examples: Example[] = []): Promise<Learned | null> {
   const client = new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
   const clean = (s: string) => s.replace(/[<>]/g, " ");
   const content = `<page url="${clean(url.href)}">
 <title>${clean(p.title)}</title>
 <description>${clean(p.description)}</description>
 <visible_text>${clean(p.text)}</visible_text>
-</page>${share ? `\n<example_share_text>${clean(share.slice(0, 1000))}</example_share_text>` : ""}`;
+</page>${share ? `\n<example_share_text>${clean(share.slice(0, 1000))}</example_share_text>` : ""}${examples.length ? `
+<games_already_set_up note="Real results from other games in the library and the rule each one turned out to use. Use them to recognize share-text shapes; they are not this game.">
+${examples.map((e) => `<game name="${clean(e.name)}" rule="${e.scoring.type}" n="${e.scoring.n}">${clean(e.example)}</game>`).join("\n")}
+</games_already_set_up>` : ""}`;
   const msg = await client.beta.messages.parse({
     model: env("LEARN_MODEL", "claude-opus-5-5"),
     max_tokens: 2500,
@@ -286,7 +252,7 @@ async function askClaude(url: URL, p: Page, share: string): Promise<Learned | nu
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "use POST" }, 405);
-  let body: { url?: string; share?: string; vote?: Scoring };
+  let body: { url?: string; share?: string; vote?: Scoring & { pick?: boolean }; report?: boolean };
   try { body = await req.json(); } catch { return json({ error: "bad request" }, 400); }
   let url: URL;
   try { url = new URL(String(body.url || "")); } catch { return json({ error: "bad url" }, 400); }
@@ -309,18 +275,81 @@ Deno.serve(async (req) => {
   const out = (row: Record<string, unknown>, cached: boolean) =>
     json({ key, name: row.name, image: row.image || "", scoring: row.scoring, confidence: row.confidence, source: row.source, reason: row.reason || "", cached });
   const save = async (l: Learned, image: string) => {
-    const row = { key, url: url.href.slice(0, 500), name: l.name.slice(0, 60), image: image || null, scoring: l.scoring, confidence: l.confidence, source: l.source, reason: l.reason.slice(0, 200), learned_by: uid, learned_at: new Date().toISOString() };
+    const row: Record<string, unknown> = { key, url: url.href.slice(0, 500), name: l.name.slice(0, 60), image: image || null, scoring: l.scoring, confidence: l.confidence, source: l.source, reason: l.reason.slice(0, 200), learned_by: uid, learned_at: new Date().toISOString() };
+    if (share && pastedLike(share) && !known) Object.assign(row, { formats: [DGS.formatSig(share)].filter(Boolean), samples: 1, example: noLinks(share) });
     const { error } = await db.from("game_catalog").upsert(row);
     if (error) console.error("learn-game: library write failed", error.message);
     return row;
   };
   const SURE = 0.7;
-  // 1. Already learned and confident: instant for everyone after the first person, and costs nothing.
   const fromShare = share ? ruleFromShare(share) : null;
+  const noLinks = (t: string) => t.replace(/https?:\/\/\S+/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 300);
+  const pastedLike = (t: unknown) => typeof t === "string" && t.trim().length >= 8 && /#\s*\d|No\.\s*\d|https?:\/\/|[\u2600-\u27BF\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(t);
+
+  // Games in the library whose results look the same (same shape of share text), and the rule most of them use.
+  // This is how a new game that shares like one we already know ("Name #12 - B (71)") is set up right straight away.
+  const byFormat = async (texts: string[]): Promise<(Scoring & { games: number }) | null> => {
+    const sigs = [...new Set(texts.map((t) => DGS.formatSig(t) as string).filter((x) => x && x.length >= 5))].slice(0, 10);
+    if (!sigs.length) return null;
+    const { data } = await db.from("game_catalog").select("key, scoring").overlaps("formats", sigs).gte("confidence", SURE).neq("key", key).limit(20);
+    if (!data?.length) return null;
+    const c: Record<string, { n: number; ns: number[] }> = {};
+    for (const r of data) { const t = r.scoring?.type; if (!t || t === "done") continue; (c[t] ||= { n: 0, ns: [] }).n++; c[t].ns.push(+r.scoring.n); }
+    const best = Object.entries(c).sort((a, b) => b[1].n - a[1].n)[0];
+    if (!best) return null;
+    const ns = best[1].ns.sort((a, b) => a - b);
+    return { ...tidy(best[0] as Rule, ns[Math.floor(ns.length / 2)]), games: best[1].n };
+  };
+
+  // Re-reads a game from every result players have pasted for it (the last 60 days, newest 300; one per player per
+  // day, so nobody can outvote everyone else): the format, the rule, "out of how many" and how sure we are.
+  // A confident rule only changes when at least 3 results from 2+ players agree on something else that reads 80%+
+  // of the results. A points maximum goes up as soon as someone posts a higher real score. Golf par is never fixed
+  // here (it's read from each day's result).
+  const relearn = async (extra = ""): Promise<Record<string, unknown> | null> => {
+    if (!known) return null;
+    const { data: rows } = await db.from("scores").select("user_id, raw").eq("game_id", "site:" + key)
+      .gte("puzzle_date", new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)).not("raw", "is", null)
+      .order("created_at", { ascending: false }).limit(300);
+    const got = (rows || []).filter((r) => pastedLike(r.raw));
+    const texts = got.map((r) => r.raw as string);
+    if (extra && pastedLike(extra) && !texts.includes(extra)) { texts.unshift(extra); got.unshift({ user_id: uid, raw: extra }); }
+    if (!texts.length) return null;
+    const players = new Set(got.map((r) => r.user_id)).size;
+    const now = new Date().toISOString();
+    const sigCount: Record<string, number> = {};
+    texts.forEach((t) => { const g = DGS.formatSig(t); if (g) sigCount[g] = (sigCount[g] || 0) + 1; });
+    const patch: Record<string, unknown> = { formats: Object.entries(sigCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]), samples: texts.length, relearned_at: now, example: noLinks(texts[0]) };
+    const k = known.scoring as Scoring, conf = +known.confidence || 0;
+    let sr = DGS.ruleFromSamples(texts, k);
+    if ((!sr || sr.conf < 0.6) && conf < SURE) { const f = await byFormat(texts); if (f) sr = { type: f.type, n: f.n, conf: 0.75, support: f.games, total: texts.length, read: 1, format: true }; }
+    if (sr) {
+      patch.read_rate = sr.read;
+      const sc = tidy(sr.type, sr.n), same = k?.type === sc.type && (sc.type === "done" || +k.n === sc.n);
+      const raiseMax = k?.type === "points" && sc.type === "points" && sc.n > +k.n && texts.some((t) => (DGS.pointsValue(t, 0) ?? 0) > +k.n);
+      const golf = k?.type === "strokes" && sc.type === "strokes";
+      const better = !same && !golf && plausible(sc) && (conf < SURE ? sr.conf > conf || sr.support >= 2 : sr.support >= 3 && players >= 2 && sr.conf >= SURE && sr.read >= 0.8);
+      if (raiseMax || better) Object.assign(patch, { scoring: sc, confidence: Math.min(0.95, Math.max(sr.conf, raiseMax ? conf : 0)), source: sr.format ? "format" : "samples", learned_at: now,
+        reason: (sr.format ? "Set up like similar games in the library." : raiseMax ? `Raised to the highest score seen (${texts.length} results).` : `Learned from ${texts.length} pasted result${texts.length === 1 ? "" : "s"}.`).slice(0, 200) });
+      else if (same && sr.support >= 3 && sr.conf > conf) patch.confidence = Math.min(0.95, sr.conf);
+    }
+    const { data: row, error } = await db.from("game_catalog").update(patch).eq("key", key).select("*").single();
+    if (error) { console.error("learn-game: relearn failed", error.message); return null; }
+    return row;
+  };
+
+  // A result was just saved for a game in the library: learn from it and all the others (at most every 2 minutes a game).
+  if (body.report && share && known) {
+    if (known.relearned_at && Date.now() - Date.parse(String(known.relearned_at)) < 120e3) return out(known, true);
+    const row = await relearn(share);
+    return out(row || known, !row);
+  }
+
+  // 1. Already learned and confident: instant for everyone after the first person, and costs nothing.
   const retryHeuristic = known?.source === "heuristic" && env("ANTHROPIC_API_KEY") && Date.now() - Date.parse(String(known.learned_at)) > 864e5;
   // A one-tap pick only guessed "out of how many" (or "no score"), so the first pasted result may still set it.
   const pickOpen = known?.source === "pick" && fromShare && (known.scoring?.type === fromShare.type || known.scoring?.type === "done");
-  if (!body.vote && known && ((known.confidence as number) >= SURE || !fromShare) && !retryHeuristic && !pickOpen) {
+  if (!body.vote && !body.report && known && ((known.confidence as number) >= SURE || !fromShare) && !retryHeuristic && !pickOpen) {
     db.from("game_catalog").update({ uses: ((known.uses as number) || 0) + 1 }).eq("key", key).then(() => {}, () => {});
     return out(known, true);
   }
@@ -358,9 +387,12 @@ Deno.serve(async (req) => {
 
   // 2. A pasted result is the best evidence of how the game scores, so it upgrades a shaky entry,
   // unless what it says is implausible (like "out of 2 tries"), which stays unsure.
-  if (known && fromShare && ((known.confidence as number) < SURE || pickOpen) && !retryHeuristic) {
-    const sc = tidy(fromShare.type, fromShare.n);
-    return out(await save({ name: known.name as string, scoring: sc, confidence: plausible(sc) ? fromShare.conf : 0.6, source: "share", reason: "Read from a pasted result." }, known.image as string), false);
+  // (Now from all the results pasted so far, this one included, not just this one.)
+  if (known && share && ((known.confidence as number) < SURE || pickOpen) && !retryHeuristic) {
+    const row = await relearn(share);
+    if (row) return out(row, false);
+    if (fromShare) { const sc = tidy(fromShare.type, fromShare.n);
+      return out(await save({ name: known.name as string, scoring: sc, confidence: plausible(sc) ? fromShare.conf : 0.6, source: "share", reason: "Read from a pasted result." }, known.image as string), false); }
   }
 
   let page: Page = { title: "", description: "", text: "", icon: "" };
@@ -368,12 +400,26 @@ Deno.serve(async (req) => {
   const host = url.hostname.replace(/^www\./, "").replace(/\.$/, "");
   let learned: Learned | null = null;
   if (fromShare) learned = { name: shortName(page.title, host), scoring: tidy(fromShare.type, fromShare.n), confidence: plausible(tidy(fromShare.type, fromShare.n)) ? fromShare.conf : 0.6, source: "share", reason: "Read from a pasted result." };
+  // The result shows a score but not "out of how many" ("265 pts"): the game's page often says ("A perfect Rush is 700 points").
+  if (learned && fromShare?.guessN) {
+    const h = ruleFromPage(page), v = DGS.pointsValue(share, 0) ?? 0;
+    if (h.type === "points" && h.n >= v && h.conf >= 0.5) learned = { ...learned, scoring: tidy("points", h.n), confidence: 0.8, reason: h.why };
+  }
+  // Results shaped like a game we already know are set up the same way.
+  if (share && (!learned || learned.confidence < SURE)) {
+    const f = await byFormat([share]);
+    if (f && (!learned || learned.scoring.type === f.type || learned.confidence < 0.6))
+      learned = { name: learned?.name || shortName(page.title, host), scoring: learned?.scoring.type === f.type && !fromShare?.guessN ? learned.scoring : { type: f.type, n: f.n }, confidence: 0.75, source: "format", reason: "Set up like similar games in the library." };
+  }
   if (env("ANTHROPIC_API_KEY") && (!learned || learned.confidence < 0.8)) {
     // Claim an AI lookup for the whole site first, then check the daily total including this one.
     const { error: uErr } = await db.from("game_learn_log").update({ used_ai: true }).eq("id", mark.id);
     const { count: all, error: aErr } = await db.from("game_learn_log").select("id", { count: "exact", head: true }).eq("used_ai", true).gte("at", since);
     if (!uErr && !aErr && (all ?? 1e9) <= +env("LEARN_DAILY_CAP", "100")) {
-      try { const a = await askClaude(url, page, share); if (a && (!learned || a.confidence > learned.confidence)) learned = { ...a, name: a.name || learned?.name || shortName(page.title, host) }; }
+      try {
+        // A few games the library is sure about, with one of their real results each, as examples for the AI.
+        const { data: ex } = await db.from("game_catalog").select("name, scoring, example").gte("confidence", 0.8).not("example", "is", null).neq("key", key).order("samples", { ascending: false }).limit(8);
+        const a = await askClaude(url, page, share, (ex || []).filter((e) => e.example && e.scoring?.type) as Example[]); if (a && (!learned || a.confidence > learned.confidence)) learned = { ...a, name: a.name || learned?.name || shortName(page.title, host) }; }
       catch (e) { console.error("learn-game: AI lookup failed", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : String(e)); }
     } else {
       await db.from("game_learn_log").update({ used_ai: false }).eq("id", mark.id);
