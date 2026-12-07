@@ -772,6 +772,14 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <script>
 {
 const CFG = window.DGD_CONFIG;
+// Coming back from Google's sign-in page (see googleRedirect): take the one-time sign-in token out of the address
+// before anything else reads it, so it never shows in the address bar or history.
+const GOOGLE_RETURN = (() => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('state') || !(h.has('id_token') || h.has('error'))) return null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  return { token: h.get('id_token'), state: h.get('state'), error: h.get('error') };
+})();
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
@@ -2066,10 +2074,30 @@ async function onGsi(r){
   else $('#dAuth').close();
 }
 $('#aCancel').addEventListener('click', () => $('#dAuth').close());
-$('#aGoogle').addEventListener('click', async () => {
-  const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin + location.pathname } });
-  if (error) $('#aErr').textContent = oops(error, "Couldn't start Google sign-in. Please try again.");
-});
+$('#aGoogle').addEventListener('click', googleRedirect);
+// Google sign-in by going to Google's page and coming straight back here (used when Google's own button isn't
+// showing yet or can't load, e.g. on some phones). Google's page then says "continue to" this site, never the
+// Supabase project address. The token comes back in the address (#id_token=…) and finishGoogleReturn signs in.
+async function googleRedirect(){
+  if (!CFG.googleClientId) {
+    const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin + location.pathname } });
+    if (error) $('#aErr').textContent = oops(error, "Couldn't start Google sign-in. Please try again.");
+    return;
+  }
+  const n = await makeNonce(), state = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  try { localStorage.setItem('dgsGoogle', JSON.stringify({ raw: n.raw, state, t: Date.now() })); } catch (e) {}
+  const q = new URLSearchParams({ client_id: CFG.googleClientId, redirect_uri: location.origin + '/', response_type: 'id_token',
+    scope: 'openid email profile', nonce: n.hashed, state, prompt: 'select_account' });
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q);
+}
+async function finishGoogleReturn(){
+  const r = GOOGLE_RETURN; let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('dgsGoogle') || 'null'); localStorage.removeItem('dgsGoogle'); } catch (e) {}
+  if (r.error) { if (r.error !== 'access_denied') toast("Couldn't sign in with Google. Please try again."); return; }
+  if (!r.token || !saved || saved.state !== r.state || Date.now() - saved.t > 15 * 60e3) { toast("That Google sign-in expired. Please try again."); return; }
+  const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: r.token, nonce: saved.raw });
+  if (error) toast(oops(error, "Couldn't sign in with Google. Please try again."));
+}
 $('#aForgot').addEventListener('click', async () => {
   const email = $('#aEmail').value.trim(); $('#aErr').className = 'err';
   if (!email) { $('#aErr').textContent = 'Enter your email above first.'; $('#aEmail').focus(); return; }
@@ -2283,7 +2311,7 @@ else if (LIVE) {
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
   s.integrity = 'sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2'; s.crossOrigin = 'anonymous'; // the exact file, checked by the browser
-  s.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); let uidSeen; sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { $('#pwErr').textContent = ''; $('#dPw').showModal(); } const uid = session?.user?.id || null; if ((ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') && uid !== uidSeen) { uidSeen = uid; setTimeout(boot, 0); } }); };
+  s.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); if (GOOGLE_RETURN) finishGoogleReturn(); let uidSeen; sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { $('#pwErr').textContent = ''; $('#dPw').showModal(); } const uid = session?.user?.id || null; if ((ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') && uid !== uidSeen) { uidSeen = uid; setTimeout(boot, 0); } }); };
   s.onerror = () => { S.failed = true; render(); };
   document.head.appendChild(s);
 } else boot();
