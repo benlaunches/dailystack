@@ -170,6 +170,14 @@ async function readPage(url: URL): Promise<Page> {
 export function ruleFromShare(raw: string): (Scoring & { conf: number }) | null {
   const t = raw.replace(/https?:\/\/\S+/g, " ").replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, " ");
   const grid = /[\u{1F7E5}-\u{1F7EB}⬛⬜]/u.test(t);
+  // Golf first: a golf result ("-5 (32)", "+2", "4 strokes, par 3") is golf, whatever other numbers it carries ("7/18 pured").
+  const golf0 = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t);
+  const br = t.match(/([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})\s*(?:strokes?|shots?)?\s*\)/i);
+  if (golf0 && (br || /(?:^|[\s(\[:·])(?:[+\-−]\d{1,2}|E|EVEN)(?=$|[\s)\],.!])|\b\d{1,2}\s*(?:under|over)\b|\d\s*(?:strokes?|shots?)\b/m.test(t))) {
+    const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i);
+    const n = par ? +par[1] : br ? +br[2] - (/^e/i.test(br[1]) ? 0 : +br[1].replace("−", "-")) : 3;
+    return { type: "strokes", n: n >= 1 ? n : 3, conf: 0.85 };
+  }
   let m = t.match(/(?:^|[^\d\/.,])(\d{1,2}|X)\s*\/\s*(\d{1,2})(?![\d\/.])/i);
   if (m) {
     const n = +m[2], x = m[1].toUpperCase() === "X";

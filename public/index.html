@@ -858,6 +858,12 @@ function golfRead(raw, defPar){
   const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i) || t.match(/\b(?:strokes?|shots?|putts?|score)\b\s*[:=]?\s*(\d{1,3})(?![\d:\/])/i) || t.match(/\b(\d{1,3})\s+on\s+(?:a\s+)?par\s*\d/i), st = sm ? +sm[1] : par && /\b(?:hole[\s-]in[\s-]one|ace)\b/i.test(t) ? 1 : null;
   // Most reliable first: strokes with the day's par, then a labelled total, then "3 under", then a lone +2 or E.
   let rel = par && st >= 1 ? st - par : null, m;
+  // "-5 (32)": score to par with the strokes in brackets (Daily Holes and others), so that day's par is 32 + 5.
+  let parB = null;
+  if (rel == null && (m = t.match(/(?:^|[\s(\[:·•|])([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})\s*(?:strokes?|shots?)?\s*\)/im))) {
+    const r0 = /^e/i.test(m[1]) ? 0 : +m[1].replace('−', '-'), s0 = +m[2];
+    if (s0 - r0 >= 2) { rel = r0; parB = s0 - r0; }
+  }
   if (rel == null && (m = t.match(/\b(?:total|score|round)\b\s*:?\s*([+\-−]\d{1,2}|E)(?![\w])/i))) rel = m[1].toUpperCase() === 'E' ? 0 : +m[1].replace('−', '-');
   if (rel == null && (m = t.match(/\b(\d{1,2})\s*(under|over)\b/i))) rel = (m[2].toLowerCase() === 'under' ? -1 : 1) * +m[1];
   if (rel == null && (m = t.match(/(?:^|[\s(\[:])([+\-−]\d{1,2})(?=$|[\s)\],.!])/m))) rel = +m[1].replace('−', '-');
@@ -868,7 +874,7 @@ function golfRead(raw, defPar){
     if (w === 'hole in one' || w === 'ace') { if (!par) return golfRead('1 stroke ' + t, defPar); }
     else rel = { condor:-4, albatross:-3, 'double eagle':-3, eagle:-2, birdie:-1, par:0, bogey:1, 'double bogey':2, 'triple bogey':3, 'quadruple bogey':4 }[w] ?? null;
   }
-  const P = par || Math.max(1, +defPar || 3);
+  const P = par || parB || Math.max(1, +defPar || 3);
   if (rel == null && (st == null || st < 1)) return null;
   const relGiven = rel != null;
   if (rel == null) rel = st - P;
@@ -876,13 +882,17 @@ function golfRead(raw, defPar){
   const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.floor(P / 4)), k = Math.sqrt(holes);
   const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
   // Par only matters when the result gives strokes without it; a result that says +2 or E needs no par at all.
-  const where = `${par ? `par ${P}` : relGiven ? 'that day\'s par' : `par ${P} (the result didn't say, so assumed)`}${holes > 1 ? `, ${holes} holes${hm ? '' : ' (from the course)'}` : ''}`;
-  return { points, detail:(st != null ? `${st} stroke${st === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 && hm ? `, ${holes} holes` : ''}`).slice(0, 100),
+  const where = `${par || parB ? `par ${P}` : relGiven ? 'that day\'s par' : `par ${P} (the result didn't say, so assumed)`}${holes > 1 ? `, ${holes} holes${hm ? '' : ' (from the course)'}` : ''}`;
+  return { points, detail:(st != null || parB ? `${st ?? parB + rel} stroke${(st ?? parB + rel) === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 && hm ? `, ${holes} holes` : ''}`).slice(0, 100),
     work:`${r} against ${where}: 50 − 15 × (${rel})${holes > 1 ? ` ÷ √${holes}` : ''} = ${points}`, cmp:-rel, kind:'strokes' };
 }
 function ruleFromShare(raw){
   const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ');
   const grid = /[\u{1F7E5}-\u{1F7EB}\u2B1B\u2B1C]/u.test(t);
+  // Golf first: a result that talks golf and reads as strokes/to-par is golf, whatever other numbers it carries.
+  const golfy0 = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t), gr = golfy0 && golfRead(t, 3);
+  if (gr) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i), b = t.match(/([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})/i);
+    return { type:'strokes', n:par ? +par[1] : b ? +b[2] - (/^e/i.test(b[1]) ? 0 : +b[1].replace('−', '-')) : 3, conf:.85 }; }
   let m = t.match(/(?:^|[^\d\/.,])(\d{1,2}|X)\s*\/\s*(\d{1,2})(?![\d\/.])/i);
   if (m) { const n = +m[2], x = m[1].toUpperCase() === 'X';
     if (n >= 2 && n <= 12 && (x || +m[1] <= n)) return grid || x || /guess|tries|try|attempt/i.test(t) ? { type:'guesses', n, conf:.85 } : { type:'points', n, conf:.6 }; }
@@ -1878,7 +1888,7 @@ $('#fLog').addEventListener('submit', async e => {
     if (mine) { $('#dLog').close(); openLog(mine.game_id); setLogDay(off); $('#logText').value = t; logPreview(); return; }
     if (off === 0) { $('#dLog').close(); openPaste(); $('#pasteAny').value = t; $('#pasteAny').dispatchEvent(new Event('input')); return; }
     $('#logErr').textContent = `Add ${r.wrong} to your games first, then log this result on its tile.`; return; }
-  if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Couldn't read a ${logDef.name} score. Paste the share text or type the number.`; return; }
+  if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Paste the result from ${poss(logDef.name)} Share button.`; return; }
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
     await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
@@ -1899,7 +1909,9 @@ let iconBusy = false;
 async function fetchIcons(){
   if (iconBusy || !LIVE || !S.me || CFG.icons !== 'site' || !CFG.siteInfoFunction) return; iconBusy = true;
   const tried = store.get('dgd_icon_tried', {}); let changed = false;
-  try { for (const g of active()) { const d = gameDef(g); if (g.image || !d.url || tried[g.game_id]) continue; tried[g.game_id] = 1; const { icon:ic } = await API.siteInfo(d.url); if (ic) { g.image = ic; changed = true; } } }
+  try { for (const g of active()) { const d = gameDef(g); if (!d.url || !g.game_id.startsWith('site:') || tried['n:' + g.game_id] || (g.name && g.name !== guessName(d.url))) continue;
+      tried['n:' + g.game_id] = 1; const L = await API.learn(d.url); if (L?.name && L.name !== g.name && L.confidence >= LIB_SURE) { g.name = L.name.slice(0, 60); if (!g.image && L.image) g.image = L.image; if (g.scoring?.learn && g.scoring.type === 'done' && L.scoring?.type !== 'done') g.scoring = { ...L.scoring, learn:1 }; changed = true; } }
+    for (const g of active()) { const d = gameDef(g); if (g.image || !d.url || tried[g.game_id]) continue; tried[g.game_id] = 1; const { icon:ic } = await API.siteInfo(d.url); if (ic) { g.image = ic; changed = true; } } }
   finally { store.set('dgd_icon_tried', tried); iconBusy = false; }
   if (changed) { await API.saveGames(); render(); }
 }
