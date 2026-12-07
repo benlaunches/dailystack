@@ -1,6 +1,13 @@
 // Cloudflare settings for the site. The whole site is the public/ folder (no build step).
+// src/index.js only sends www.dailygamestack.com to dailygamestack.com; everything else is served from public/.
 {
   "name": "dailystack",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./public" }
+  "main": "src/index.js",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "dailygamestack.com", "custom_domain": true },
+    { "pattern": "www.dailygamestack.com", "custom_domain": true }
+  ],
+  "workers_dev": true
 }
