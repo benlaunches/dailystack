@@ -347,6 +347,9 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .seg button{flex:1;background:none;border-radius:999px;color:var(--mut)}
 .scope{margin:0 0 12px}
 .glob #countSec,.glob #recap,.glob #memSec{display:none}
+#memSec{scroll-margin-top:96px}
+.gr{flex-wrap:wrap}.gr .gb{display:flex;gap:8px;flex:none}.gr .gb button{min-width:84px}
+@media(max-width:759px){.gr .gb{width:100%}.gr .gb button{flex:1}}
 .crt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--surf2);color:var(--mut);font-size:11px;font-weight:700;vertical-align:2px}
 .lr>button.rm{min-width:84px}.lr>button.rm.sure{color:var(--red);border-color:var(--red)}
 .soon{display:inline-block;font:700 11px/1 var(--font);letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:var(--hiBg);color:var(--hiT,var(--ink))}
@@ -600,6 +603,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
         <div id="lb"></div>
         <p class="note" id="rankNote"></p>
         <button type="button" id="inviteBtn" class="wide inv">+ Invite a friend</button>
+        <button type="button" id="membersBtn" class="wide" style="margin-top:8px" hidden>Members</button>
       </div>
     </section>
     </div>
@@ -1322,6 +1326,7 @@ function renderBoard(){
   renderMembers();
   const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; $('#gameSel').hidden = true; $('#filters').hidden = sel.hidden; $('#rankNote').textContent = ''; renderCounts(null, []); };
   $('#recap').innerHTML = '';
+  { const rg = S.scope === 'groups' && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null; $('#membersBtn').hidden = !rg; if (rg) $('#membersBtn').textContent = isCreator(rg) ? 'Members: remove someone' : `Members (${(S.members[rg.id] || []).length})`; }
   $('#inviteBtn').textContent = S.group === 'friends' ? '+ Add a friend' : S.group ? '+ Invite to this group' : '+ Start or join a group'; $('#inviteBtn').hidden = !S.ready || (LIVE && !S.me);
   if (!S.ready) return empty(S.failed ? 'Your leaderboard will show here once you are connected.' : 'Loading…');
   if (LIVE && !S.me) return empty(grp ? 'Sign in to see your groups.' : 'Sign in to see your friends.');
@@ -1355,6 +1360,7 @@ function renderBoard(){
 }
 // Groups tab: who's in the group. The group's creator can remove anyone else (two taps).
 const isCreator = g => !!(g && S.me && g.owner === S.me.id);
+function showMembers(){ requestAnimationFrame(() => { const m = $('#memSec'); if (!m.hidden) { m.scrollIntoView({ behavior:'smooth', block:'start' }); $('#members').querySelector('button')?.focus({ preventScroll:true }); } }); }
 function pickGroup(id){ S.scope = 'groups'; S.group = S.ggroup = id; store.set('dgd_scope', 'groups'); store.set('dgd_ggroup', id); store.set('dgd_group', id); }
 function renderMembers(){
   const g = S.scope === 'groups' && S.ready && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null;
@@ -1364,8 +1370,8 @@ function renderMembers(){
   const row = id => { const you = id === S.me.id, nm = you ? mn : who(id), fr = you || (S.direct || []).includes(id);
     return `<div class="lr">${avatar(nm)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; };
   $('#members').innerHTML = `<p class="note" style="margin:12px 0 4px">${esc(g.name)} · ${ids.length} ${ids.length === 1 ? 'member' : 'members'}${g.owner && !mine ? ` · started by ${esc(who(g.owner))}` : ''}</p>` + order.map(row).join('')
-    + `<p class="note" style="margin:12px 0">Everyone in a group sees each other's scores and pasted results, even if you aren't friends.${mine ? ' Removed members can\'t rejoin with the code.' : ''}</p>`
-    + `<div class="lr"><button type="button" class="wide" id="memMore">Invite, join or start a group</button></div>`;
+    + `<p class="note" style="margin:12px 0">Everyone in a group sees each other's scores and pasted results, even if you aren't friends. Anyone in the group can invite people. ${mine ? 'Only you, as its creator, can remove members, and removed members can\'t rejoin with the code.' : `Only ${g.owner ? esc(who(g.owner)) + ', who started it,' : 'the person who started it'} can remove members.`}</p>`
+    + `<div class="lr"><button type="button" class="wide" id="memMore">+ Invite to this group</button></div>`;
 }
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
 // The full rules, always on the Leaderboard page (written from the settings, so they never go out of date).
@@ -1377,7 +1383,7 @@ function renderRules(){
     <li><b>Leaderboard: total points out of the counted games</b><span class="note">Every counted game is worth up to 100 points, and your total adds up your scores on them, shown as <b style="display:inline">total of maximum</b> (for example 245 of 400 for 4 counted games). Everyone in the board has the same maximum, so a counted game you skip scores 0.</span></li>
     <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing and doesn't raise the maximum. Each day's puzzle is its own counted game. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
     <li><b>Friends</b><span class="note">Everyone has their own friends list. Someone is on your <b style="display:inline">Friends</b> board only after one of you sends a friend request and the other accepts. Being in the same group doesn't make you friends.</span></li>
-    <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same total points, friends or not, and every game counts there. Join with an invite link or code. The person who started the group can remove members.</span></li>
+    <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same total points, friends or not, and every game counts there. Join with an invite link or code, and anyone in the group can invite more people. The person who started the group can remove members.</span></li>
     <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
     <li><b>Ranking</b><span class="note">Highest total first. Ties go to most wins (puzzles where you beat everyone who played). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
   </ol>`;
@@ -1446,7 +1452,7 @@ function renderFriends(){
   // Your groups: separate from friends. Tap one to open its leaderboard.
   { const gs = S.groups.filter(x => !x.virtual), pl = n => `${n} member${n === 1 ? '' : 's'}`;
     $('#fgroups').innerHTML = (gs.length ? gs.map(x => { const n = (S.members[x.id] || []).length, by = x.owner ? (x.owner === S.me?.id ? 'you started it' : `started by ${esc(who(x.owner))}`) : '';
-        return `<div class="lr">${avatar(x.name)}<div class="t"><b>${esc(x.name)}</b><small>${pl(n)}${by ? ' · ' + by : ''}</small></div><button type="button" data-opengrp="${esc(x.id)}" aria-label="See the ${esc(x.name)} leaderboard">See board</button></div>`; }).join('')
+        return `<div class="lr gr">${avatar(x.name)}<div class="t"><b>${esc(x.name)}</b><small>${pl(n)}${by ? ' · ' + by : ''}</small></div><div class="gb"><button type="button" data-opengrp="${esc(x.id)}" data-mem="1" aria-label="${esc(x.name)} members">Members</button><button type="button" data-opengrp="${esc(x.id)}" aria-label="See the ${esc(x.name)} leaderboard">Board</button></div></div>`; }).join('')
       : `<p class="note" style="margin:16px 0">No groups yet. A group is its own leaderboard: everyone in it sees each other's scores, friends or not.</p>`)
       + `<div class="lr"><button type="button" class="wide" data-groups>${gs.length ? 'Start or join another group' : 'Start or join a group'}</button></div>`; }
   // Your friends: requests waiting for you first, then your friends, then requests you sent.
@@ -1491,7 +1497,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
   if (e.target.closest('[data-friends]')) return openFriends();
   if (e.target.closest('[data-groups]')) { openGroups(); if ($('#dInvite').open) $('#invMore').open = true; return; }
-  const og = e.target.closest('[data-opengrp]'); if (og) { pickGroup(og.dataset.opengrp); $('#scope [data-s=groups]').click(); return setPage('board'); }
+  const og = e.target.closest('[data-opengrp]'); if (og) { pickGroup(og.dataset.opengrp); $('#scope [data-s=groups]').click(); setPage('board'); if (og.dataset.mem) showMembers(); return; }
   const g = e.target.closest('[data-goto]'); if (g) { if ($('#dExplain').open) $('#dExplain').close(); setPage(g.dataset.goto); }
 });
 
@@ -2316,6 +2322,7 @@ function openGroups(){
   if (!$('#dInvite').open) $('#dInvite').showModal();
 }
 $('#inviteBtn').addEventListener('click', () => S.group === 'friends' ? openFriends() : openGroups());
+$('#membersBtn').addEventListener('click', showMembers);
 $('#invClose').addEventListener('click', () => $('#dInvite').close());
 async function copyLink(){
   try { await navigator.clipboard.writeText($('#invLink').value); toast('Link copied. Paste it to your friends.'); }
