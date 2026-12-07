@@ -26,6 +26,9 @@ window.DGD_CONFIG = {
                             // (a coloured letter picture until then, and always in the demo). 'favicons': DuckDuckGo site icons. 'letters': never load outside images
   supabaseUrl: 'https://ehhnyosetqsdnhxeyqey.supabase.co',          // e.g. 'https://abcd1234.supabase.co'
   supabaseAnonKey: 'sb_publishable_XoCGxf2jCVaqwfwxu877qA_-3JhPcAS',      // Supabase > Project Settings > API Keys > Publishable key (or the legacy anon public key)
+  // Google sign-in uses Google's own button on this page, so Google's screen names this site (not supabase.co).
+  // This is the PUBLIC Web client ID from Google Cloud > Google Auth Platform > Clients. '' falls back to the redirect flow.
+  googleClientId: '343456334542-3ilpsnu9ctrs5p4f89jcqkcer3bq88bd.apps.googleusercontent.com',
   siteInfoFunction: 'site-info', // optional Edge Function that reads a game's page title and icon; '' to turn off
   learnFunction: 'learn-game',   // Edge Function behind the shared game library: paste any game's address and it
                                  // works out the name, picture and scoring once for everybody. '' to turn off
@@ -380,6 +383,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .hx{float:right;margin:-12px -12px 0 0}
 .dtitle{display:flex;align-items:center;gap:12px}
 .dlogo svg{width:36px;height:36px;display:block}
+.gsi{margin-top:16px;min-height:44px;display:flex;justify-content:center}
 .gbtn{background:var(--surf);border:1.5px solid var(--line);margin-top:16px;min-height:52px;border-radius:999px;font-size:var(--t3)}
 .or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:var(--t1);margin:16px 0 8px}
 .or::before,.or::after{content:'';flex:1;border-top:1px solid var(--line)}
@@ -711,6 +715,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p class="note" id="aSub" style="margin:4px 0 16px"></p>
   <div class="seg2" id="aMode" role="group" aria-label="Sign in or create an account"><button type="button" data-m="in" class="on" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">New account</button></div>
   <button type="button" id="aGoogle" class="wide gbtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <div id="aGsi" class="gsi" hidden></div>
   <div class="or"><span>or with email</span></div>
   <label for="aEmail" style="margin-top:0">Email</label><input id="aEmail" type="email" autocomplete="email" required>
   <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
@@ -2120,6 +2125,45 @@ function openAuth(sub, mode){
   if (!LIVE) { toast('This is the demo, so accounts are off. Everything saves in this browser.'); return; }
   setAuthMode(mode || 'in'); $('#aSub').textContent = sub || 'Save your games and join your friends\' leaderboards.';
   if (!$('#dAuth').open) $('#dAuth').showModal();
+  setupGsi();
+}
+
+// Google sign-in with Google's own button (Google Identity Services). Google's screen then names this site
+// instead of the Supabase project address. If Google's script can't load, the plain button below falls back
+// to the redirect flow (signInWithOAuth).
+let gsiNonce = null, gsiLoad = null, gsiWidth = 0;
+function loadGsi(){
+  return gsiLoad || (gsiLoad = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => window.google?.accounts?.id ? res() : rej(new Error('gsi'));
+    s.onerror = () => { gsiLoad = null; rej(new Error('gsi')); };
+    setTimeout(() => { if (!window.google?.accounts?.id) { gsiLoad = null; rej(new Error('gsi timeout')); } }, 8000);
+    document.head.appendChild(s);
+  }));
+}
+async function makeNonce(){
+  const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return { raw, hashed: Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('') };
+}
+function darkNow(){ const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+async function setupGsi(){
+  if (!LIVE || !CFG.googleClientId) return;
+  if (!gsiWidth) gsiWidth = Math.min(400, Math.max(200, Math.round($('#aGoogle').getBoundingClientRect().width || 320)));
+  try {
+    await loadGsi();
+    const n = await makeNonce(); gsiNonce = n.raw;
+    google.accounts.id.initialize({ client_id: CFG.googleClientId, nonce: n.hashed, callback: onGsi, context: 'signin', itp_support: true });
+    const box = $('#aGsi'); box.innerHTML = '';
+    google.accounts.id.renderButton(box, { type: 'standard', theme: darkNow() ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'center', width: gsiWidth });
+    box.hidden = false; $('#aGoogle').hidden = true;
+  } catch (e) { $('#aGsi').hidden = true; $('#aGoogle').hidden = false; }
+}
+async function onGsi(r){
+  $('#aErr').className = 'err'; $('#aErr').textContent = '';
+  const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: r.credential, nonce: gsiNonce });
+  if (error) { $('#aErr').textContent = oops(error, "Couldn't sign in with Google. Please try again."); setupGsi(); }
+  else $('#dAuth').close();
 }
 $('#aCancel').addEventListener('click', () => $('#dAuth').close());
 $('#aGoogle').addEventListener('click', async () => {
