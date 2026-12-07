@@ -831,7 +831,12 @@ const RULES = {
     how:n => `1/${n} = 100, each extra try takes off ${r1(100/Math.max(1,n))}, so ${n}/${n} = ${guessPts(n,n)}; not solved = 0` },
   points: { label:'Points out of a maximum', nLabel:'Maximum points', def:100,
     pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v}/${n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
-    parse:(t,n) => { const m = t.match(new RegExp(`(?:^|[^\\d.])(\\d+(?:\\.\\d+)?)\\s*(?:/|out of)\\s*${n}(?![\\d.])`, 'i')); if (!m) return undefined; const v = +m[1]; return v <= n ? v : undefined; },
+    parse:(t,n) => { const m = t.match(new RegExp(`(?:^|[^\\d.])(\\d+(?:\\.\\d+)?)\\s*(?:/|out of)\\s*${n}(?![\\d.])`, 'i')); if (m) { const v = +m[1]; return v <= n ? v : undefined; }
+      // Many games share just the number on a line of its own ("Krillion #145 🦐" then "435"). Leave out links, dates and
+      // the puzzle number, then take the score only if exactly one line is a lone number (optionally "Score: 435" or "435 pts").
+      const s = t.replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ').replace(/(?:#|\bNo\.)\s*\d[\d,]*/gi, ' ');
+      const c = [...s.matchAll(/^[^\S\n]*(?:(?:score|points?|pts|total)[^\S\n]*:?[^\S\n]*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*(?:pts?|points?)?[^\S\n]*$/gim)].map(x => +x[1].replace(/,/g, ''));
+      return c.length === 1 && c[0] <= n ? c[0] : undefined; },
     work:(v,n,p) => `${v} ÷ ${n} × 100 = ${p}`, how:n => `your share of ${n}` },
   time: { label:'Time against a target', nLabel:'Target time in seconds', def:60,
     pts:(v,n) => v <= n ? 100 : Math.max(1, Math.round(100 * n / v)), fmt:v => fmtT(v), manualLabel:() => 'Your time in seconds', ok:v => v > 0 && v < 86400, fromManual:v => v,
@@ -941,6 +946,8 @@ const PRESETS = [
     read:t => { const d = [...t.matchAll(/([1-9])\uFE0F?\u20E3|🟥/gu)].map(m => m[1] ? +m[1] : 13); if (d.length < 4) return null; const T = d.slice(0,4).reduce((a,b) => a + b, 0), p = clamp(Math.round(100 - (T - 10) * 2.5), 0, 100);
       return { points:p, detail:`${T} tries in all`, work:`100 − (${T} − 10) × 2.5 = ${p} (a missed word counts as 13 tries)`, cmp:-T, kind:'quordle' }; },
     how:'the four words\' tries added up: 10 (the best possible) = 100, minus 2.5 a try; a missed word counts as 13' },
+  { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
+    how:'7 prompts, up to 100 points each: your share of 700' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };
@@ -957,8 +964,8 @@ const presetById = id => PRESETS.find(p => p.id === id) || (featOn && id === fea
 function gameDef(g){
   g = g || {};
   const p = presetById(g.game_id) || {};
-  const sc0 = g.scoring || p.scoring || { type:'done' }, sc = hasRule(sc0.type) ? sc0 : { type:'done' }, R = RULES[sc.type], n = Math.max(1, +sc.n || R.def || 1);
-  const custom = !!g.scoring, man = !custom && p.manual;
+  const sc0 = (g.scoring?.learn && p.scoring) || g.scoring || p.scoring || { type:'done' }, sc = hasRule(sc0.type) ? sc0 : { type:'done' }, R = RULES[sc.type], n = Math.max(1, +sc.n || R.def || 1);
+  const custom = !!g.scoring && !(g.scoring.learn && p.scoring), man = !custom && p.manual; // a tile still learning its scoring takes the preset's
   const name = g.name || p.name || hostOf(g.url) || 'Game', url = safeUrl(g.url || p.url || (String(g.game_id || '').startsWith('site:') ? 'https://' + g.game_id.slice(5) : ''));
   const image = CFG.icons === 'letters' ? '' : httpsImg(g.image) || httpsImg(p.image) || favicon(url);
   const score = (text, manual) => {
@@ -1326,9 +1333,9 @@ function renderTiles(){
 
 // ---------- Old or doctored results ----------
 // Games whose puzzle number follows the calendar: a result must be that day's puzzle, so an old result can't be reused.
-// (Day 0 of each: Wordle #1,000 was 15 Mar 2024, Connections #500 was 23 Oct 2024, Strands #300 was 28 Dec 2024.)
+// (Day 0 of each: Wordle #1,000 was 15 Mar 2024, Connections #500 was 23 Oct 2024, Strands #300 was 28 Dec 2024, Krillion #1 was 16 Jul 2026.)
 // schema.sql runs the same checks on the server.
-const DAILY_NO = { wordle:[/\bWordle\s+(\d[\d,.]{0,8})/i, '2021-06-19'], connections:[/\bPuzzle\s*#\s*(\d[\d,.]{0,8})/i, '2023-06-11'], strands:[/\bStrands\s*#\s*(\d[\d,.]{0,8})/i, '2024-03-03'] };
+const DAILY_NO = { wordle:[/\bWordle\s+(\d[\d,.]{0,8})/i, '2021-06-19'], connections:[/\bPuzzle\s*#\s*(\d[\d,.]{0,8})/i, '2023-06-11'], strands:[/\bStrands\s*#\s*(\d[\d,.]{0,8})/i, '2024-03-03'], 'site:krillion.io':[/\bKrillion\s+#\s*(\d[\d,]{0,6})/i, '2026-07-15'] };
 function resultProblem(gid, raw, day, quiet){
   const t = String(raw || ''), r = DAILY_NO[gid], m = r && t.match(r[0]);
   if (r && !m && !isTyped(t)) return quiet ? 'no number' : '';
