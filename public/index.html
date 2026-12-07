@@ -2395,6 +2395,18 @@ async function boot(){
   } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
+// Stay on the newest version: a tab left open for hours would keep running old code (and old fixes). When the page
+// comes back into view (at most every 5 minutes), ask the server whether the page changed; if it did, reload it,
+// or, if a dialog is open, offer a Refresh button instead so nothing being typed is lost.
+let pageTag = null, tagAt = 0;
+async function checkUpdate(){
+  if (location.protocol !== 'https:' || Date.now() - tagAt < 5 * 60e3) return; tagAt = Date.now();
+  try { const r = await fetch(location.pathname, { method:'HEAD', cache:'no-store' }); const tag = r.ok && (r.headers.get('etag') || r.headers.get('last-modified')); if (!tag) return;
+    if (pageTag === null) { pageTag = tag; return; } if (tag === pageTag) return;
+    if (!document.querySelector('dialog[open]')) location.reload(); else toast('Daily Game Stack was updated.', 'Refresh', () => location.reload());
+  } catch(e) {}
+}
+checkUpdate(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); }); addEventListener('focus', checkUpdate);
 window.DGD_DEBUG = { gameDef, detectPreset, matchPaste, PRESETS, headToHead, halfGames, S, render, ruleFromShare, catKey, guessName, presetForUrl, learnFrom };
 render();
 // Setup guard: a secret key in the page would give every visitor full access to the database.
