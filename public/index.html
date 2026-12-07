@@ -22,8 +22,8 @@
 window.DGD_CONFIG = {
   siteName: 'Daily Game Stack',
   look: 'stack',            // 'stack' (warm, default), 'night' (dark with a score ring) or 'pastel' (soft, rounded)
-  icons: 'site',            // 'site': each game's own icon (its site icon, or the one site-info finds on its page); 'letters' for coloured letters only
-                            // (a coloured letter picture until then, and always in the demo). 'favicons': DuckDuckGo site icons. 'letters': never load outside images
+  icons: 'site',            // 'site': each game's own icon (its site icon, or the one site-info finds on its page); 'letters' for colored letters only
+                            // (a colored letter picture until then, and always in the demo). 'favicons': DuckDuckGo site icons. 'letters': never load outside images
   supabaseUrl: 'https://ehhnyosetqsdnhxeyqey.supabase.co',          // e.g. 'https://abcd1234.supabase.co'
   supabaseAnonKey: 'sb_publishable_XoCGxf2jCVaqwfwxu877qA_-3JhPcAS',      // Supabase > Project Settings > API Keys > Publishable key (or the legacy anon public key)
   // Google sign-in uses Google's own button on this page, so Google's screen names this site (not supabase.co).
@@ -55,11 +55,11 @@ window.DGD_CONFIG = {
 </script>
 <style>
 /* Daily Game Stack design system
-   LOOKS   stack (default): warm paper, ink buttons, colourful stacked blocks
+   LOOKS   stack (default): warm paper, ink buttons, colorful stacked blocks
            night: dark and bold, lime accent, score ring        pastel: soft lilac, rounded type
    TYPE    system fonts only. Scale 12 / 14 / 16 / 20 / 24 / 32 / 56
    SPACE   8px grid (8 / 16 / 24 / 32 / 48). Radius 20 cards, 12 controls, round pills
-   COLOUR  one accent (ink) for actions, yellow for "you" and streaks, every game has its own colour */
+   COLOR   one accent (ink) for actions, yellow for "you" and streaks, every game has its own color */
 :root{--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --t1:12px;--t2:14px;--t3:16px;--t4:20px;--t5:24px;--t6:32px;--t7:56px;--r:20px;--rc:12px;
   --bg:#f8f5ef;--surf:#fff;--surf2:#f1ece3;--ink:#1d1b18;--mut:#665f56;--line:#e7dfd2;--ghost:#d6cdbd;
@@ -480,10 +480,7 @@ dialog h2{font-size:var(--t5);font-weight:800;letter-spacing:-.03em}
 .lsteps li.on .dot{border-color:var(--ink);border-right-color:transparent;animation:spin .8s linear infinite}
 .lsteps li.done .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 @keyframes spin{to{transform:rotate(1turn)}}
-.lq{font-weight:700;font-size:var(--t3);margin:20px 0 0}
-.lopts .badge{--gc:var(--ink);color:var(--bg);font-size:16px}
 .lhead .t{min-width:0;flex:1}
-.lopts .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--hiBg);color:var(--hiT);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .got{display:flex;align-items:center;gap:12px;background:var(--surf2);border-radius:16px;padding:12px;width:100%}
 .got .t{flex:1;min-width:0}.got .t b{display:block;font-size:var(--t3)}
 .got .p{font:800 var(--t5)/1 var(--font);font-variant-numeric:tabular-nums}
@@ -648,26 +645,11 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <label for="q" class="sr">Search by name or website, or paste an address</label><input id="q" autocomplete="off" placeholder="Search, or paste a game's address"></div>
     <div class="res" id="results"></div>
   </div>
-  <div id="custom" hidden>
-    <div style="display:flex;gap:12px;align-items:center;margin-top:16px"><span class="badge" id="cIcon"></span><span class="note" id="cInfo"></span></div>
-    <label for="cUrl">Website</label><input id="cUrl" type="url" inputmode="url" autocomplete="off">
-    <label for="cName">Name on the tile</label><input id="cName" maxlength="60">
-    <div id="cRuleWrap"></div>
-    <div class="err" id="cErr"></div>
-    <div class="acts"><button type="button" id="cBack">Back</button><button type="button" class="pri" id="cSave">Add to my games</button></div>
-  </div>
   <div id="learn" hidden>
     <div class="lhead"><span id="lPic"></span><div class="t"><b id="lName"></b><span class="note" id="lHost" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div></div>
     <div id="lWork" aria-live="polite">
       <p class="note" id="lStatus" style="margin:12px 0 0">Learning about this game…</p>
       <ol class="lsteps" id="lSteps"><li data-s="0"><span class="dot" aria-hidden="true"></span>Reading the game's page</li><li data-s="1"><span class="dot" aria-hidden="true"></span>Working out how it's scored</li><li data-s="2"><span class="dot" aria-hidden="true"></span>Finding its picture</li></ol>
-    </div>
-    <div id="lAsk" hidden>
-      <p class="lq" id="lQ"></p>
-      <p class="note" id="lWhy" style="margin:4px 0 0"></p>
-      <div class="res lopts" id="lOpts"></div>
-      <button type="button" class="wide" id="lLater" style="margin-top:12px">Not sure? Learn it from my first result</button>
-      <p style="margin:8px 0 0;text-align:center"><button type="button" class="link" id="lManual">Set it up myself</button></p>
     </div>
     <div class="acts"><button type="button" id="lBack">Back</button></div>
   </div>
@@ -678,7 +660,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <label for="tName">Name</label><input id="tName" maxlength="60">
   <label for="tImg">Picture <span class="note">(optional image address)</span></label><input id="tImg" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
   <p class="note" style="margin:6px 0 0">Leave empty to use the game's own icon.</p>
-  <label>Colour</label><div class="sw" id="tColors"></div>
+  <label>Color</label><div class="sw" id="tColors"></div>
   <div id="tRuleWrap"></div>
   <label>Position</label>
   <div class="inline"><button type="button" id="tUp">↑ Earlier</button><button type="button" id="tDown">↓ Later</button></div>
@@ -803,7 +785,7 @@ const PALETTE = ['#15803d','#2563eb','#7c3aed','#dc2626','#ea580c','#0d9488','#3
 const PALETTE_NAMES = ['Green','Blue','Purple','Red','Orange','Teal','Slate','Gold','Pink','Sky'];
 const autoColor = s => PALETTE[[...String(s)].reduce((a,c) => a + c.charCodeAt(0), 0) % PALETTE.length];
 // Game pictures with no setup: first the game site's own app icon (/apple-touch-icon.png), then Google's copy of the
-// site's icon, then the coloured letter. (With the site-info function deployed, the icon found on the game's page wins.)
+// site's icon, then the colored letter. (With the site-info function deployed, the icon found on the game's page wins.)
 // Google only sees which game sites are shown, never who is looking. icons:'letters' turns pictures off.
 const favicon = url => { const h = hostOf(url); if (!h || CFG.icons === 'letters') return ''; if (CFG.icons === 'favicons') return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
   return `https://${h}/apple-touch-icon.png`; };
@@ -811,11 +793,11 @@ const favicon = url => { const h = hostOf(url); if (!h || CFG.icons === 'letters
 window.imgNext = el => { const m = el.src.match(/^https:\/\/([^/]+)\/apple-touch-icon\.png$/); if (m) { el.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(m[1])}&sz=128`; return; } el.remove(); };
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 const httpsImg = u => /^https:\/\/[^\s"'<>]{4,492}$/i.test(String(u || '')) ? String(u) : '';
-// Game badges: one size and shape everywhere, the game's colour and its first letter (or the site icon if icons:'favicons').
+// Game badges: one size and shape everywhere, the game's color and its first letter (or the site icon if icons:'favicons').
 const icon = (name, url, color, cls='', img='') => { const f = httpsImg(img) || favicon(url); return `<span class="badge ${cls}" aria-hidden="true" style="--gc:${okColor(color) || autoColor(name)}">${esc([...(name || '?')][0].toUpperCase())}${f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`; };
 const initials = n => String(n || '?').replace(/\(you\)/,'').trim().split(/\s+/).slice(0,2).map(w => [...w][0] || '').join('').toUpperCase() || '?';
 const avatar = (name, cls='') => `<span class="av ${cls}" aria-hidden="true" style="--gc:${autoColor(name)}">${esc(initials(name))}</span>`;
-// Game pictures: the game's own icon when we have one, otherwise a coloured app-style picture with its first letter.
+// Game pictures: the game's own icon when we have one, otherwise a colored app-style picture with its first letter.
 const gpic = (d, cls='') => `<span class="gpic ${cls}" aria-hidden="true" style="--gc:${d.shade}"><span>${esc([...(d.name || '?')][0].toUpperCase())}</span>${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.getElementById('siteName').textContent = CFG.siteName || 'Daily Game Stack';
@@ -844,11 +826,11 @@ const RULES = {
     parse:t => { const m = t.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,'').match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/); return m ? (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]) : undefined; },
     work:(v,n,p) => v <= n ? `${fmtT(v)} is at or under the ${fmtT(n)} target = 100` : `${n}s target ÷ ${v}s × 100 = ${p}`,
     how:n => `${fmtT(n)} or faster = 100, twice as long (${fmtT(n*2)}) = 50` },
-  strokes: { label:'Strokes against par', nLabel:'Usual par', def:3,
+  strokes: { label:'Strokes against par', def:3,
     pts:(v,n) => clamp(50 + (n-v)*15, 0, 100), fmt:(v,n) => `${v} strokes (${v === n ? 'E' : (v > n ? '+' : '') + (v-n)})`, manualLabel:() => 'Strokes taken', ok:v => Number.isInteger(v) && v >= 1 && v < 100, fromManual:v => v,
     parse:t => { const m = t.match(/(?:^|\D)(\d{1,2})\s*(?:strokes?|shots?|moves?|putts?)\b/i); return m ? +m[1] : undefined; },
     work:(v,n,p) => `50 + (par ${n} − ${v}) × 15 = ${50 + (n-v)*15}${p !== 50 + (n-v)*15 ? ` → ${p} (kept between 0 and 100)` : ''}`,
-    how:() => 'even par = 50, each stroke under or over par is 15; each day\'s par and holes are read from the result' },
+    how:() => 'even par = 50, each stroke under or over par is 15. Each day\'s par and number of holes are read from that day\'s result, so nothing to set up' },
   done: { label:'Just played (no score)', def:0,
     pts:() => 50, fmt:() => 'played', manualLabel:() => '', ok:() => true, fromManual:v => v,
     parse:() => 1, work:() => 'Played = 50', how:() => 'every play scores 50; it doesn\'t count against friends' }
@@ -856,7 +838,7 @@ const RULES = {
 const hasRule = t => typeof t === 'string' && Object.hasOwn(RULES, t);
 const ruleSelect = (id, sc) => `<label for="${id}T">How is it scored?</label><select id="${id}T">${Object.entries(RULES).map(([k,R]) => `<option value="${k}" ${sc.type === k ? 'selected' : ''}>${esc(R.label)}</option>`).join('')}</select><div id="${id}NW"><label for="${id}N" id="${id}NL"></label><input id="${id}N" type="number" min="1" inputmode="numeric"></div><p class="note" id="${id}How"></p>`;
 function wireRule(id, sc){
-  const sync = keep => { const t = $(`#${id}T`).value, R = RULES[t]; $(`#${id}NW`).hidden = t === 'done'; $(`#${id}NL`).textContent = R.nLabel || ''; if (!keep) $(`#${id}N`).value = R.def; $(`#${id}How`).textContent = R.how(+$(`#${id}N`).value || R.def); };
+  const sync = keep => { const t = $(`#${id}T`).value, R = RULES[t]; $(`#${id}NW`).hidden = t === 'done' || t === 'strokes'; $(`#${id}NL`).textContent = R.nLabel || ''; if (!keep) $(`#${id}N`).value = R.def; $(`#${id}How`).textContent = R.how(+$(`#${id}N`).value || R.def); };
   $(`#${id}N`).value = sc.n || RULES[sc.type].def; sync(true);
   $(`#${id}T`).addEventListener('change', () => sync(false)); $(`#${id}N`).addEventListener('input', () => sync(true));
 }
@@ -864,7 +846,7 @@ function wireRule(id, sc){
 const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'played or not' })[sc.type] || 'played or not';
 // The shared game library's key for an address: host without www, plus the path, lower case. learn-game uses the same rule.
 const catKey = u => { try { const x = new URL(u); return (x.hostname.toLowerCase().replace(/^www\./,'').replace(/\.$/,'') + x.pathname.toLowerCase().replace(/\/index\.html?$/,'').replace(/\/+$/,'').replace(/(\/(\d+|\d{4}-\d{2}-\d{2}))+$/,'')).slice(0,190); } catch(e) { return ''; } };
-const LIB_SURE = 0.7; // below this, Daily Game Stack asks for one tap instead of guessing
+const LIB_SURE = 0.7; // below this, a new game's scoring is a best guess that its first pasted result confirms or corrects
 // Works out a game's scoring from one pasted result. Same function as in learn-game; keep them in step.
 // Golf: par changes from game to game and day to day (one hole, nine holes, a full round), so every result is read
 // against its own par: "+2", "E", "3 under", or strokes with "Par 36". The tile's par is only used when the result
@@ -888,12 +870,14 @@ function golfRead(raw, defPar){
   }
   const P = par || Math.max(1, +defPar || 3);
   if (rel == null && (st == null || st < 1)) return null;
+  const relGiven = rel != null;
   if (rel == null) rel = st - P;
   // When the result doesn't say how many holes, 3 or more under/over par can't be one hole: treat it as 9.
-  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.round(P / 4)), k = Math.sqrt(holes);
+  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.floor(P / 4)), k = Math.sqrt(holes);
   const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
-  const where = `${par || hm ? `par ${P}` : `par ${P} (your tile's usual par)`}${holes > 1 ? `, ${holes} holes` : ''}`;
-  return { points, detail:(st != null ? `${st} stroke${st === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 ? `, ${holes} holes` : ''}`).slice(0, 100),
+  // Par only matters when the result gives strokes without it; a result that says +2 or E needs no par at all.
+  const where = `${par ? `par ${P}` : relGiven ? 'that day\'s par' : `par ${P} (the result didn't say, so assumed)`}${holes > 1 ? `, ${holes} holes${hm ? '' : ' (from the course)'}` : ''}`;
+  return { points, detail:(st != null ? `${st} stroke${st === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 && hm ? `, ${holes} holes` : ''}`).slice(0, 100),
     work:`${r} against ${where}: 50 − 15 × (${rel})${holes > 1 ? ` ÷ √${holes}` : ''} = ${points}`, cmp:-rel, kind:'strokes' };
 }
 function ruleFromShare(raw){
@@ -907,11 +891,11 @@ function ruleFromShare(raw){
   if (/(?:^|[^\d:])(?:\d+:)?\d{1,2}:\d\d(?![\d:])/.test(t)) return { type:'time', n:60, conf:.75 };
   m = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i);
   const golfy = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t);
-  if (m || (golfy && golfRead(t, 3))) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i); return { type:'strokes', n:par ? +par[1] : 3, conf:.75 }; }
+  if (m || (golfy && golfRead(t, 3))) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i); return { type:'strokes', n:par ? +par[1] : 3, conf:.8 }; }
   return null;
 }
 // A tile still learning its scoring takes the rule from its first readable result.
-const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t) return null; const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type)) return null; return { type:f.type, n:f.n }; };
+const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t) return null; const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
 const readRule = id => { const type = $(`#${id}T`).value; return { type, n:Math.max(1, Math.round(+$(`#${id}N`).value) || RULES[type].def) }; };
 
 // ---------- Optional presets: removable suggestions. Users can add any site. ----------
@@ -1037,7 +1021,7 @@ Reply with only this JSON: {"is_game":true,"name":"","rule":"","n":0,"confidence
 }
 const Demo = {
   key:'dgd_demo_v4',
-  // The demo can't read web pages, so a game it doesn't know comes back unsure and the app asks for one tap.
+  // The demo can't read web pages, so a game it doesn't know comes back unsure and is set up from its first result.
   // What it learns is kept in this browser, standing in for the shared library.
   async learn(url, share){
     const key = catKey(url), lib = store.get('dgd_library', {}), hit = lib[key] || DEMO_LIB[key], fs = share ? ruleFromShare(share) : null;
@@ -1046,7 +1030,7 @@ const Demo = {
     const name = ai?.name || hit?.name || siteWord(hostOf(url));
     let r = fs ? { name, image:'', scoring:{ type:fs.type, n:fs.n }, confidence:fs.conf, source:'share', reason:'Read from a pasted result.' } : null;
     if (ai && (!r || ai.confidence > r.confidence)) r = { ...ai, name, image:'' };
-    r ||= { name, image:'', scoring:{ type:'done', n:0 }, confidence:.3, source:'heuristic', reason:'The preview couldn\'t look this game up, so it asks you.' };
+    r ||= { name, image:'', scoring:{ type:'done', n:0 }, confidence:.3, source:'heuristic', reason:'The preview couldn\'t look this game up, so the first result sets it up.' };
     await wait; lib[key] = r; store.set('dgd_library', lib); return { ...r, cached:false };
   },
   vote(url, sc){ const lib = store.get('dgd_library', {}), k = catKey(url); if (lib[k] && lib[k].confidence < LIB_SURE) { lib[k] = { ...lib[k], scoring:{ type:sc.type, n:sc.n }, confidence:.8, source:'votes', reason:'Confirmed by a player.' }; store.set('dgd_library', lib); } },
@@ -1237,7 +1221,7 @@ function renderWho(){
 // ---------- Today's hero: a stack of blocks that fills as you play (or a ring in the night look) ----------
 const OFF = [0,6,-4,5,-6,3,-3,5], ROT = [-1,.8,-.6,1,-.8,.6,-1,.7];
 // Each game is a block, labelled with its letter. Played games are solid (with points), games still to play are faint
-// outlines in the game's colour, and a finished day gets a yellow star on top.
+// outlines in the game's color, and a finished day gets a yellow star on top.
 function stackHtml(done, left){
   const w = innerWidth, MAX = w < 760 ? 5 : 8, total = done.length + left.length;
   let items = done.map(r => ({ r, kind:'done' })).concat(left.map(r => ({ r, kind:'empty' }))), extra = null;
@@ -1942,32 +1926,7 @@ function renderResults(){
     + (u ? '' : `<p class="grp">Anything else</p>` + any);
   $('#addUrl').addEventListener('click', () => { if (u) learnAdd(u); else { $('#q').placeholder = 'Paste the game\'s web address'; $('#q').focus(); } });
 }
-let titleSeq = 0, customIcon = '';
-async function fillFromUrl(){
-  const u = normUrl($('#cUrl').value), h = hostOf(u);
-  $('#cIcon').outerHTML = icon(h || '?', u, null).replace('class="badge ', 'id="cIcon" class="badge ');
-  if (!u) { $('#cInfo').textContent = 'Paste the address of the game page.'; return; }
-  const guess = siteWord(h);
-  if (!$('#cName').dataset.touched) $('#cName').value = guess;
-  const seq = ++titleSeq;
-  $('#cInfo').textContent = LIVE && CFG.siteInfoFunction ? 'Looking up the page title…' : h;
-  let [info, lib] = await Promise.all([API.siteInfo(u), API.libGet(u)]); const t = (lib && lib.confidence >= LIB_SURE && lib.name) || info.title || '';
-  if (seq !== titleSeq) return;
-  if (lib && lib.confidence < LIB_SURE) lib = null;
-  if (lib) { if (!info.icon && lib.image) info.icon = lib.image; if (!$('#crT').dataset.touched) { $('#crT').value = lib.scoring.type; $('#crT').dispatchEvent(new Event('change')); if (lib.scoring.type !== 'done') { $('#crN').value = lib.scoring.n; $('#crN').dispatchEvent(new Event('input')); } } }
-  customIcon = info.icon || '';
-  if (customIcon) $('#cIcon').outerHTML = icon(h, u, null, '', customIcon).replace('class="badge ', 'id="cIcon" class="badge ');
-  if (t && !$('#cName').dataset.touched) $('#cName').value = t.split(/\s[|–—-]\s/)[0].slice(0,60);
-  $('#cInfo').textContent = lib ? `${h} · in the Daily Game Stack library` : t ? `${h} · title found` : h;
-}
-function openCustom(url){
-  $('#cUrl').value = url; $('#cName').value = ''; delete $('#cName').dataset.touched; $('#cErr').textContent = ''; customIcon = '';
-  $('#cRuleWrap').innerHTML = ruleSelect('cr', { type:'guesses', n:6 }); wireRule('cr', { type:'guesses', n:6 });
-  $('#crT').addEventListener('change', e => { if (e.isTrusted) $('#crT').dataset.touched = '1'; });
-  fillFromUrl();
-  $('#searchPane').hidden = true; $('#custom').hidden = false; (url ? $('#cName') : $('#cUrl')).focus();
-}
-function closeCustom(){ learnSeq++; $('#searchPane').hidden = false; $('#custom').hidden = true; $('#learn').hidden = true; }
+function closeCustom(){ learnSeq++; $('#searchPane').hidden = false; $('#learn').hidden = true; }
 
 // ---------- Learn a game from its address, then add it ----------
 // Paste any game's address: Daily Game Stack reads the page, works out the scoring, grabs the picture and adds the tile.
@@ -1997,30 +1956,18 @@ async function learnAdd(url){
   const ex = S.games.find(g => g.game_id === 'site:' + key && !g.archived);
   if (ex) { toast(`${gameDef(ex).name} is already in your games`); return; }
   const seq = ++learnSeq; learnFor = u;
-  $('#searchPane').hidden = true; $('#custom').hidden = true; $('#learn').hidden = false; $('#lWork').hidden = false; $('#lAsk').hidden = true;
+  $('#searchPane').hidden = true; $('#learn').hidden = false;
   learnHead(u, guessName(u)); $('#lStatus').textContent = 'Learning about this game…'; learnStep(0); $('#lBack').focus();
   const t1 = setTimeout(() => seq === learnSeq && learnStep(1), 700);
   const L = await API.learn(u);
   clearTimeout(t1); if (seq !== learnSeq) return;
   if (L) learnHead(u, L.name, L.image);
-  if (L && L.confidence >= LIB_SURE) {
-    learnStep(3); $('#lStatus').textContent = L.cached ? 'Already in the Daily Game Stack library.' : 'Learned it.';
-    await new Promise(r => setTimeout(r, reduced() ? 0 : 450)); if (seq !== learnSeq) return;
-    return addLearned(u, L, L.source === 'pick' && L.scoring.type !== 'done' ? { ...L.scoring, learn:1 } : L.scoring);
-  }
-  if (!$('#dAdd').open) return addLearned(u, L, { type:'done', n:0, learn:1 }); // dialog closed meanwhile: learn from the first result
-  learnAsk(u, L);
-}
-// Unsure: one tap to pick, best guess first.
-function learnAsk(u, L){
-  const name = L?.name || guessName(u), best = L && L.scoring.type !== 'done' ? L.scoring : null;
-  const cands = [best, { type:'guesses', n:6 }, { type:'points', n:100 }, { type:'time', n:60 }, { type:'strokes', n:3 }, { type:'done', n:0 }].filter(Boolean).filter((c, i, a) => a.findIndex(x => x.type === c.type) === i);
-  const look = { guesses:['#', n => `Solved in tries, like 3/${n} (you can change the 6 later)`], points:['★', n => `Points out of a total, like 37/${n === 100 ? 50 : n}`], time:['⏱', () => 'A finishing time, like 1:23'], strokes:['⛳', n => `Golf-style, like 4 strokes on a par ${n}`], done:['✓', () => 'No score to compare. Tracks that you played, not counted against friends'] };
-  $('#lWork').hidden = true; $('#lAsk').hidden = false;
-  $('#lQ').textContent = `How does ${name} show your result?`;
-  $('#lWhy').textContent = L?.reason && best ? `Best guess: ${L.reason}` : 'We couldn\'t tell from its page. One tap and it\'s set for everyone who adds it.';
-  $('#lOpts').innerHTML = cands.map(c => `<button type="button" data-pick='${esc(JSON.stringify(c))}'><span class="badge" aria-hidden="true">${look[c.type][0]}</span><span class="t"><b>${esc(RULES[c.type].label)}${c === best ? '<span class="tag">Best guess</span>' : ''}</b><small>${esc(look[c.type][1](c.n))}</small></span><span class="plus" aria-hidden="true">›</span></button>`).join('');
-  if (!matchMedia('(pointer: coarse)').matches) $('#lOpts button').focus();
+  // Never a question: a sure answer is used as it is; a best guess (or nothing) is added straight away and the
+  // first pasted result sets the scoring for real (golf: each day's par and holes always come from the result).
+  const sure = L && L.confidence >= LIB_SURE, guess = L && L.scoring && L.scoring.type !== 'done' ? L.scoring : null;
+  learnStep(3); $('#lStatus').textContent = L?.cached ? 'Already in the Daily Game Stack library.' : sure ? 'Learned it.' : 'Added. Your first result finishes setting it up.';
+  await new Promise(r => setTimeout(r, reduced() ? 0 : 450)); if (seq !== learnSeq) return;
+  return addLearned(u, L, sure ? (L.source === 'pick' && L.scoring.type !== 'done' ? { ...L.scoring, learn:1 } : L.scoring) : guess ? { ...guess, learn:1 } : { type:'done', n:0, learn:1 });
 }
 async function addLearned(u, L, sc, quiet){
   const id = 'site:' + catKey(u), name = (L?.name || guessName(u)).slice(0,60), ex = S.games.find(g => g.game_id === id);
@@ -2031,32 +1978,11 @@ async function addLearned(u, L, sc, quiet){
   if (quiet) return g;
   closeCustom(); if ($('#dAdd').open) $('#dAdd').close(); $('#q').value = '';
   S.fresh = id; render(); S.fresh = null; setPage('games'); document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block:'center', behavior:reduced() ? 'auto' : 'smooth' });
-  toast(sc.learn && sc.type === 'done' ? `${name} added. It learns its scoring from your first result.` : `${name} added · scored by ${ruleText(sc)}`);
+  toast(sc.learn && sc.type === 'done' ? `${name} added. It learns its scoring from your first result.` : `${name} added · scored by ${ruleText(sc)}${sc.learn ? ' (checked against your first result)' : ''}`);
   if (!g.image) fetchIcons();
   return g;
 }
-$('#lOpts').addEventListener('click', e => {
-  const b = e.target.closest('[data-pick]'); if (!b || !learnFor) return;
-  const sc = JSON.parse(b.dataset.pick), u = learnFor;
-  API.vote(u, sc, true); if (sc.type !== 'done') sc.learn = 1; // the first pasted result confirms the scale
-  addLearned(u, { name:$('#lName').textContent, image:$('#lPic img')?.getAttribute('src') || '' }, sc);
-});
-$('#lLater').addEventListener('click', () => learnFor && addLearned(learnFor, { name:$('#lName').textContent, image:$('#lPic img')?.getAttribute('src') || '' }, { type:'done', n:0, learn:1 }));
-$('#lManual').addEventListener('click', () => { const u = learnFor; closeCustom(); openCustom(u || ''); });
 $('#lBack').addEventListener('click', closeCustom);
-let urlT; $('#cUrl').addEventListener('input', () => { clearTimeout(urlT); urlT = setTimeout(fillFromUrl, 400); });
-$('#cName').addEventListener('input', () => { $('#cName').dataset.touched = '1'; });
-$('#cBack').addEventListener('click', closeCustom);
-$('#cSave').addEventListener('click', async () => {
-  const name = $('#cName').value.trim().slice(0,60), url = normUrl($('#cUrl').value);
-  if (!url) { $('#cErr').textContent = 'Enter a web address that starts with http or https.'; return; }
-  if (!name) { $('#cErr').textContent = 'Give the tile a name.'; return; }
-  const id = 'site:' + catKey(url);
-  const ex = S.games.find(g => g.game_id === id);
-  if (ex && !ex.archived) { $('#cErr').textContent = 'That game is already in your games.'; return; }
-  if (ex) Object.assign(ex, { archived:false, name, url, scoring:readRule('cr'), image:customIcon || ex.image || null }); else S.games.push({ game_id:id, name, url, scoring:readRule('cr'), image:customIcon || null, archived:false });
-  await API.saveGames(); closeCustom(); $('#q').value = ''; renderResults(); render(); toast(`${name} added`); fetchIcons();
-});
 $('#fAdd').addEventListener('submit', e => e.preventDefault());
 $('#q').addEventListener('input', renderResults);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#results button:not(:disabled)')?.click(); } });
@@ -2092,7 +2018,7 @@ function openTile(id){
   editG = S.games.find(g => g.game_id === id); const d = gameDef(editG); editColor = editG.color || null;
   $('#tName').value = d.name; $('#tImg').value = httpsImg(editG.image); $('#tErr').textContent = ''; $('#tileH').textContent = `Edit ${d.name}`;
   const auto = presetById(id)?.color || autoColor(d.name);
-  const colorsHtml = () => `<button type="button" data-c="" class="${!editColor ? 'on' : ''}" aria-pressed="${!editColor}" style="background:${auto}" aria-label="Automatic colour"></button>` + PALETTE.map((c,i) => `<button type="button" data-c="${c}" class="${editColor === c ? 'on' : ''}" aria-pressed="${editColor === c}" style="background:${c}" aria-label="${PALETTE_NAMES[i]}"></button>`).join('');
+  const colorsHtml = () => `<button type="button" data-c="" class="${!editColor ? 'on' : ''}" aria-pressed="${!editColor}" style="background:${auto}" aria-label="Automatic color"></button>` + PALETTE.map((c,i) => `<button type="button" data-c="${c}" class="${editColor === c ? 'on' : ''}" aria-pressed="${editColor === c}" style="background:${c}" aria-label="${PALETTE_NAMES[i]}"></button>`).join('');
   $('#tColors').innerHTML = colorsHtml();
   $('#tColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; editColor = b.dataset.c || null; $('#tColors').innerHTML = colorsHtml(); };
   const pre = presetById(id), builtIn = (pre?.read || pre?.detect) && !editG.scoring;
