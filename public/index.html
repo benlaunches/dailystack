@@ -873,13 +873,19 @@ function golfRead(raw, defPar){
   const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ');
   const pm = t.match(/\bpar\s*:?\s*(\d{1,3})\b/i), par = pm && +pm[1] >= 2 ? +pm[1] : null;
   const hm = t.match(/\b(\d{1,2})[ \t]*-?[ \t]*holes?\b/i);
-  const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i), st = sm ? +sm[1] : null;
+  const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i) || t.match(/\b(?:strokes?|shots?|putts?|score)\b\s*[:=]?\s*(\d{1,3})(?![\d:\/])/i), st = sm ? +sm[1] : par && /\b(?:hole[\s-]in[\s-]one|ace)\b/i.test(t) ? 1 : null;
   // Most reliable first: strokes with the day's par, then a labelled total, then "3 under", then a lone +2 or E.
   let rel = par && st >= 1 ? st - par : null, m;
   if (rel == null && (m = t.match(/\b(?:total|score|round)\b\s*:?\s*([+\-−]\d{1,2}|E)(?![\w])/i))) rel = m[1].toUpperCase() === 'E' ? 0 : +m[1].replace('−', '-');
   if (rel == null && (m = t.match(/\b(\d{1,2})\s*(under|over)\b/i))) rel = (m[2].toLowerCase() === 'under' ? -1 : 1) * +m[1];
   if (rel == null && (m = t.match(/(?:^|[\s(\[:])([+\-−]\d{1,2})(?=$|[\s)\],.!])/m))) rel = +m[1].replace('−', '-');
   if (rel == null && /(?:^|[\s(\[:])(?:E|EVEN|[Ee]ven par)(?=$|[\s)\],.!])/m.test(t)) rel = 0;
+  // Golf words, for one-hole games that only say how it went: "Birdie!", "Hole in one", "Double bogey".
+  if (rel == null && st == null && (m = t.match(/\b(hole[\s-]in[\s-]one|ace|condor|albatross|double\s+eagle|eagle|birdie|par(?!\s*:?\s*\d)|quadruple\s+bogey|triple\s+bogey|double\s+bogey|bogey)\b/i))) {
+    const w = m[1].toLowerCase().replace(/[\s-]+/g, ' ');
+    if (w === 'hole in one' || w === 'ace') { if (!par) return golfRead('1 stroke ' + t, defPar); }
+    else rel = { condor:-4, albatross:-3, 'double eagle':-3, eagle:-2, birdie:-1, par:0, bogey:1, 'double bogey':2, 'triple bogey':3, 'quadruple bogey':4 }[w] ?? null;
+  }
   const P = par || Math.max(1, +defPar || 3);
   if (rel == null && (st == null || st < 1)) return null;
   if (rel == null) rel = st - P;
@@ -887,7 +893,7 @@ function golfRead(raw, defPar){
   const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.round(P / 4)), k = Math.sqrt(holes);
   const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
   const where = `${par || hm ? `par ${P}` : `par ${P} (your tile's usual par)`}${holes > 1 ? `, ${holes} holes` : ''}`;
-  return { points, detail:(st != null ? `${st} strokes (${r}, par ${P})` : `${r}${holes > 1 ? `, ${holes} holes` : ''}`).slice(0, 100),
+  return { points, detail:(st != null ? `${st} stroke${st === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 ? `, ${holes} holes` : ''}`).slice(0, 100),
     work:`${r} against ${where}: 50 − 15 × (${rel})${holes > 1 ? ` ÷ √${holes}` : ''} = ${points}`, cmp:-rel, kind:'strokes' };
 }
 function ruleFromShare(raw){
@@ -985,6 +991,11 @@ function gameDef(g){
   return { id:g.game_id, name, url, image, color:g.color || null, shade:okColor(g.color) || p.color || autoColor(name), archived:!!g.archived, sc, n, R, score, manLabel:man ? man.label : R.manualLabel(n), manOk:v => man ? man.ok(v) : R.ok(v, n), detect:custom ? null : p.detect, how:(!custom && p.how) || R.how(n) };
 }
 const detectPreset = t => PRESETS.find(p => p.detect && p.detect.test(t));
+// A pasted result whose score we can't read yet is never a dead end: it is saved as played (50), the text is kept, and
+// it is scored for real by itself (rescoreUnread) once the site learns that game's format. It doesn't count against
+// friends until then.
+const UNREAD_WORK = "We couldn't read a score from this yet, so it's saved as played (50) for now. It's scored automatically once we learn this game's format.";
+const unreadResult = () => ({ points:50, detail:'played', work:UNREAD_WORK, cmp:null, kind:null, unread:true });
 const active = () => S.games.filter(g => !g.archived);
 
 // ---------- Data: Supabase when configured, otherwise this browser only ----------
@@ -1767,13 +1778,16 @@ $('#pasteAny').addEventListener('input', () => {
       out.innerHTML = `<div class="got">${icon(hostOf(nu), nu, null)}<div class="t"><b>New game: ${esc(hostOf(nu))}</b><span class="note">We'll work out how it's scored and add it to your games</span></div></div><button type="button" class="pri big wide" id="pasteSave">Add it and save</button>`;
       $('#pasteSave')?.addEventListener('click', savePending); $('#pasteClip').classList.remove('pri'); return;
     }
-    out.innerHTML = `<span class="note">We couldn't tell which game this is. Log it from the game's tile instead.</span>`; return;
+    const mine = active();
+    out.innerHTML = mine.length ? `<p class="note" style="margin:0 0 8px">Which game is this result from?</p><div class="pickgame" style="display:flex;flex-wrap:wrap;gap:8px">${mine.map(g => { const d = gameDef(g); return `<button type="button" data-pickgame="${esc(d.id)}">${esc(d.name)}</button>`; }).join('')}</div>`
+      : `<span class="note">We couldn't tell which game this is. Add the game first (paste its web address in Add a game), then paste the result on its tile.</span>`;
+    out.querySelectorAll('[data-pickgame]').forEach(b => b.addEventListener('click', () => { $('#dPaste').close(); openLog(b.dataset.pickgame); $('#logText').value = t; logPreview(); }));
+    return;
   }
-  const learned = learnFrom(m.g, t), d = gameDef(learned ? { ...m.g, scoring:learned } : m.g), r = d.score(t);
-  if (!r) { out.innerHTML = `<span class="note">This looks like <b>${esc(d.name)}</b>, but we couldn't read the score. Check you copied the whole result from the game's Share button.</span>`; return; }
+  const learned = learnFrom(m.g, t), d = gameDef(learned ? { ...m.g, scoring:learned } : m.g), r = d.score(t) || unreadResult();
   const bad = resultProblem(d.id, t, today()); if (bad) { out.innerHTML = `<span class="err" style="margin:0">${esc(bad)}</span>`; return; }
   pending = { ...m, d, r, t, learned }; const prevP = myScore(d.id, today()), same = prevP && (prevP.raw || '').trim() === t.trim() && !m.isNew;
-  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
+  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
   $('#pasteSave')?.addEventListener('click', savePending); $('#pasteClip').classList.remove('pri');
 });
 async function savePending(){
@@ -1797,9 +1811,23 @@ async function saveNewFromPaste(){
   if (btn) { btn.disabled = true; btn.textContent = 'Learning about this game…'; }
   const L = await API.learn(u, t), f = ruleFromShare(t);
   const sc = f ? { type:f.type, n:f.n } : L && L.confidence >= LIB_SURE ? L.scoring : { type:'done', n:0, learn:1 };
-  const g = await addLearned(u, L, sc, true), d = gameDef(g), r = d.score(t);
+  const g = await addLearned(u, L, sc, true), d = gameDef(g), r = d.score(t) || unreadResult();
   if (!r) { if ($('#dPaste').open) $('#dPaste').close(); openLog(g.game_id); $('#logText').value = t; logPreview(); return; }
   pending = { g, d, r, t, isNew:false }; return savePending();
+}
+
+// Results saved as played because their score couldn't be read: once the site can read them (a fix, or the tile
+// learned its scoring), they are scored for real, while they can still be changed (24 hours).
+async function rescoreUnread(){
+  let n = 0;
+  for (const x of myScores()) {
+    if (x.detail !== 'played' || !x.raw || isTyped(x.raw) || !canEdit(x)) continue;
+    const g = S.games.find(y => y.game_id === x.game_id); if (!g) continue;
+    const d = gameDef(g), r = d.score(x.raw);
+    if (!r || r.detail === 'played' || resultProblem(d.id, x.raw, x.puzzle_date, true)) continue;
+    try { await API.saveScore(d, x.puzzle_date, x.raw, r); n++; } catch(e) {}
+  }
+  if (n) { try { await API.loadBoard(); render(); toast(n === 1 ? 'One result we couldn\'t read before is now scored' : `${n} results we couldn't read before are now scored`); } catch(e) {} }
 }
 
 // ---------- Log / edit / delete ----------
@@ -1842,7 +1870,7 @@ function logResult(){
   const r = logDef.score(t, man);
   if (r && t && man !== '' && !logDef.score(t, '')) r.typed = true;
   if (!r && !t && man !== '' && !logDef.manOk(+man)) return { msg:`Out of range. ${logDef.manLabel}.` };
-  return r;
+  return r || (t.length >= 8 ? unreadResult() : r);
 }
 function logPreview(){
   const r = logResult(); $('#logErr').textContent = ''; const prev = myScore(logDef.id, logDay());
@@ -2363,7 +2391,7 @@ async function boot(){
   busy = true;
   try {
     if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; }
-    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons();
+    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); rescoreUnread();
   } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
