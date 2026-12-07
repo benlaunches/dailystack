@@ -873,7 +873,7 @@ function golfRead(raw, defPar){
   const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ');
   const pm = t.match(/\bpar\s*:?\s*(\d{1,3})\b/i), par = pm && +pm[1] >= 2 ? +pm[1] : null;
   const hm = t.match(/\b(\d{1,2})[ \t]*-?[ \t]*holes?\b/i);
-  const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i) || t.match(/\b(?:strokes?|shots?|putts?|score)\b\s*[:=]?\s*(\d{1,3})(?![\d:\/])/i), st = sm ? +sm[1] : par && /\b(?:hole[\s-]in[\s-]one|ace)\b/i.test(t) ? 1 : null;
+  const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i) || t.match(/\b(?:strokes?|shots?|putts?|score)\b\s*[:=]?\s*(\d{1,3})(?![\d:\/])/i) || t.match(/\b(\d{1,3})\s+on\s+(?:a\s+)?par\s*\d/i), st = sm ? +sm[1] : par && /\b(?:hole[\s-]in[\s-]one|ace)\b/i.test(t) ? 1 : null;
   // Most reliable first: strokes with the day's par, then a labelled total, then "3 under", then a lone +2 or E.
   let rel = par && st >= 1 ? st - par : null, m;
   if (rel == null && (m = t.match(/\b(?:total|score|round)\b\s*:?\s*([+\-−]\d{1,2}|E)(?![\w])/i))) rel = m[1].toUpperCase() === 'E' ? 0 : +m[1].replace('−', '-');
