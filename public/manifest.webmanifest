@@ -1,6 +1,6 @@
 {
-  "name": "Daily Stack",
-  "short_name": "Daily Stack",
+  "name": "Daily Game Stack",
+  "short_name": "Game Stack",
   "description": "All your daily games in one place. Play, share your result, and compare with friends.",
   "id": "./",
   "start_url": "./",
