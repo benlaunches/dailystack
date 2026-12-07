@@ -765,6 +765,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="stackbtns"><button type="button" class="pri big wide" id="jYes" autofocus>Join group</button><button type="button" class="ghost wide" id="jNo">Not now</button></div>
 </form></dialog>
 
+<script src="/scoring.js?v=20261207"></script>
 <script>
 {
 const CFG = window.DGD_CONFIG;
@@ -803,158 +804,17 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.getElementById('siteName').textContent = CFG.siteName || 'Daily Game Stack';
 if (['night','pastel'].includes(CFG.look)) document.documentElement.dataset.look = CFG.look;
 
-// ---------- Scoring: five generic rules turn any result into 0-100 ----------
-const guessPts = (v, max) => v == null ? 0 : Math.round(100 * (Math.max(1,max) + 1 - v) / Math.max(1,max));
-const r1 = x => Math.round(x*10)/10;
-const RULES = {
-  guesses: { label:'Number of tries', nLabel:'Maximum tries', def:6,
-    pts:(v,n) => guessPts(v,n), fmt:(v,n) => `${v == null ? 'X' : v}/${n}`, manualLabel:n => `Tries (1-${n}, or 0 if you didn't get it)`, ok:(v,n) => Number.isInteger(v) && v >= 0 && v <= n, fromManual:v => v === 0 ? null : v,
-    parse:(t,n) => { const m = t.match(new RegExp(`(?:^|[^\\d/.,])(\\d{1,2}|X)\\s*(?:/|out of)\\s*${n}(?![\\d/])`, 'i')); if (!m) return undefined; const v = m[1].toUpperCase() === 'X' ? null : +m[1]; return v != null && (v < 1 || v > n) ? undefined : v; },
-    work:(v,n,p) => v == null ? 'Not solved = 0' : `(${n} + 1 − ${v}) ÷ ${n} × 100 = ${p}`,
-    how:n => `1/${n} = 100, each extra try takes off ${r1(100/Math.max(1,n))}, so ${n}/${n} = ${guessPts(n,n)}; not solved = 0` },
-  points: { label:'Points out of a maximum', nLabel:'Maximum points', def:100,
-    pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v}/${n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
-    parse:(t,n) => { const m = t.match(new RegExp(`(?:^|[^\\d.])(\\d+(?:\\.\\d+)?)\\s*(?:/|out of)\\s*${n}(?![\\d.])`, 'i')); if (m) { const v = +m[1]; return v <= n ? v : undefined; }
-      // Many games share just the number on a line of its own ("Krillion #145 🦐" then "435"). Leave out links, dates and
-      // the puzzle number, then take the score only if exactly one line is a lone number (optionally "Score: 435" or "435 pts").
-      const s = t.replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ').replace(/(?:#|\bNo\.)\s*\d[\d,]*/gi, ' ');
-      const c = [...s.matchAll(/^[^\S\n]*(?:(?:score|points?|pts|total)[^\S\n]*:?[^\S\n]*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*(?:pts?|points?)?[^\S\n]*$/gim)].map(x => +x[1].replace(/,/g, ''));
-      return c.length === 1 && c[0] <= n ? c[0] : undefined; },
-    work:(v,n,p) => `${v} ÷ ${n} × 100 = ${p}`, how:n => `your share of ${n}` },
-  time: { label:'Time against a target', nLabel:'Target time in seconds', def:60,
-    pts:(v,n) => v <= n ? 100 : Math.max(1, Math.round(100 * n / v)), fmt:v => fmtT(v), manualLabel:() => 'Your time in seconds', ok:v => v > 0 && v < 86400, fromManual:v => v,
-    parse:t => { const m = t.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,'').match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/); return m ? (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]) : undefined; },
-    work:(v,n,p) => v <= n ? `${fmtT(v)} is at or under the ${fmtT(n)} target = 100` : `${n}s target ÷ ${v}s × 100 = ${p}`,
-    how:n => `${fmtT(n)} or faster = 100, twice as long (${fmtT(n*2)}) = 50` },
-  strokes: { label:'Strokes against par', def:3,
-    pts:(v,n) => clamp(50 + (n-v)*15, 0, 100), fmt:(v,n) => `${v} strokes (${v === n ? 'E' : (v > n ? '+' : '') + (v-n)})`, manualLabel:() => 'Strokes taken', ok:v => Number.isInteger(v) && v >= 1 && v < 100, fromManual:v => v,
-    parse:t => { const m = t.match(/(?:^|\D)(\d{1,2})\s*(?:strokes?|shots?|moves?|putts?)\b/i); return m ? +m[1] : undefined; },
-    work:(v,n,p) => `50 + (par ${n} − ${v}) × 15 = ${50 + (n-v)*15}${p !== 50 + (n-v)*15 ? ` → ${p} (kept between 0 and 100)` : ''}`,
-    how:() => 'even par = 50, each stroke under or over par is 15. Each day\'s par and number of holes are read from that day\'s result, so nothing to set up' },
-  done: { label:'Just played (no score)', def:0,
-    pts:() => 50, fmt:() => 'played', manualLabel:() => '', ok:() => true, fromManual:v => v,
-    parse:() => 1, work:() => 'Played = 50', how:() => 'every play scores 50; it doesn\'t count against friends' }
-};
-const hasRule = t => typeof t === 'string' && Object.hasOwn(RULES, t);
+// ---------- Scoring: five generic rules turn any result into 0-100 (all in scoring.js, shared with the server) ----------
+const { guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, PRESETS, makeScore, formatSig, ruleFromSamples } = window.DGS;
 const ruleSelect = (id, sc) => `<label for="${id}T">How is it scored?</label><select id="${id}T">${Object.entries(RULES).map(([k,R]) => `<option value="${k}" ${sc.type === k ? 'selected' : ''}>${esc(R.label)}</option>`).join('')}</select><div id="${id}NW"><label for="${id}N" id="${id}NL"></label><input id="${id}N" type="number" min="1" inputmode="numeric"></div><p class="note" id="${id}How"></p>`;
 function wireRule(id, sc){
   const sync = keep => { const t = $(`#${id}T`).value, R = RULES[t]; $(`#${id}NW`).hidden = t === 'done' || t === 'strokes'; $(`#${id}NL`).textContent = R.nLabel || ''; if (!keep) $(`#${id}N`).value = R.def; $(`#${id}How`).textContent = R.how(+$(`#${id}N`).value || R.def); };
   $(`#${id}N`).value = sc.n || RULES[sc.type].def; sync(true);
   $(`#${id}T`).addEventListener('change', () => sync(false)); $(`#${id}N`).addEventListener('input', () => sync(true));
 }
-// How a scoring rule reads in a sentence ("tries out of 6").
-const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'played or not' })[sc.type] || 'played or not';
-// The shared game library's key for an address: host without www, plus the path, lower case. learn-game uses the same rule.
-const catKey = u => { try { const x = new URL(u); return (x.hostname.toLowerCase().replace(/^www\./,'').replace(/\.$/,'') + x.pathname.toLowerCase().replace(/\/index\.html?$/,'').replace(/\/+$/,'').replace(/(\/(\d+|\d{4}-\d{2}-\d{2}))+$/,'')).slice(0,190); } catch(e) { return ''; } };
 const LIB_SURE = 0.7; // below this, a new game's scoring is a best guess that its first pasted result confirms or corrects
-// Works out a game's scoring from one pasted result. Same function as in learn-game; keep them in step.
-// Golf: par changes from game to game and day to day (one hole, nine holes, a full round), so every result is read
-// against its own par: "+2", "E", "3 under", or strokes with "Par 36". The tile's par is only used when the result
-// doesn't say. Friends are compared on strokes against that day's par; the 0-100 score spreads longer rounds out.
-function golfRead(raw, defPar){
-  const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ');
-  const pm = t.match(/\bpar\s*:?\s*(\d{1,3})\b/i), par = pm && +pm[1] >= 2 ? +pm[1] : null;
-  const hm = t.match(/\b(\d{1,2})[ \t]*-?[ \t]*holes?\b/i);
-  const sm = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i) || t.match(/\b(?:strokes?|shots?|putts?|score)\b\s*[:=]?\s*(\d{1,3})(?![\d:\/])/i) || t.match(/\b(\d{1,3})\s+on\s+(?:a\s+)?par\s*\d/i), st = sm ? +sm[1] : par && /\b(?:hole[\s-]in[\s-]one|ace)\b/i.test(t) ? 1 : null;
-  // Most reliable first: strokes with the day's par, then a labelled total, then "3 under", then a lone +2 or E.
-  let rel = par && st >= 1 ? st - par : null, m;
-  // "-5 (32)": score to par with the strokes in brackets (Daily Holes and others), so that day's par is 32 + 5.
-  let parB = null;
-  if (rel == null && (m = t.match(/(?:^|[\s(\[:·•|])([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})\s*(?:strokes?|shots?)?\s*\)/im))) {
-    const r0 = /^e/i.test(m[1]) ? 0 : +m[1].replace('−', '-'), s0 = +m[2];
-    if (s0 - r0 >= 2) { rel = r0; parB = s0 - r0; }
-  }
-  if (rel == null && (m = t.match(/\b(?:total|score|round)\b\s*:?\s*([+\-−]\d{1,2}|E)(?![\w])/i))) rel = m[1].toUpperCase() === 'E' ? 0 : +m[1].replace('−', '-');
-  if (rel == null && (m = t.match(/\b(\d{1,2})\s*(under|over)\b/i))) rel = (m[2].toLowerCase() === 'under' ? -1 : 1) * +m[1];
-  if (rel == null && (m = t.match(/(?:^|[\s(\[:])([+\-−]\d{1,2})(?=$|[\s)\],.!])/m))) rel = +m[1].replace('−', '-');
-  if (rel == null && /(?:^|[\s(\[:])(?:E|EVEN|[Ee]ven par)(?=$|[\s)\],.!])/m.test(t)) rel = 0;
-  // Golf words, for one-hole games that only say how it went: "Birdie!", "Hole in one", "Double bogey".
-  if (rel == null && st == null && (m = t.match(/\b(hole[\s-]in[\s-]one|ace|condor|albatross|double\s+eagle|eagle|birdie|par(?!\s*:?\s*\d)|quadruple\s+bogey|triple\s+bogey|double\s+bogey|bogey)\b/i))) {
-    const w = m[1].toLowerCase().replace(/[\s-]+/g, ' ');
-    if (w === 'hole in one' || w === 'ace') { if (!par) return golfRead('1 stroke ' + t, defPar); }
-    else rel = { condor:-4, albatross:-3, 'double eagle':-3, eagle:-2, birdie:-1, par:0, bogey:1, 'double bogey':2, 'triple bogey':3, 'quadruple bogey':4 }[w] ?? null;
-  }
-  const P = par || parB || Math.max(1, +defPar || 3);
-  if (rel == null && (st == null || st < 1)) return null;
-  const relGiven = rel != null;
-  if (rel == null) rel = st - P;
-  // When the result doesn't say how many holes, 3 or more under/over par can't be one hole: treat it as 9.
-  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.floor(P / 4)), k = Math.sqrt(holes);
-  const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
-  // Par only matters when the result gives strokes without it; a result that says +2 or E needs no par at all.
-  const where = `${par || parB ? `par ${P}` : relGiven ? 'that day\'s par' : `par ${P} (the result didn't say, so assumed)`}${holes > 1 ? `, ${holes} holes${hm ? '' : ' (from the course)'}` : ''}`;
-  return { points, detail:(st != null || parB ? `${st ?? parB + rel} stroke${(st ?? parB + rel) === 1 ? '' : 's'} (${r}, par ${P})` : `${r}${holes > 1 && hm ? `, ${holes} holes` : ''}`).slice(0, 100),
-    work:`${r} against ${where}: 50 − 15 × (${rel})${holes > 1 ? ` ÷ √${holes}` : ''} = ${points}`, cmp:-rel, kind:'strokes' };
-}
-function ruleFromShare(raw){
-  const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ').replace(/\b\d{1,4}([\/.-])\d{1,2}\1\d{1,4}\b/g, ' ');
-  const grid = /[\u{1F7E5}-\u{1F7EB}\u2B1B\u2B1C]/u.test(t);
-  // Golf first: a result that talks golf and reads as strokes/to-par is golf, whatever other numbers it carries.
-  const golfy0 = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t), gr = golfy0 && golfRead(t, 3);
-  if (gr) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i), b = t.match(/([+\-−]\d{1,2}|E|EVEN)\s*\(\s*(\d{1,3})/i);
-    return { type:'strokes', n:par ? +par[1] : b ? +b[2] - (/^e/i.test(b[1]) ? 0 : +b[1].replace('−', '-')) : 3, conf:.85 }; }
-  let m = t.match(/(?:^|[^\d\/.,])(\d{1,2}|X)\s*\/\s*(\d{1,2})(?![\d\/.])/i);
-  if (m) { const n = +m[2], x = m[1].toUpperCase() === 'X';
-    if (n >= 2 && n <= 12 && (x || +m[1] <= n)) return grid || x || /guess|tries|try|attempt/i.test(t) ? { type:'guesses', n, conf:.85 } : { type:'points', n, conf:.6 }; }
-  m = t.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?![\d.])/i);
-  if (m && +m[2] > 0 && +m[1] <= +m[2]) return { type:'points', n:Math.round(+m[2]), conf:.8 };
-  if (/(?:^|[^\d:])(?:\d+:)?\d{1,2}:\d\d(?![\d:])/.test(t)) return { type:'time', n:60, conf:.75 };
-  m = t.match(/(\d{1,3})\s*(?:strokes?|shots?|putts?)\b(?!\s*golf)/i);
-  const golfy = /⛳|🏌|\bpar\b|\bholes?\b|\bbirdie|\bbogey|\beagle|\bgolf/i.test(t);
-  if (m || (golfy && golfRead(t, 3))) { const par = t.match(/\bpar\s*:?\s*(\d{1,3})/i); return { type:'strokes', n:par ? +par[1] : 3, conf:.8 }; }
-  return null;
-}
-// A tile still learning its scoring takes the rule from its first readable result.
 const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t) return null; const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
 const readRule = id => { const type = $(`#${id}T`).value; return { type, n:Math.max(1, Math.round(+$(`#${id}N`).value) || RULES[type].def) }; };
-
-// ---------- Optional presets: removable suggestions. Users can add any site. ----------
-const PRESETS = [
-  { id:'wordle', color:'#15803d', name:'Wordle', url:'https://www.nytimes.com/games/wordle/index.html', tags:'nyt words', scoring:{ type:'guesses', n:6 }, detect:/\bWordle\s+[\d,.]+\s+[1-6X]\/6/i },
-  { id:'connections', color:'#7c3aed', name:'Connections', url:'https://www.nytimes.com/games/connections', tags:'nyt words groups', scoring:{ type:'points', n:4 }, detect:/\bConnections\s*\n?\s*Puzzle\s*#/i,
-    read:t => { const rows = t.match(/^[🟨🟩🟦🟪]{4}$/gmu) || []; if (!rows.length) return null; const solved = rows.filter(r => new Set([...r]).size === 1).length, miss = rows.length - solved;
-      return solved === 4 ? { points:[100,75,50,25][miss] ?? 25, detail:`${miss} mistake${miss===1?'':'s'}`, work:`Solved with ${miss} mistake${miss===1?'':'s'}: 0/1/2/3 mistakes = 100/75/50/25`, cmp:([100,75,50,25][miss] ?? 25) / 100, kind:'points' } : { points:solved*5, detail:`${solved}/4 groups`, work:`Not solved: ${solved} group${solved===1?'':'s'} × 5 = ${solved*5}`, cmp:solved * 5 / 100, kind:'points' }; },
-    manual:{ label:'Mistakes (0-3), or 4 if you didn\'t solve it', ok:v => Number.isInteger(v) && v >= 0 && v <= 4,
-      score:v => v < 4 ? { points:[100,75,50,25][v], detail:`${v} mistake${v===1?'':'s'}`, work:`Solved with ${v} mistake${v===1?'':'s'}: 0/1/2/3 mistakes = 100/75/50/25`, cmp:[100,75,50,25][v] / 100, kind:'points' } : { points:0, detail:'not solved', work:'Not solved = 0 (paste the result to get 5 a group found)', cmp:0, kind:'points' } },
-    how:'solved with 0/1/2/3 mistakes = 100/75/50/25; not solved = 5 a group found' },
-  { id:'strands', color:'#0d9488', name:'Strands', url:'https://www.nytimes.com/games/strands', tags:'nyt words', scoring:{ type:'done' }, detect:/\bStrands\s*#\d+/i,
-    read:t => { if (!/[🔵🟡]/u.test(t)) return null; const h = (t.match(/💡/gu) || []).length; return { points:clamp(100 - h*20, 20, 100), detail:`${h} hint${h===1?'':'s'}`, work:`100 − ${h} hint${h===1?'':'s'} × 20 = ${clamp(100 - h*20, 20, 100)}${100-h*20 < 20 ? ' (minimum 20)' : ''}` }; },
-    how:'100 minus 20 a hint, minimum 20; typed in = played (50)' },
-  { id:'mini', color:'#2563eb', name:'The Mini', url:'https://www.nytimes.com/crosswords/game/mini', tags:'nyt crossword', scoring:{ type:'time', n:30 }, detect:/Mini Crossword/i },
-  { id:'dialed', color:'#db2777', name:'Dialed', url:'https://dialedgg.com/', tags:'color colour', scoring:{ type:'points', n:50 }, detect:/\bdialed\b/i },
-  { id:'worldle', color:'#0284c7', name:'Worldle', url:'https://worldle.teuteuf.fr/', tags:'geography map country', scoring:{ type:'guesses', n:6 }, detect:/#Worldle\s*#\d+/i },
-  { id:'nerdle', color:'#a16207', name:'Nerdle', url:'https://nerdlegame.com/', tags:'math numbers', scoring:{ type:'guesses', n:6 }, detect:/nerdlegame\s+\d+/i },
-  { id:'costcodle', color:'#dc2626', name:'Costcodle', url:'https://costcodle.com/', tags:'price', scoring:{ type:'guesses', n:6 }, detect:/Costcodle\s*#?\d+/i },
-  { id:'pinpoint', color:'#ea580c', name:'Pinpoint', url:'https://www.linkedin.com/games/pinpoint/', tags:'linkedin words', scoring:{ type:'guesses', n:5 }, detect:/\bPinpoint\s*(?:No\.|#)\s*\d+/i,
-    read:t => { const m = t.match(/(\d)\s*guess/i); if (!m || +m[1] < 1 || +m[1] > 5) return null; const p = guessPts(+m[1],5); return { points:p, detail:`${m[1]}/5`, work:RULES.guesses.work(+m[1],5,p), cmp:-(+m[1]), kind:'guesses' }; } },
-  { id:'queens', color:'#334155', name:'Queens', url:'https://www.linkedin.com/games/queens/', tags:'linkedin logic', scoring:{ type:'time', n:45 }, detect:/\bQueens\s*(?:No\.|#)\s*\d+/i },
-  { id:'tango', color:'#0f766e', name:'Tango', url:'https://www.linkedin.com/games/tango/', tags:'linkedin logic sun moon', scoring:{ type:'time', n:60 }, detect:/\bTango\s*(?:No\.|#)\s*\d+/i },
-  { id:'zip', color:'#b45309', name:'Zip', url:'https://www.linkedin.com/games/zip/', tags:'linkedin path', scoring:{ type:'time', n:30 }, detect:/\bZip\s*(?:No\.|#)\s*\d+/i },
-  { id:'crossclimb', color:'#4f46e5', name:'Crossclimb', url:'https://www.linkedin.com/games/crossclimb/', tags:'linkedin words ladder', scoring:{ type:'time', n:90 }, detect:/\bCrossclimb\s*(?:No\.|#)\s*\d+/i },
-  { id:'spellingbee', color:'#ca8a04', name:'Spelling Bee', url:'https://www.nytimes.com/puzzles/spelling-bee', tags:'nyt words bee', scoring:{ type:'done' }, detect:/\bSpelling Bee\b/i },
-  { id:'letterboxed', color:'#be123c', name:'Letter Boxed', url:'https://www.nytimes.com/puzzles/letter-boxed', tags:'nyt words', scoring:{ type:'done' }, detect:/\bLetter Boxed\b/i },
-  { id:'crossword', color:'#1e3a8a', name:'The Crossword', url:'https://www.nytimes.com/crosswords/game/daily', tags:'nyt crossword daily', scoring:{ type:'time', n:1200 }, detect:/\bDaily Crossword\b/i },
-  { id:'framed', color:'#9f1239', name:'Framed', url:'https://framed.wtf/', tags:'movie film', scoring:{ type:'guesses', n:6 }, detect:/\bFramed\s*#\d+/i,
-    read:t => { const row = (t.match(/🎥([^\n]*)/u) || [])[1]; if (!row) return null; const sq = [...row].filter(c => /[🟥🟩⬛]/u.test(c)); if (!sq.length) return null; const i = sq.indexOf('🟩'); const p = i < 0 ? 0 : guessPts(i + 1, 6); return { points:p, detail:i < 0 ? 'X/6' : `${i + 1}/6`, work:i < 0 ? 'Not solved = 0' : RULES.guesses.work(i + 1, 6, p), cmp:i < 0 ? -99 : -(i + 1), kind:'guesses' }; } },
-  { id:'bandle', color:'#7e22ce', name:'Bandle', url:'https://bandle.app/', tags:'music song', scoring:{ type:'guesses', n:6 }, detect:/\bBandle\s*#\d+/i },
-  { id:'tradle', color:'#0369a1', name:'Tradle', url:'https://oec.world/en/games/tradle', tags:'geography country exports', scoring:{ type:'guesses', n:6 }, detect:/#Tradle\s*#\d+/i },
-  { id:'waffle', color:'#d97706', name:'Waffle', url:'https://wafflegame.net/daily', tags:'words swap', scoring:{ type:'points', n:5 }, detect:/#waffle\s*\d+/i,
-    read:t => { const m = t.match(/#waffle\s*\d+\s+([0-5X])\/5/i); if (!m) return null; const v = m[1].toUpperCase() === 'X' ? 0 : +m[1]; return { points:v * 20, detail:`${m[1].toUpperCase()}/5`, work:v ? `${v} of 5 stars × 20 = ${v * 20}` : 'Not solved = 0', cmp:v / 5, kind:'points' }; } },
-  { id:'globle', color:'#16a34a', name:'Globle', url:'https://globle-game.com/', tags:'geography country map', scoring:{ type:'done' }, detect:/#globle\b(?!-)|globle-game\.com(?!\/capitals)/i, typed:v => `= ${v}`,
-    read:t => { const m = t.match(/=\s*(\d{1,3})\b/); if (!m) return null; const v = +m[1], p = clamp(Math.round(100 - (v - 1) * 6), 10, 100); return { points:p, detail:`${v} guess${v === 1 ? '' : 'es'}`, work:`100 − (${v} − 1) × 6 = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-v, kind:'guesses' }; },
-    how:'1 guess = 100, minus 6 a guess, minimum 10' },
-  { id:'quordle', color:'#c2410c', name:'Quordle', url:'https://www.merriam-webster.com/games/quordle/', tags:'words four wordle', scoring:{ type:'done' }, detect:/\bQuordle\b/i,
-    read:t => { const d = [...t.matchAll(/([1-9])\uFE0F?\u20E3|🟥/gu)].map(m => m[1] ? +m[1] : 13); if (d.length < 4) return null; const T = d.slice(0,4).reduce((a,b) => a + b, 0), p = clamp(Math.round(100 - (T - 10) * 2.5), 0, 100);
-      return { points:p, detail:`${T} tries in all`, work:`100 − (${T} − 10) × 2.5 = ${p} (a missed word counts as 13 tries)`, cmp:-T, kind:'quordle' }; },
-    how:'the four words\' tries added up: 10 (the best possible) = 100, minus 2.5 a try; a missed word counts as 13' },
-  { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
-    how:'7 prompts, up to 100 points each: your share of 700' },
-  { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
-    typed:v => `${v} guesses`,
-    read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };
-      const h = +((t.match(/(\d{1,3})\s*hints?/i) || [])[1] || 0), v = +m[1] + h * 5, p = clamp(Math.round(100 - (v - 1) * 1.5), 10, 100); return { points:p, detail:`${v} guess${v === 1 ? '' : 'es'}`, work:`100 − (${v} − 1) × 1.5 = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-v, kind:'guesses' }; },
-    how:'1 guess = 100, minus 1.5 a guess (a hint counts as 5 guesses), minimum 10; giving up = 0' },
-];
 const POPULAR = ['wordle','connections','mini'];
 const FEAT = CFG.featured || {};
 const featOn = !!(FEAT.enabled && FEAT.name && safeUrl(FEAT.url) && (FEAT.sold || !(CFG.supabaseUrl && CFG.supabaseAnonKey)));
@@ -969,19 +829,7 @@ function gameDef(g){
   const custom = !!g.scoring && !(g.scoring.learn && p.scoring), man = !custom && p.manual; // a tile still learning its scoring takes the preset's
   const name = g.name || p.name || hostOf(g.url) || 'Game', url = safeUrl(g.url || p.url || (String(g.game_id || '').startsWith('site:') ? 'https://' + g.game_id.slice(5) : ''));
   const image = CFG.icons === 'letters' ? '' : httpsImg(g.image) || httpsImg(p.image) || favicon(url);
-  const score = (text, manual) => {
-    if (sc.type === 'done' && !(text && p.read && !custom)) return { points:50, detail:'played', work:R.work() };
-    if (text && p.read && !custom) { const r = p.read(text); if (r) return { cmp:r.points, ...r, kind:r.kind || 'read:' + p.id }; }
-    if (text && sc.type === 'strokes') { const gr = golfRead(text, n); if (gr) return gr; }
-    let v = text ? R.parse(text, n) : undefined;
-    if (v != null && sc.type === 'time' && !R.ok(v, n)) v = undefined; // 28 hours and more is not a real time
-    if (v === undefined && man && manual !== '' && manual != null && !isNaN(+manual)) return man.ok(+manual) ? man.score(+manual) : null;
-    if (v === undefined && manual !== '' && manual != null && !isNaN(+manual)) { const m = +manual; if (!R.ok(m,n)) return null; v = R.fromManual(m); }
-    if (v === undefined) return null;
-    const points = clamp(Math.round(R.pts(v,n)),0,100);
-    const cmp = sc.type === 'guesses' ? -(v == null ? 99 : v) : sc.type === 'points' ? v / n : -v; // bigger is better
-    return { points, detail:R.fmt(v,n), work:R.work(v,n,points), cmp, kind:sc.type };
-  };
+  const score = makeScore(p, sc, custom);
   return { id:g.game_id, name, url, image, color:g.color || null, shade:okColor(g.color) || p.color || autoColor(name), archived:!!g.archived, sc, n, R, score, manLabel:man ? man.label : R.manualLabel(n), manOk:v => man ? man.ok(v) : R.ok(v, n), detect:custom ? null : p.detect, how:(!custom && p.how) || R.how(n) };
 }
 const detectPreset = t => PRESETS.find(p => p.detect && p.detect.test(t));
@@ -1160,6 +1008,23 @@ const API = {
     if (!LIVE) return Demo.vote(url, sc);
     if (!S.me || !CFG.learnFunction) return;
     try { await sb.functions.invoke(CFG.learnFunction, { body:{ url, vote:{ type:sc.type, n:sc.n, pick:!!pick } } }); } catch(e) {}
+  },
+  // Many library entries at once, by key (for followLibrary).
+  async libMany(keys){
+    if (!LIVE || !S.me || !keys.length) return {};
+    try { const { data } = await sb.from('game_catalog').select('key,name,image,scoring,confidence,source,reason').in('key', [...new Set(keys)].slice(0, 100)); const o = {}; (data || []).forEach(d => { const r = libRow(d); if (r) o[d.key] = r; }); return o; } catch(e) { return {}; }
+  },
+  report(url, share){
+    if (!LIVE || !S.me || !CFG.learnFunction) return;
+    sb.functions.invoke(CFG.learnFunction, { body:{ url, share:String(share).slice(0,2000), report:true } }).catch(() => {});
+  },
+  // Re-score one of your own results from its unchanged pasted text (see rescoreUnread). Returns true if saved.
+  async rescore(d, x, r){
+    if (!LIVE) { const y = Demo.d.scores.find(z => z.game_id === x.game_id && z.puzzle_date === x.puzzle_date); if (y) Object.assign(y, { detail:r.detail, points:r.points, cmp:r.cmp, kind:r.kind }); Demo.save(); return !!y; }
+    const { data, error } = await sb.rpc('rescore_result', { p_game:x.game_id, p_date:x.puzzle_date, p_raw:x.raw, p_points:r.points, p_detail:String(r.detail).slice(0,100), p_cmp:Number.isFinite(r.cmp) ? r.cmp : null, p_kind:r.kind || null });
+    if (!error) return !!data;
+    if (canEdit(x)) { await this.saveScore(d, x.puzzle_date, x.raw, r); return true; } // before the server has rescore_result
+    return false;
   },
   async exportData(){
     if (!LIVE) return { app:'Daily Game Stack', note:'demo mode', ...Demo.d };
@@ -1793,7 +1658,7 @@ async function savePending(){
     if (isNew) { if (g.archived) g.archived = false; else if (!S.games.includes(g)) S.games.push({ ...g, archived:false }); await API.saveGames(); }
     else if (learned) await API.saveGames();
     const before = myScore(d.id, today());
-    await API.saveScore(d, today(), t, r); await API.loadBoard();
+    await API.saveScore(d, today(), t, r); tellLibrary(d, t); await API.loadBoard();
     $('#pasteAny').value = ''; $('#pastePrev').innerHTML = pasteHint; pending = null; if ($('#dPaste').open) $('#dPaste').close(); S.fresh = d.id; render(); S.fresh = null;
     if (before) toast(`${d.name} updated: ${before.points} → ${r.points}`); else celebrate(d, r); if (isNew) fetchIcons();
   } catch(e) { toast(oops(e, "Couldn't save that result. Please try again.")); }
@@ -1810,19 +1675,40 @@ async function saveNewFromPaste(){
   pending = { g, d, r, t, isNew:false }; return savePending();
 }
 
-// Results saved as played because their score couldn't be read: once the site can read them (a fix, or the tile
-// learned its scoring), they are scored for real, while they can still be changed (24 hours).
+// Scoring keeps improving (better reading of a game's result, a library that learned the game, a fairer scale), so
+// each visit your own recent results are read again from the pasted text. Any result that now reads differently is
+// re-scored: results saved as played because they couldn't be read, and results the site now reads better (like a
+// failed Waffle getting credit for its green tiles). The server only allows this with the exact same pasted text, so
+// nothing about the result itself can change, and it keeps the original time (no "edited" mark).
 async function rescoreUnread(){
-  let n = 0;
+  let n = 0, any = false;
   for (const x of myScores()) {
-    if (x.detail !== 'played' || !x.raw || isTyped(x.raw) || !canEdit(x)) continue;
+    if (!x.raw || isTyped(x.raw) || x.puzzle_date < daysAgo(30) || !(x.detail === 'played' || canEdit(x))) continue; // the server allows no other
     const g = S.games.find(y => y.game_id === x.game_id); if (!g) continue;
     const d = gameDef(g), r = d.score(x.raw);
     if (!r || r.detail === 'played' || resultProblem(d.id, x.raw, x.puzzle_date, true)) continue;
-    try { await API.saveScore(d, x.puzzle_date, x.raw, r); n++; } catch(e) {}
+    const was = x.formula_points ?? x.points, cmp = Number.isFinite(r.cmp) ? r.cmp : null;
+    if (r.detail === x.detail && r.points === was && (cmp == null || x.cmp == null || Math.abs(cmp - x.cmp) < 1e-9)) continue;
+    try { if (await API.rescore(d, x, r)) { any = true; if (x.detail === 'played') n++; } } catch(e) {}
   }
-  if (n) { try { await API.loadBoard(); render(); toast(n === 1 ? 'One result we couldn\'t read before is now scored' : `${n} results we couldn't read before are now scored`); } catch(e) {} }
+  if (any) { try { await API.loadBoard(); render(); if (n) toast(n === 1 ? 'One result we couldn\'t read before is now scored' : `${n} results we couldn't read before are now scored`); } catch(e) {} }
 }
+// Tiles added from the shared library follow it: when the library has learned a game better from everyone's results
+// (say Kegillion turns out to be out of 700), every tile of that game picks it up. A rule someone set by hand on
+// their own tile (marked own) is left alone.
+async function followLibrary(){
+  if (!S.me) return;
+  const tiles = active().filter(g => g.game_id.startsWith('site:') && !presetById(g.game_id) && !g.scoring?.own); if (!tiles.length) return;
+  const lib = await API.libMany(tiles.map(g => catKey(gameDef(g).url)).filter(Boolean)); let changed = false;
+  for (const g of tiles) { const L = lib[catKey(gameDef(g).url)]; if (!L || L.confidence < LIB_SURE) continue;
+    const cur = g.scoring || {}; if (cur.type === L.scoring.type && (L.scoring.type === 'done' || +cur.n === +L.scoring.n) && !cur.learn) continue;
+    if (L.scoring.type === 'done' && cur.type && cur.type !== 'done') continue; // never turn a scored game back into "played"
+    g.scoring = { type:L.scoring.type, n:L.scoring.n }; changed = true; }
+  if (changed) { await API.saveGames(); render(); }
+}
+// Every pasted result of a game from the shared library is shown to the library (learn-game), which re-reads the
+// game from all of its results: the format, the maximum, the scale. Fire and forget: it never slows saving down.
+const tellLibrary = (d, raw) => { if (d?.id?.startsWith('site:') && !presetById(d.id) && d.url && raw && !isTyped(raw)) API.report(d.url, raw); };
 
 // ---------- Log / edit / delete ----------
 let logDef = null, logTile = null, logDayOff = 0;
@@ -1891,7 +1777,7 @@ $('#fLog').addEventListener('submit', async e => {
   if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Paste the result from ${poss(logDef.name)} Share button.`; return; }
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
-    await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
+    await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); if (!r.typed) tellLibrary(logDef, $('#logText').value); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
   catch(err) { $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
 });
 
@@ -2061,6 +1947,7 @@ $('#tSave').addEventListener('click', async () => {
   const was = editG.scoring;
   editG.scoring = base && !editG.scoring && rule.type === d.sc.type && (rule.type === 'done' || rule.n === d.n) ? null : was?.learn && (rule.type === 'done' || (rule.type === was.type && rule.n === was.n)) ? was : rule;
   if (!base && d.url && editG.game_id.startsWith('site:') && editG.scoring === rule && (rule.type !== d.sc.type || (rule.type !== 'done' && rule.n !== d.n))) API.vote(d.url, rule);
+  if (editG.scoring === rule && !base && (was?.own || rule.type !== d.sc.type || (rule.type !== 'done' && rule.n !== d.n))) editG.scoring = { ...rule, own:1 }; // set by hand: the library won't change it
   await API.saveGames(); $('#dTile').close(); render(); toast('Tile saved'); fetchIcons();
 });
 
@@ -2329,7 +2216,7 @@ async function boot(){
   busy = true;
   try {
     if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; }
-    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); rescoreUnread();
+    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); followLibrary().catch(() => {}).then(rescoreUnread);
   } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
