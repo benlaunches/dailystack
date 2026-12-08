@@ -610,15 +610,18 @@ revoke execute on function public.global_board_name(uuid, text, text) from publi
 drop function if exists public.global_leaderboard(int, int);
 
 drop function if exists public.global_board(int, int);
-create or replace function public.global_board(p_days int default 7, p_limit int default 50, p_today date default null)
+drop function if exists public.global_board(int, int, date);
+create or replace function public.global_board(p_days int default 7, p_limit int default 50, p_today date default null,
+  p_game text default null)
 returns jsonb
 language plpgsql stable security definer set search_path = public, auth as $$
 declare
   d int := case when p_days <= 1 then 1 when p_days >= 30 then 30 else 7 end;
   lim int := greatest(1, least(coalesce(p_limit, 50), 100));
+  g text := nullif(btrim(coalesce(p_game, '')), '');   -- null = Total, else one game's leaders
   active int; need_game int; out jsonb;
   -- The player's own calendar day (puzzle days are local), kept within a day of the server's.
-  today date := coalesce(least(greatest(p_today, current_date - 1), current_date + 1), current_date);
+  today date := least(greatest(coalesce(p_today, current_date), current_date - 1), current_date + 1);
 begin
   if auth.uid() is null then raise exception 'Sign in to see the global leaderboard'; end if;
   select count(distinct user_id) into active from scores
@@ -628,9 +631,10 @@ begin
     select s.user_id, s.game_id, s.game_name, s.puzzle_date, s.points, s.kind, s.cmp from scores s
     where s.official and coalesce(s.detail, '') <> 'played' and coalesce(s.kind, '') <> 'done'
       and s.puzzle_date between today - 29 and today
-  ), popular as (
+  ), popular as (         -- Total: popular games only. One game: just that game, once 2+ players have it.
     select r.game_id, count(distinct r.user_id)::int players, max(r.game_name) gname from res r
-    group by r.game_id having count(distinct r.user_id) >= need_game
+    where g is null or r.game_id = g
+    group by r.game_id having count(distinct r.user_id) >= case when g is null then need_game else 2 end
   ), slot as (            -- counted game-days in the period: popular game, 2+ players that day
     select r.game_id, r.puzzle_date from res r join popular p using (game_id)
     where r.puzzle_date between today - (d - 1) and today
@@ -653,9 +657,13 @@ begin
     where pr.show_on_global
   ), shown as (
     select x.*, row_number() over (order by x.rk, x.nm) pos from ranked x
+  ), menu as (            -- the game picker: every game 2+ players posted this month, most players first
+    select r.game_id, max(r.game_name) gname, count(distinct r.user_id)::int players from res r
+    group by r.game_id having count(distinct r.user_id) >= 2
+    order by players desc, r.game_id limit 40
   )
   select jsonb_build_object(
-    'days', d, 'active', active, 'need_game', need_game,
+    'days', d, 'active', active, 'need_game', need_game, 'game', g,
     'counted', (select count(*) from slot),
     'ranked', (select count(*) from ranked),
     'rows', coalesce((select jsonb_agg(jsonb_build_object('rank', rk, 'name', nm, 'total', tot, 'played', n,
@@ -663,6 +671,8 @@ begin
     'games', coalesce((select jsonb_agg(jsonb_build_object('game_id', p.game_id, 'name', p.gname, 'players', p.players,
                 'days', (select count(*) from slot s where s.game_id = p.game_id)) order by p.players desc, p.game_id)
               from popular p), '[]'::jsonb),
+    'menu', coalesce((select jsonb_agg(jsonb_build_object('game_id', m.game_id, 'name', m.gname, 'players', m.players)
+              order by m.players desc, m.game_id) from menu m), '[]'::jsonb),
     'hidden_me', coalesce((select not show_on_global from profiles where id = auth.uid()), false)
   ) into out;
   return out;
@@ -677,8 +687,8 @@ begin
   return coalesce(p_show, true);
 end $$;
 
-revoke execute on function public.global_board(int, int, date), public.set_global_visibility(boolean) from public, anon;
-grant execute on function public.global_board(int, int, date), public.set_global_visibility(boolean) to authenticated;
+revoke execute on function public.global_board(int, int, date, text), public.set_global_visibility(boolean) from public, anon;
+grant execute on function public.global_board(int, int, date, text), public.set_global_visibility(boolean) to authenticated;
 
 -- ---------- Scoring that keeps learning (v8, Dec 7) ----------
 -- Safe to run more than once. Part of schema.sql; also kept on its own as db/scoring-v8.sql.
