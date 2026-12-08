@@ -1,5 +1,6 @@
 -- ---------- Owner stats: visitors, users and sponsored clicks (v10, Dec 8) ----------
--- Powers the private page at dailygamestack.com/stats. Only accounts listed in site_owners can read it.
+-- Backend only: the site never shows these numbers. owner_stats refuses every account not listed in site_owners;
+-- Ben's private dashboard reads it from the database directly.
 -- Visitors are counted without cookies or third-party trackers: each browser keeps a random id (the same one
 -- the Featured ad clicks already use), the page sends it once per page load, and the database stores only a
 -- hash of it, one row per browser per day (New York time), with how many times the site was opened that day.
@@ -50,10 +51,9 @@ create or replace function public.is_site_owner() returns boolean
 language sql stable security definer set search_path = public as $$
   select auth.uid() is not null and exists (select 1 from public.site_owners where user_id = auth.uid());
 $$;
-revoke execute on function public.is_site_owner() from public;
-grant execute on function public.is_site_owner() to authenticated;
+revoke execute on function public.is_site_owner() from public, anon, authenticated;
 
--- Everything the stats page shows, for the last p_days days (7 to 365). Owners' own visits are left out.
+-- Everything the owner dashboard shows (select public.owner_stats(30); in the SQL editor), for the last p_days days (7 to 365). Owners' own visits are left out.
 create or replace function public.owner_stats(p_days int default 30) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
@@ -62,7 +62,7 @@ declare
   d0 date := t - (n - 1);
   out jsonb;
 begin
-  if not public.is_site_owner() then raise exception 'This page is only for the site owner.'; end if;
+  if auth.uid() is not null and not public.is_site_owner() then raise exception 'Only for the site owner.'; end if;
   with
   days as (select generate_series(d0, t, interval '1 day')::date as day),
   pv as (select * from public.page_views where user_id is null or user_id not in (select user_id from public.site_owners)),
@@ -116,5 +116,4 @@ begin
   ) into out;
   return out;
 end $$;
-revoke execute on function public.owner_stats(int) from public;
-grant execute on function public.owner_stats(int) to authenticated;
+revoke execute on function public.owner_stats(int) from public, anon, authenticated;   -- backend only: run it from the SQL editor
