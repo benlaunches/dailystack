@@ -1569,9 +1569,21 @@ function featLink(){
   try { const x = new URL(u); x.searchParams.set('utm_source', 'dailystack'); x.searchParams.set('utm_medium', 'featured'); x.searchParams.set('utm_campaign', 'featured-' + new Date().toISOString().slice(0, 7)); return x.href; } catch(e) { return u; }
 }
 // Counts a click on the Featured ad: once per person, per kind, per day (the server ignores repeats).
+// A random id kept in this browser: counts a person once (per day) for ad clicks and visits, without cookies.
+function visitorId(){
+  let vid = store.get('dgd_vid', ''); if (!/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9]/g, ''); store.set('dgd_vid', vid); }
+  return vid;
+}
+// Counts a visit (once per page load) for the owner's private stats (read only from the backend, never on the site). The server stores only a hash of the id.
+let visitLogged = false;
+function logVisit(){
+  if (visitLogged || !LIVE || !sb) return; visitLogged = true;
+  let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch(e) {}
+  sb.rpc('log_visit', { p_visitor:visitorId(), p_ref:ref || null, p_app:standalone() }).then(() => {}, () => {});
+}
 function adClick(kind){
   const sponsor = hostOf(FEAT.url).toLowerCase(); if (!sponsor) return;
-  let vid = store.get('dgd_vid', ''); if (!/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9]/g, ''); store.set('dgd_vid', vid); }
+  const vid = visitorId();
   if (LIVE && sb) { sb.rpc('log_ad_click', { p_sponsor:sponsor, p_kind:kind, p_visitor:vid }).then(() => {}, () => {}); return; }
   const c = store.get('dgd_adclicks', {}), k = `${sponsor}|${kind}|${today()}`; c[k] = 1; store.set('dgd_adclicks', c);
 }
@@ -2461,7 +2473,7 @@ async function boot(){
   busy = true;
   try {
     if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; }
-    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); followLibrary().catch(() => {}).then(rescoreUnread);
+    await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); logVisit(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); followLibrary().catch(() => {}).then(rescoreUnread);
   } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
 }
