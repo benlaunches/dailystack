@@ -1371,7 +1371,7 @@ async function loadGlobal(d, force){
   const c = S.glob[d]; if (!force && c && (c.data || c.busy) && Date.now() - c.at < 60e3) return;
   S.glob[d] = { ...(c || {}), busy:true, at:Date.now(), err:null };
   await null; // let the current render finish first
-  try { const data = LIVE ? await API.rpc('global_board', { p_days:d, p_limit:50 }) : demoGlobal(d); S.glob[d] = { data, at:Date.now() }; }
+  try { const data = LIVE ? await API.rpc('global_board', { p_days:d, p_limit:50, p_today:today() }) : demoGlobal(d); S.glob[d] = { data, at:Date.now() }; }
   catch(e) { S.glob[d] = { err:oops(e, "Couldn't load the global leaderboard. Please try again."), at:0 }; }
   if (S.scope === 'global' && S.period === d) renderBoard();
 }

@@ -609,28 +609,31 @@ revoke execute on function public.global_board_name(uuid, text, text) from publi
 
 drop function if exists public.global_leaderboard(int, int);
 
-create or replace function public.global_board(p_days int default 7, p_limit int default 50)
+drop function if exists public.global_board(int, int);
+create or replace function public.global_board(p_days int default 7, p_limit int default 50, p_today date default null)
 returns jsonb
 language plpgsql stable security definer set search_path = public, auth as $$
 declare
   d int := case when p_days <= 1 then 1 when p_days >= 30 then 30 else 7 end;
   lim int := greatest(1, least(coalesce(p_limit, 50), 100));
   active int; need_game int; out jsonb;
+  -- The player's own calendar day (puzzle days are local), kept within a day of the server's.
+  today date := coalesce(least(greatest(p_today, current_date - 1), current_date + 1), current_date);
 begin
   if auth.uid() is null then raise exception 'Sign in to see the global leaderboard'; end if;
   select count(distinct user_id) into active from scores
-    where official and coalesce(detail, '') <> 'played' and puzzle_date between current_date - 29 and current_date;
+    where official and coalesce(detail, '') <> 'played' and puzzle_date between today - 29 and today;
   need_game := least(10, greatest(3, ceil(active / 2.0)::int));
   with res as (           -- official, scored results in the last 30 days
     select s.user_id, s.game_id, s.game_name, s.puzzle_date, s.points, s.kind, s.cmp from scores s
     where s.official and coalesce(s.detail, '') <> 'played' and coalesce(s.kind, '') <> 'done'
-      and s.puzzle_date between current_date - 29 and current_date
+      and s.puzzle_date between today - 29 and today
   ), popular as (
     select r.game_id, count(distinct r.user_id)::int players, max(r.game_name) gname from res r
     group by r.game_id having count(distinct r.user_id) >= need_game
   ), slot as (            -- counted game-days in the period: popular game, 2+ players that day
     select r.game_id, r.puzzle_date from res r join popular p using (game_id)
-    where r.puzzle_date between current_date - (d - 1) and current_date
+    where r.puzzle_date between today - (d - 1) and today
     group by r.game_id, r.puzzle_date having count(*) >= 2
   ), ent as (
     select r.*, not exists (
@@ -674,8 +677,8 @@ begin
   return coalesce(p_show, true);
 end $$;
 
-revoke execute on function public.global_board(int, int), public.set_global_visibility(boolean) from public, anon;
-grant execute on function public.global_board(int, int), public.set_global_visibility(boolean) to authenticated;
+revoke execute on function public.global_board(int, int, date), public.set_global_visibility(boolean) from public, anon;
+grant execute on function public.global_board(int, int, date), public.set_global_visibility(boolean) to authenticated;
 
 -- ---------- Scoring that keeps learning (v8, Dec 7) ----------
 -- Safe to run more than once. Part of schema.sql; also kept on its own as db/scoring-v8.sql.
