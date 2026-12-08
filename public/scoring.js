@@ -22,20 +22,37 @@ const r1 = x => Math.round(x*10)/10;
 // Puzzle numbers ("#145", "No. 12", "Round #341"), links and dates are never the score.
 // Returns the value, or undefined if there isn't exactly one candidate.
 const num = x => +String(x).replace(/,/g, '');
+// A number as players write it: "26,941" or "32.90".
+const NUM = '(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)';
+// "Beat 57% of players", "better than 80%", "top 5%": where you finished among everyone, as 0-100 (higher is better).
+function percentile(raw){
+  const t = strip(raw); let m = t.match(/\b(?:beat|better than|outscored|ahead of)\s+(\d{1,3}(?:\.\d+)?)\s*%/i);
+  if (m && +m[1] <= 100) return +m[1];
+  m = t.match(/\btop\s+(\d{1,3}(?:\.\d+)?)\s*%/i); return m && +m[1] <= 100 ? 100 - +m[1] : undefined;
+}
+// Rows of ticks and crosses ("🏆 🏆 / 🏆 ❌"): right answers out of all of them. Coloured squares aren't counted
+// (they mean different things in every game), only marks that plainly mean right or wrong.
+function tally(raw){
+  const t = strip(raw), hits = (t.match(/🏆|✅|✔|☑|🎯/gu) || []).length, miss = (t.match(/❌|✗|✘|✖|❎/gu) || []).length;
+  return hits >= 1 && hits + miss >= 3 ? { hits, total:hits + miss } : null;
+}
 function pointsValue(raw, n){
   const t = String(raw || '');
-  let m = n ? t.match(new RegExp(`(?:^|[^\\d.])(\\d+(?:\\.\\d+)?)\\s*(?:/|out of)\\s*${n}(?![\\d.])`, 'i')) : null;
-  if (m) return +m[1];
+  let m = n ? t.match(new RegExp(`(?:^|[^\\d.,])${NUM}\\s*(?:/|out of)\\s*${String(n).replace(/\B(?=(\d{3})+$)/g, ',?')}(?![\\d.,])`, 'i')) : null;
+  if (m) return num(m[1]);
   const s = strip(t).replace(/(?:#|\bNo\.)\s*\d[\d,]*/gi, ' ').replace(/\b(?:round|rush|day|puzzle|game|level|edition|issue)\s+\d[\d,]*/gi, ' ');
-  m = s.match(/(?:^|[^\d\/.,])(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?![\d.\/])/i);
-  if (m && +m[2] >= 3 && +m[1] <= +m[2]) return n ? Math.round(+m[1] / +m[2] * n * 100) / 100 : +m[1];
+  m = s.match(new RegExp(`(?:^|[^\\d\\/.,])${NUM}\\s*(?:\\/|out of)\\s*${NUM}(?![\\d.,\\/])`, 'i'));
+  if (m && num(m[2]) >= 3 && num(m[1]) <= num(m[2])) return n ? Math.round(num(m[1]) / num(m[2]) * n * 100) / 100 : num(m[1]);
+  const pc = percentile(t); if (pc != null && (!n || n === 100)) return pc;
   const lab = new Set([...s.matchAll(/\b(?:score|points?|pts|total)\b[^\S\n]*[:=]?[^\S\n]*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d:\/.]|\s*(?:\/|out of))|(?:^|[^\d.,:\/])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*(?:pts?|points?)\b/gim)].map(x => num(x[1] ?? x[2])));
   if (lab.size === 1) return [...lab][0];
   if (lab.size > 1) return undefined;
   m = s.match(/(?:^|[\s\-–—:·|])[A-F][+\-]?[^\S\n]*\([^\S\n]*(\d{1,3}(?:\.\d+)?)[^\S\n]*%?[^\S\n]*\)/m);
   if (m) return +m[1];
   const c = [...s.matchAll(/^[^\S\n]*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*$/gm)].map(x => num(x[1]));
-  return c.length === 1 ? c[0] : undefined;
+  if (c.length === 1) return c[0];
+  const k = c.length ? null : tally(t);
+  return k ? (n ? Math.round(k.hits / k.total * n * 100) / 100 : k.hits) : undefined;
 }
 // A sensible maximum when a game shares only its score ("265 pts"): a round number comfortably above it (so a first
 // result scores about 60, not 100). A guess, so learn-game
@@ -48,7 +65,7 @@ const RULES = {
     work:(v,n,p) => v == null ? 'Not solved = 0' : `(${n} + 1 − ${v}) ÷ ${n} × 100 = ${p}`,
     how:n => `1/${n} = 100, each extra try takes off ${r1(100/Math.max(1,n))}, so ${n}/${n} = ${guessPts(n,n)}; not solved = 0` },
   points: { label:'Points out of a maximum', nLabel:'Maximum points', def:100,
-    pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v}/${n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
+    pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v >= 1e4 ? v.toLocaleString('en-US') : v}/${n >= 1e4 ? n.toLocaleString('en-US') : n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
     parse:(t,n) => pointsValue(t, n), // a result above the maximum still reads (scored 100); the library then raises the maximum
     work:(v,n,p) => `${v} ÷ ${n} × 100 = ${p}`, how:n => `your share of ${n}` },
   time: { label:'Time against a target', nLabel:'Target time in seconds', def:60,
@@ -119,8 +136,12 @@ function ruleFromShare(raw){
   let m = t.match(/(?:^|[^\d\/.,])(\d{1,2}|X)\s*\/\s*(\d{1,2})(?![\d\/.])/i);
   if (m) { const n = +m[2], x = m[1].toUpperCase() === 'X';
     if (n >= 2 && n <= 12 && (x || +m[1] <= n)) return grid || x || /guess|tries|try|attempt/i.test(t) ? { type:'guesses', n, conf:.85 } : { type:'points', n, conf:.6 }; }
-  m = t.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?![\d.])/i);
-  if (m && +m[2] > 0 && +m[1] <= +m[2]) return { type:'points', n:Math.round(+m[2]), conf:.8 };
+  m = t.match(new RegExp(`(?:^|[^\\d.,])${NUM}\\s*(?:\\/|out of)\\s*${NUM}(?![\\d.,])`, 'i'));
+  if (m && num(m[2]) > 0 && num(m[1]) <= num(m[2])) return { type:'points', n:Math.round(num(m[2])), conf:.8 };
+  // "Beat 57% of players": scored as that percentage, out of 100.
+  if (percentile(t) != null) return { type:'points', n:100, conf:.8 };
+  // Ticks and crosses: right answers out of all of them.
+  const k = tally(t); if (k && pointsValue(t, 0) === k.hits) return { type:'points', n:k.total, conf:.75 };
   // "265 pts", "Score: 38", "F (38)": a score with no maximum shown. The maximum is a guess (guessN) that the game's
   // page or later results correct. A letter grade's number is out of 100.
   const pv = pointsValue(t, 0), grade = /(?:^|[\s\-–—:·|])[A-F][+\-]?[^\S\n]*\([^\S\n]*\d{1,3}(?:\.\d+)?[^\S\n]*%?[^\S\n]*\)/m.test(t);

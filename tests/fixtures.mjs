@@ -44,10 +44,19 @@ export const RESULTS = [
   { game:'site:dailyholes.com', rule:{ type:'strokes', n:3 }, src:'real', text:'Daily Holes — Round #341\nCraghill Links · -5 (32)\n⬜🟩🟩\n⬜⬜🟩\n🟩⬜🟩\nLongest 292 yds · 7/18 pured\nhttps://dailyholes.com/?beat=-5&d=2026-12-07&by=Steady+Divot+18', points:75 },
   { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #10 ⛳ Jasmine Climb\nBirdie · 4 on a par 5 (1 under)\n🟩🟩🟨⬜⛳\nhttps://1shotgolf.com', points:65 },
   { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #10 ⛳ Jasmine Climb\nPar · 5 on a par 5 (even)\n🟩🟥🟩🟥🟩⛳\nhttps://1shotgolf.com', points:50 },
+  { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'DailyTens #945\n\n 🏆 🏆\n 🏆 🏆\n 🏆 🏆\n 🏆 ❌\n 🏆 🏆\n\nhttps://dailytens.com/?ref=2178698', points:90, detail:'9/10' },
+  { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'DailyTens #945\n\n 🏆 ❌\n 🏆 ❌\n 🏆 ❌\n 🏆 🏆\n 🏆 🏆\n\nhttps://dailytens.com/?ref=2178699', points:70 },
+  { game:'site:timeguessr.com', rule:{ type:'points', n:50000 }, src:'real', text:'TimeGuessr #1286 — 26,941/50,000\n\n1️⃣ 🏆5,814 · 📅 3y · 🌍 1722.0mi\n2️⃣ 🏆5,207 · 📅 23y · 🌍 188.6mi\n3️⃣ 🏆5,637 · 📅 27y · 🌍 18.5mi\n4️⃣ 🏆510 · 📅 36y · 🌍 5412.1mi\n5️⃣ 🏆9,773 · 📅 2y · 🌍 5.9mi\n\nhttps://timeguessr.com', points:54, detail:'26,941/50,000' },
+  { game:'site:cutoff101.com', rule:{ type:'points', n:100 }, src:'real', text:"Beat 10% of players on today's Cutoff. Your turn.\nhttps://cutoff101.com/s/xvqwz7nqnj", points:10 },
+  { game:'site:headcountgame.com', rule:{ type:'points', n:100 }, src:'real', text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party\nhttps://headcountgame.com/?vs=T.73.48.xwxvg', points:57 },
 ];
 
 // What a brand-new game must be set up as from its first pasted result alone (no page, no library).
 export const FIRST_RESULT = [
+  { text:'DailyTens #945\n\n 🏆 🏆\n 🏆 🏆\n 🏆 🏆\n 🏆 ❌\n 🏆 🏆\n\nhttps://dailytens.com/?ref=2178698', type:'points', n:10 },
+  { text:'TimeGuessr #1286 — 26,941/50,000\n\n1️⃣ 🏆5,814 · 📅 3y\n2️⃣ 🏆5,207 · 📅 23y', type:'points', n:50000 },
+  { text:"Beat 10% of players on today's Cutoff. Your turn.\nhttps://cutoff101.com/s/xvqwz7nqnj", type:'points', n:100 },
+  { text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party', type:'points', n:100 },
   { text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', type:'points' },
   { text:'Perceptle #143 - F (38)\n🔢 10  🎯 6  📐 98  🥁 2  ✂️ 73\nhttps://perceptle.com', type:'points', n:100 },
   { text:'Krillion #145 🦐\n200\n\n🫧🐟🫧🐟🦑🐟🐟', type:'points' },

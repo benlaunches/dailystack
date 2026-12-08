@@ -1834,6 +1834,9 @@ async function rescoreUnread(){
   for (const x of myScores()) {
     if (!x.raw || isTyped(x.raw) || x.puzzle_date < daysAgo(30) || !(x.detail === 'played' || canEdit(x))) continue; // the server allows no other
     const g = S.games.find(y => y.game_id === x.game_id); if (!g) continue;
+    // A tile still learning its scoring learns it from a result saved before the site could read it.
+    const L = x.detail === 'played' && learnFrom(g, x.raw);
+    if (L) { const r0 = gameDef({ ...g, scoring:L }).score(x.raw); if (r0 && r0.detail !== 'played') { g.scoring = L; try { await API.saveGames(); API.learn(gameDef(g).url, x.raw); } catch(e) {} } }
     const d = gameDef(g), r = d.score(x.raw);
     if (!r || r.detail === 'played' || resultProblem(d.id, x.raw, x.puzzle_date, true)) continue;
     const was = x.formula_points ?? x.points, cmp = Number.isFinite(r.cmp) ? r.cmp : null;
