@@ -47,6 +47,10 @@ function pointsValue(raw, n){
   const lab = new Set([...s.matchAll(/\b(?:score|points?|pts|total)\b[^\S\n]*[:=]?[^\S\n]*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d:\/.]|\s*(?:\/|out of))|(?:^|[^\d.,:\/])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*(?:pts?|points?)\b/gim)].map(x => num(x[1] ?? x[2])));
   if (lab.size === 1) return [...lab][0];
   if (lab.size > 1) return undefined;
+  // A height, depth or distance in metres ("4,663m", "1,829 m", "33 m", "4.6 km"): games that score as a climb or dive.
+  const dist = new Set([...s.matchAll(/(?:^|[\s·:|(])(-?\d{1,3}(?:,\d{3})+|-?\d+(?:\.\d+)?)[^\S\n]*(km|m)(?![\w²³])/gim)].map(x => num(x[1]) * (x[2].toLowerCase() === 'km' ? 1000 : 1)));
+  if (dist.size === 1) return Math.max(0, [...dist][0]);
+  if (dist.size > 1) return undefined;
   m = s.match(/(?:^|[\s\-–—:·|])[A-F][+\-]?[^\S\n]*\([^\S\n]*(\d{1,3}(?:\.\d+)?)[^\S\n]*%?[^\S\n]*\)/m);
   if (m) return +m[1];
   const c = [...s.matchAll(/^[^\S\n]*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[^\S\n]*$/gm)].map(x => num(x[1]));
@@ -65,7 +69,7 @@ const RULES = {
     work:(v,n,p) => v == null ? 'Not solved = 0' : `(${n} + 1 − ${v}) ÷ ${n} × 100 = ${p}`,
     how:n => `1/${n} = 100, each extra try takes off ${r1(100/Math.max(1,n))}, so ${n}/${n} = ${guessPts(n,n)}; not solved = 0` },
   points: { label:'Points out of a maximum', nLabel:'Maximum points', def:100,
-    pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v >= 1e4 ? v.toLocaleString('en-US') : v}/${n >= 1e4 ? n.toLocaleString('en-US') : n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
+    pts:(v,n) => Math.round(clamp(v/n,0,1)*100), fmt:(v,n) => `${v >= 1e3 ? v.toLocaleString('en-US') : v}/${n >= 1e3 ? n.toLocaleString('en-US') : n}`, manualLabel:n => `Points (0-${n})`, ok:(v,n) => v >= 0 && v <= n, fromManual:v => v,
     parse:(t,n) => pointsValue(t, n), // a result above the maximum still reads (scored 100); the library then raises the maximum
     work:(v,n,p) => `${v} ÷ ${n} × 100 = ${p}`, how:n => `your share of ${n}` },
   time: { label:'Time against a target', nLabel:'Target time in seconds', def:60,
@@ -84,7 +88,7 @@ const RULES = {
 };
 const hasRule = t => typeof t === 'string' && Object.hasOwn(RULES, t);
 // How a scoring rule reads in a sentence ("tries out of 6").
-const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'played or not' })[sc.type] || 'played or not';
+const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}${sc.low ? ', lower is better' : ''}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'played or not' })[sc.type] || 'played or not';
 // The shared game library's key for an address: host without www, plus the path, lower case. learn-game uses the same rule.
 const catKey = u => { try { const x = new URL(u); return (x.hostname.toLowerCase().replace(/^www\./,'').replace(/\.$/,'') + x.pathname.toLowerCase().replace(/\/index\.html?$/,'').replace(/\/+$/,'').replace(/(\/(\d+|\d{4}-\d{2}-\d{2}))+$/,'')).slice(0,190); } catch(e) { return ''; } };
 // Works out a game's scoring from one pasted result. Same function as in learn-game; keep them in step.
@@ -186,7 +190,11 @@ const PRESETS = [
       return { points:p, detail:'X/6', work:p ? `Not found: closest guess ${pct}% × 8 = ${p} (a solve always scores at least 17)` : 'Not found = 0', cmp:-99 + pct / 100, kind:'guesses' }; },
     how:'1/6 = 100, each extra try takes off 16.7, so 6/6 = 17; not found = up to 8 for how close you got' },
   { id:'nerdle', color:'#a16207', name:'Nerdle', url:'https://nerdlegame.com/', tags:'math numbers', scoring:{ type:'guesses', n:6 }, detect:/nerdlegame\s+\d+/i },
-  { id:'costcodle', color:'#dc2626', name:'Costcodle', url:'https://costcodle.com/', tags:'price', scoring:{ type:'guesses', n:6 }, detect:/Costcodle\s*#?\d+/i },
+  { id:'costcodle', color:'#dc2626', name:'Costcodle', url:'https://costcodle.com/', tags:'price', scoring:{ type:'guesses', n:6 }, detect:/Costcodle\s*(?:Checkout\s*)?#?\d+/i,
+    // Checkout mode: 5 prices, scored by the total dollars you were off (lower is better). Classic (x/6) reads as tries.
+    read:t => { if (!/Costcodle\s+Checkout/i.test(t)) return null; const m = t.match(/\$\s*(\d[\d,]*(?:\.\d+)?)\s*total\s*off/i) || t.match(/total\s*off\D{0,12}\$\s*(\d[\d,]*(?:\.\d+)?)/i); if (!m) return null;
+      const v = num(m[1]), p = clamp(Math.round(100 - v * 2), 0, 100); return { points:p, detail:`$${v.toFixed(2)} off`, work:`100 − $${v.toFixed(2)} × 2 = ${p} (each dollar off costs 2)`, kind:'read:costcodle-checkout' }; },
+    how:'Classic: tries out of 6. Checkout: 100 minus 2 for each dollar you were off in total' },
   { id:'pinpoint', color:'#ea580c', name:'Pinpoint', url:'https://www.linkedin.com/games/pinpoint/', tags:'linkedin words', scoring:{ type:'guesses', n:5 }, detect:/\bPinpoint\s*(?:No\.|#)\s*\d+/i,
     read:t => { const m = t.match(/(\d)\s*guess/i); if (!m || +m[1] < 1 || +m[1] > 5) return null; const p = guessPts(+m[1],5); return { points:p, detail:`${m[1]}/5`, work:RULES.guesses.work(+m[1],5,p), cmp:-(+m[1]), kind:'guesses' }; } },
   { id:'queens', color:'#334155', name:'Queens', url:'https://www.linkedin.com/games/queens/', tags:'linkedin logic', scoring:{ type:'time', n:45 }, detect:/\bQueens\s*(?:No\.|#)\s*\d+/i },
@@ -216,6 +224,14 @@ const PRESETS = [
     read:t => { const d = [...t.matchAll(/([1-9])\uFE0F?\u20E3|🟥/gu)].map(m => m[1] ? +m[1] : 13); if (d.length < 4) return null; const T = d.slice(0,4).reduce((a,b) => a + b, 0), p = clamp(Math.round(100 - (T - 10) * 2.5), 0, 100);
       return { points:p, detail:`${T} tries in all`, work:`100 − (${T} − 10) × 2.5 = ${p} (a missed word counts as 13 tries)`, cmp:-T, kind:'quordle' }; },
     how:'the four words\' tries added up: 10 (the best possible) = 100, minus 2.5 a try; a missed word counts as 13' },
+  { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:14000 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
+    how:'7 prompts, the climb in metres out of 14,000 (a perfect climb)' },
+  { id:'site:jetish.com/play', color:'#f97316', name:'Jetish', url:'https://jetish.com/play', tags:'numbers size scale plain plane', scoring:{ type:'points', n:10000 }, detect:/\b(?:Jetish|Plain)\s+#\s*\d+\s*✈/iu,
+    how:'7 rounds, the altitude in metres out of 10,000 (the ceiling)' },
+  { id:'site:cliffle.net', color:'#78716c', name:'Cliffle', url:'https://cliffle.net/', tags:'lists top 10 trivia', scoring:{ type:'points', n:70 }, detect:/\bCliffle\s+#\s*\d+/i,
+    how:'7 lists, up to 10 metres each: your metres out of 70' },
+  { id:'site:playseldom.com', color:'#a855f7', name:'Seldom', url:'https://playseldom.com/', tags:'words rare answers trivia', scoring:{ type:'points', n:500, low:1 }, detect:/\bSeldom\s+#\s*\d+/i,
+    how:'5 answers, each 0-100 (how many of 100 people would say it). Lower is better: (500 − your total) ÷ 500 × 100' },
   { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
     how:'7 prompts, up to 100 points each: your share of 700' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
@@ -243,6 +259,9 @@ function makeScore(p, sc, custom){
     if (v === undefined && man && manual !== '' && manual != null && !isNaN(+manual)) return man.ok(+manual) ? man.score(+manual) : null;
     if (v === undefined && manual !== '' && manual != null && !isNaN(+manual)) { const m = +manual; if (!R.ok(m,n)) return null; v = R.fromManual(m); }
     if (v === undefined) return null;
+    // Points where lower is better (sc.low): a total of what you lost, out of the most you could lose.
+    if (sc.type === 'points' && sc.low) { const points = clamp(Math.round((n - v) / n * 100), 0, 100);
+      return { points, detail:`${v} (lower is better)`, work:`(${n} − ${v}) ÷ ${n} × 100 = ${points}`, cmp:clamp(1 - v / n, 0, 1), kind:'points' }; }
     const points = clamp(Math.round(R.pts(v,n)),0,100);
     const cmp = sc.type === 'guesses' ? -(v == null ? 99 : v) : sc.type === 'points' ? v / n : -v; // bigger is better
     return { points, detail:R.fmt(v,n), work:R.work(v,n,points), cmp, kind:sc.type, ...(sc.type === 'points' && v > n ? { over:true } : {}) };
