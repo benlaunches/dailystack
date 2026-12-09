@@ -35,6 +35,11 @@ export const RESULTS = [
   { game:'contexto', src:'site', text:'I played contexto.me #1200 and got it in 25 guesses and 2 hints.\n\n🟩 5\n🟨 10\n🟥 10', points:49, detect:true },
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n385\n\n🏮🫧⬛🦑🏮🦑🏮', points:55, detail:'385/700', detect:true },
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n200\n\n🫧🐟🫧🐟🦑🐟🐟', points:29, detect:true },
+  { game:'site:playseldom.com', src:'real', text:'Seldom #231 - BRILLIANT\n\nName a present-day country beginning with D, E or F\n\n🟧 9\n⬜⬜⬜⬜⬜ 50\n⬜⬜⬜ 28\n🟧 6\n⬛⬛⬛⬛⬛ 52\n\nScore 145 · no misses\nplayseldom.com', points:71, detail:'145 (lower is better)', detect:true },
+  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:33, detect:true },
+  { game:'site:jetish.com/play', src:'real', text:'Plain #51 ✈️ 1,829 m\n🟧🟨🟥🟥🟧🟧🟥\nCan you beat me? 👇\nhttps://jetish.com/c/JUQNG9', points:18, detect:true },
+  { game:'site:cliffle.net', src:'real', text:'Cliffle #32 · 33 m · 🔥 1\n10 · ✗ · ✗ · 8 · 3 · 7 · 8\ncliffle.net/#beat=32.33', points:47, detail:'33/70', detect:true },
+  { game:'costcodle', src:'real', text:"Today's Costcodle had me hunting free samples with a $36.50 total off!\n\nCostcodle Checkout #28\n1. GREEN BEANS — off $18.01\n2. TUNA WATER — off $2.99\n3. SMO VARIETY — off $0.01\n4. ENERGY BARS — off $6.50\n5. CREAMER L — off $8.99\n\nPlay now at https://www.costcodle.com", points:27, detail:'$36.50 off', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },

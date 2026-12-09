@@ -843,7 +843,7 @@ function wireRule(id, sc){
   $(`#${id}T`).addEventListener('change', () => sync(false)); $(`#${id}N`).addEventListener('input', () => sync(true));
 }
 const LIB_SURE = 0.7; // below this, a new game's scoring is a best guess that its first pasted result confirms or corrects
-const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t) return null; const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
+const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t || presetById(g.game_id)?.scoring) return null; /* a built-in game already knows its scoring */ const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
 const readRule = id => { const type = $(`#${id}T`).value; return { type, n:Math.max(1, Math.round(+$(`#${id}N`).value) || RULES[type].def) }; };
 const POPULAR = ['wordle','connections','mini'];
 const FEAT = CFG.featured || {};
