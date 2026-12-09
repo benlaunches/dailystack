@@ -428,6 +428,9 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .dlogo svg{width:36px;height:36px;display:block}
 .gsi{margin-top:16px;min-height:44px;display:flex;justify-content:center}
 .gsi iframe{color-scheme:light}
+.inapp{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.inapp p{margin:0}
+.inapp .link{margin-top:6px}
 .gbtn{background:var(--surf);border:1.5px solid var(--line);margin-top:16px;min-height:52px;border-radius:999px;font-size:var(--t3)}
 .or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:var(--t1);margin:16px 0 8px}
 .or::before,.or::after{content:'';flex:1;border-top:1px solid var(--line)}
@@ -733,6 +736,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="seg2" id="aMode" role="group" aria-label="Sign in or create an account"><button type="button" data-m="in" class="on" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">New account</button></div>
   <button type="button" id="aGoogle" class="wide gbtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <div id="aGsi" class="gsi" hidden></div>
+  <div id="aInApp" class="inapp" hidden><p>Google sign-in doesn't work inside this app. Open <b>dailygamestack.com</b> in Safari or Chrome to use Google, or sign in with email below.</p><button type="button" class="link" id="aCopy">Copy link</button></div>
   <div class="or"><span>or with email</span></div>
   <label for="aEmail" style="margin-top:0">Email</label><input id="aEmail" type="email" autocomplete="email" required>
   <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
@@ -2226,9 +2230,16 @@ async function makeNonce(){
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
   return { raw, hashed: Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('') };
 }
+// Google's own button signs in through a popup window. On phones, home-screen apps and in-app browsers the popup
+// often can't hand the sign-in back to this page, so it is left on a blank page. There, use the full-page
+// redirect instead (googleRedirect). Apps' built-in browsers (Instagram, Facebook, Snapchat…) are refused by
+// Google outright, so those get a note to open the site in Safari or Chrome.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|musical_ly|BytedanceWebview|LinkedInApp|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const NO_POPUP = IN_APP || matchMedia('(pointer: coarse)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function darkNow(){ const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 async function setupGsi(){
-  if (!LIVE || !CFG.googleClientId) return;
+  $('#aInApp').hidden = !IN_APP; if (IN_APP) { $('#aGoogle').hidden = true; $('#aGsi').hidden = true; return; }
+  if (!LIVE || !CFG.googleClientId || NO_POPUP) return;
   if (!gsiWidth) gsiWidth = Math.min(400, Math.max(200, Math.round($('#aGoogle').getBoundingClientRect().width || 320)));
   try {
     await loadGsi();
@@ -2247,6 +2258,7 @@ async function onGsi(r){
 }
 $('#aCancel').addEventListener('click', () => $('#dAuth').close());
 $('#aGoogle').addEventListener('click', googleRedirect);
+$('#aCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.origin + '/'); toast('Link copied. Paste it into Safari or Chrome.'); } catch (e) { toast('Open dailygamestack.com in Safari or Chrome.'); } });
 // Google sign-in by going to Google's page and coming straight back here (used when Google's own button isn't
 // showing yet or can't load, e.g. on some phones). Google's page then says "continue to" this site, never the
 // Supabase project address. The token comes back in the address (#id_token=…) and finishGoogleReturn signs in.
