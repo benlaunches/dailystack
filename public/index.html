@@ -607,7 +607,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <div class="sech"><h2 id="lbH">Standings</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div>
       <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="groups" aria-pressed="false">Groups</button><button type="button" data-s="global" aria-pressed="false">Global</button></div>
       <div class="card lbc" id="lbcard">
-        <div class="filters" id="gfilters"><select id="globSel" aria-label="Which Global board"></select></div>
+        <div class="filters" id="gfilters" hidden><select id="globSel" aria-label="Which Global board"></select></div>
         <div class="filters" id="filters"><select id="grpSel" aria-label="Leaderboard group"></select><select id="gameSel" aria-label="Which games to compare" hidden></select></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
         <div id="lb"></div>
@@ -1412,6 +1412,7 @@ function renderGlobSel(){
 function renderGlobal(){
   const lb = $('#lb'), d = S.period, el = $('#counts');
   const empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; $('#rankNote').textContent = ''; $('#countSec').hidden = true; el.innerHTML = ''; };
+  $('#gfilters').hidden = true; // shown again below once there's a board to pick from
   if (!S.ready) return empty(S.failed ? 'The global leaderboard will show here once you are connected.' : 'Loading…');
   if (LIVE && !S.me) return empty('Sign in to see the global leaderboard.');
   const gg = S.gGame, c = S.glob[globKey(d, gg)];
