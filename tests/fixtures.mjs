@@ -39,6 +39,8 @@ export const RESULTS = [
   { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:33, detect:true },
   { game:'site:jetish.com/play', src:'real', text:'Plain #51 ✈️ 1,829 m\n🟧🟨🟥🟥🟧🟧🟥\nCan you beat me? 👇\nhttps://jetish.com/c/JUQNG9', points:18, detect:true },
   { game:'site:cliffle.net', src:'real', text:'Cliffle #32 · 33 m · 🔥 1\n10 · ✗ · ✗ · 8 · 3 · 7 · 8\ncliffle.net/#beat=32.33', points:47, detail:'33/70', detect:true },
+  { game:'costcodle', src:'real', text:"Went full Bulk Buyer on today's Costcodle and walked out $22.49 off the mark!\n\nCostcodle Checkout #30\n1. BUBBLE TEA — off $5.49\n2. HEALTHY NUT — off $10.49\n3. SEED BUNS — off $2.51\n4. BARS ASSORT — off $0.01\n5. & CRACKERS — off $3.99\n\nPlay now at https://www.costcodle.com", points:55, detail:'$22.49 off', detect:true },
+  { game:'costcodle', src:'made', text:"Perfect shop! $0.00 off.\n\nCostcodle Checkout #31\n1. A — off $0.00\n2. B — off $0.00\n3. C — off $0.00\n4. D — off $0.00\n5. E — off $0.00\n\nPlay now at https://www.costcodle.com", points:100, detail:'$0.00 off', detect:true },
   { game:'costcodle', src:'real', text:"Today's Costcodle had me hunting free samples with a $36.50 total off!\n\nCostcodle Checkout #28\n1. GREEN BEANS — off $18.01\n2. TUNA WATER — off $2.99\n3. SMO VARIETY — off $0.01\n4. ENERGY BARS — off $6.50\n5. CREAMER L — off $8.99\n\nPlay now at https://www.costcodle.com", points:27, detail:'$36.50 off', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
