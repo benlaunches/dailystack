@@ -902,7 +902,9 @@ document.getElementById('siteName').textContent = CFG.siteName || 'Daily Game St
 if (['night','pastel'].includes(CFG.look)) document.documentElement.dataset.look = CFG.look;
 
 // ---------- Scoring: five generic rules turn any result into 0-100 (all in scoring.js, shared with the server) ----------
-const { guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, PRESETS, makeScore, formatSig, ruleFromSamples } = window.DGS;
+const { guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, PRESETS, makeScore, formatSig, ruleFromSamples, combineRaw } = window.DGS;
+// Games played in parts through the day (Pips: Easy, Medium, Hard): a new paste is added to what's saved for that day.
+const withSaved = (gid, day, t) => t ? combineRaw(gid, myScore(gid, day)?.raw, t) : t;
 const LIB_SURE = 0.7; // below this, a new game's scoring is a best guess that its first pasted result confirms or corrects
 const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t || presetById(g.game_id)?.scoring) return null; /* a built-in game already knows its scoring */ const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
 const POPULAR = ['wordle','connections','mini'];
@@ -1930,7 +1932,7 @@ function matchPaste(t){
   return byName ? { g:byName, isNew:false } : null;
 }
 $('#pasteAny').addEventListener('input', () => {
-  const t = $('#pasteAny').value.trim(), out = $('#pastePrev'); pending = null;
+  let t = $('#pasteAny').value.trim(); const out = $('#pastePrev'); pending = null;
   if (!t) { out.innerHTML = pasteHint; return; }
   const m = matchPaste(t);
   if (!m) {
@@ -1946,10 +1948,11 @@ $('#pasteAny').addEventListener('input', () => {
     out.querySelectorAll('[data-pickgame]').forEach(b => b.addEventListener('click', () => { $('#dPaste').close(); openLog(b.dataset.pickgame); $('#logText').value = t; logPreview(); }));
     return;
   }
-  const learned = learnFrom(m.g, t), d = gameDef(learned ? { ...m.g, scoring:learned } : m.g), r = d.score(t) || unreadResult();
+  const learned = learnFrom(m.g, t), d = gameDef(learned ? { ...m.g, scoring:learned } : m.g), t1 = t; t = withSaved(d.id, today(), t1);
+  const r = d.score(t) || unreadResult(), adds = t !== t1;
   const bad = resultProblem(d.id, t, today()); if (bad) { out.innerHTML = `<span class="err" style="margin:0">${esc(bad)}</span>`; return; }
   pending = { ...m, d, r, t, learned }; const prevP = myScore(d.id, today()), same = prevP && (prevP.raw || '').trim() === t.trim() && !m.isNew;
-  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
+  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">${adds ? `Added to today's ${esc(d.name)} (was ${prevP.points}).` : `Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.`}</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP && !adds ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
   $('#pasteSave')?.addEventListener('click', savePending); $('#pasteClip').classList.remove('pri');
 });
 async function savePending(){
@@ -2031,7 +2034,7 @@ function setLogDay(off){
   $('#logText').value = ex?.raw || '';
   const ml = logDef.manLabel;
   // Scores come only from the game's own result (Ben, Dec 4: paste only, no typing), so there is no number box.
-  $('#manualWrap').innerHTML = logDef.sc.type === 'done' && !logDef.detect && !logTile?.scoring?.learn ? `<p class="note">This game counts as played (a score of 50). Paste the result anyway so friends can see it.</p>` : `<p class="note">Only the result from the game's Share button can be saved, so every score is real.</p>`;
+  $('#manualWrap').innerHTML = logDef.sc.type === 'done' && !logDef.detect && !logTile?.scoring?.learn ? `<p class="note">This game counts as played (a score of 50). Paste the result anyway so friends can see it.</p>` : presetById(logDef.id)?.combine ? `<p class="note">Paste Easy, Medium and Hard as you finish each one. They add up to one score for the day.</p>` : `<p class="note">Only the result from the game's Share button can be saved, so every score is real.</p>`;
   $('#logMan')?.addEventListener('input', logPreview);
   $('#logMan')?.addEventListener('input', () => { const v = $('#logMan').value; if (v !== '' && !$('#logText').value.trim() && !logDef.manOk(+v)) $('#logPrev').innerHTML = `<span class="err" style="margin:0">Out of range. ${esc(logDef.manLabel)}.</span>`; });
   $('#logDel').hidden = !(ex && editable); $('#logSave').disabled = !editable;
@@ -2049,7 +2052,11 @@ function linkClash(t, d){
 }
 // Refuses a paste that is clearly from a different game, so a Worldle result can't land on Wordle.
 function logResult(){
-  const t = $('#logText').value.trim(), other = t && detectPreset(t);
+  const r = logResult0(); if (r && !r.msg && !r.wrong) r.raw = withSaved(logDef.id, logDay(), $('#logText').value.trim()) || $('#logText').value;
+  return r;
+}
+function logResult0(){
+  const t = withSaved(logDef.id, logDay(), $('#logText').value.trim()), other = t && detectPreset(t);
   if (other && other.id !== logDef.id && !(logDef.detect && logDef.detect.test(t))) return { wrong:other.name, wrongId:other.id };
   const clash = !other && t && linkClash(t, logDef); if (clash) return { wrong:clash.name, wrongId:clash.id };
   if (/^\s*-?\d+(?:[.,]\d+)?\s*$/.test(t)) return { msg:`Paste the whole result from ${poss(logDef.name)} Share button, not just a number.` };
@@ -2070,7 +2077,7 @@ function logResult(){
 function logPreview(){
   const r = logResult(); $('#logErr').textContent = ''; const prev = myScore(logDef.id, logDay());
   $('#logPrev').innerHTML = r?.msg ? `<span class="err" style="margin:0">${esc(r.msg)}</span>` : r?.wrong ? `<span class="err" style="margin:0">That looks like a ${esc(r.wrong)} result, not ${esc(logDef.name)}. ${logDayOff && !active().some(g => g.game_id === r.wrongId) ? `Add ${esc(r.wrong)} to your games first, then log it on its tile.` : `Save to log it as ${esc(r.wrong)} instead.`}</span>`
-    : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === $('#logText').value && !($('#logMan')?.value) ? 'Your saved score for that day. Paste a new result to change it.' : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
+    : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === (r.raw ?? $('#logText').value) && !($('#logMan')?.value) ? 'Your saved score for that day. Paste a new result to change it.' : presetById(logDef.id)?.combine ? `Added to that day's ${esc(logDef.name)} (was ${prev.points}).` : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
     : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste a new result to change it.</span>`
     : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button.'}</span>`;
   if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
@@ -2092,7 +2099,7 @@ $('#fLog').addEventListener('submit', async e => {
   if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Paste the result from ${poss(logDef.name)} Share button.`; return; }
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
-    await API.saveScore(logDef, logDay(), r.typed ? '' : $('#logText').value, r); if (!r.typed) tellLibrary(logDef, $('#logText').value); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
+    await API.saveScore(logDef, logDay(), r.typed ? '' : r.raw ?? $('#logText').value, r); if (!r.typed) tellLibrary(logDef, r.raw ?? $('#logText').value); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
   catch(err) { $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
 });
 
