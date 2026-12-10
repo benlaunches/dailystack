@@ -36,7 +36,8 @@ export const RESULTS = [
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n385\n\n🏮🫧⬛🦑🏮🦑🏮', points:55, detail:'385/700', detect:true },
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n200\n\n🫧🐟🫧🐟🦑🐟🐟', points:29, detect:true },
   { game:'site:playseldom.com', src:'real', text:'Seldom #231 - BRILLIANT\n\nName a present-day country beginning with D, E or F\n\n🟧 9\n⬜⬜⬜⬜⬜ 50\n⬜⬜⬜ 28\n🟧 6\n⬛⬛⬛⬛⬛ 52\n\nScore 145 · no misses\nplayseldom.com', points:71, detail:'145 (lower is better)', detect:true },
-  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:33, detect:true },
+  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:100, detect:true, over:true }, // above 700 (Ben set 700 on Dec 10): capped at 100
+  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 75 · 105m\n\n🟦🟥🟦🟩🟩🟧🟦\n\nClimb today's prompts: https://playdaily.org/noillirk", points:15, detect:true }, // Ben, Dec 10: out of 700
   { game:'site:jetish.com/play', src:'real', text:'Plain #51 ✈️ 1,829 m\n🟧🟨🟥🟥🟧🟧🟥\nCan you beat me? 👇\nhttps://jetish.com/c/JUQNG9', points:18, detect:true },
   { game:'site:cliffle.net', src:'real', text:'Cliffle #32 · 33 m · 🔥 1\n10 · ✗ · ✗ · 8 · 3 · 7 · 8\ncliffle.net/#beat=32.33', points:47, detail:'33/70', detect:true },
   { game:'costcodle', src:'real', text:"Went full Bulk Buyer on today's Costcodle and walked out $22.49 off the mark!\n\nCostcodle Checkout #30\n1. BUBBLE TEA — off $5.49\n2. HEALTHY NUT — off $10.49\n3. SEED BUNS — off $2.51\n4. BARS ASSORT — off $0.01\n5. & CRACKERS — off $3.99\n\nPlay now at https://www.costcodle.com", points:55, detail:'$22.49 off', detect:true },

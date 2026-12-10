@@ -229,8 +229,8 @@ const PRESETS = [
     read:t => { const d = [...t.matchAll(/([1-9])\uFE0F?\u20E3|🟥/gu)].map(m => m[1] ? +m[1] : 13); if (d.length < 4) return null; const T = d.slice(0,4).reduce((a,b) => a + b, 0), p = clamp(Math.round(100 - (T - 10) * 2.5), 0, 100);
       return { points:p, detail:`${T} tries in all`, work:`100 − (${T} − 10) × 2.5 = ${p} (a missed word counts as 13 tries)`, cmp:-T, kind:'quordle' }; },
     how:'the four words\' tries added up: 10 (the best possible) = 100, minus 2.5 a try; a missed word counts as 13' },
-  { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:14000 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
-    how:'7 prompts, the climb in metres out of 14,000 (a perfect climb)' },
+  { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:700 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
+    how:'7 prompts, the climb in metres out of 700' },
   { id:'site:jetish.com/play', color:'#f97316', name:'Jetish', url:'https://jetish.com/play', tags:'numbers size scale plain plane', scoring:{ type:'points', n:10000 }, detect:/\b(?:Jetish|Plain)\s+#\s*\d+\s*✈/iu,
     how:'7 rounds, the altitude in metres out of 10,000 (the ceiling)' },
   { id:'site:cliffle.net', color:'#78716c', name:'Cliffle', url:'https://cliffle.net/', tags:'lists top 10 trivia', scoring:{ type:'points', n:70 }, detect:/\bCliffle\s+#\s*\d+/i,
