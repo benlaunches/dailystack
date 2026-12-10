@@ -239,6 +239,15 @@ const PRESETS = [
     how:'5 answers, each 0-100 (how many of 100 people would say it). Lower is better: (500 − your total) ÷ 500 × 100' },
   { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
     how:'7 prompts, up to 100 points each: your share of 700' },
+  { id:'site:nytimes.com/games/pips', color:'#6d28d9', name:'Pips', url:'https://www.nytimes.com/games/pips', image:'https://www.nytimes.com/games-assets/v2/metadata/pips-apple-touch-icon.png', tags:'nyt dominoes logic', scoring:{ type:'time', n:150 }, detect:/\bPips\s*#\s*\d+/i,
+    // Three puzzles a day, each shared on its own ("Pips #436 Hard 🔴" then "3:01"). Scored on the hardest one in the paste:
+    // time against that level's target, and an easier level can only reach part of the 100 so Hard is always worth playing.
+    read:t => { const L = { easy:{ n:30, cap:60 }, medium:{ n:60, cap:80 }, hard:{ n:150, cap:100 } }, sec = x => x.split(':').reduce((a, b) => a * 60 + +b, 0);
+      const xs = [...t.matchAll(/\b(Easy|Medium|Hard)\b\D{0,12}?((?:\d{1,2}:)?\d{1,2}:\d\d)(?![\d:])/gi)].map(m => ({ lv:m[1].toLowerCase(), v:sec(m[2]) })).filter(x => x.v > 0 && x.v < 86400);
+      if (!xs.length) return null; const x = xs.sort((a, b) => L[b.lv].cap - L[a.lv].cap || a.v - b.v)[0], l = L[x.lv];
+      const base = x.v <= l.n ? 100 : Math.max(1, Math.round(100 * l.n / x.v)), p = Math.max(1, Math.round(base * l.cap / 100)), lv = x.lv[0].toUpperCase() + x.lv.slice(1);
+      return { points:p, detail:`${lv} ${fmtT(x.v)}`, work:`${lv}: ${x.v <= l.n ? `${fmtT(x.v)} is at or under the ${fmtT(l.n)} target` : `${l.n}s target ÷ ${x.v}s`} = ${base}${l.cap < 100 ? `, × ${l.cap}% for ${lv} = ${p}` : ''}`, cmp:p / 100, kind:'read:pips' }; },
+    how:'scored on the hardest puzzle you paste: Hard 2:30 or faster = 100 (5:00 = 50); Medium tops out at 80 (1:00 target), Easy at 60 (0:30 target)' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };

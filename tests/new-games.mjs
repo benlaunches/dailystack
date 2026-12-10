@@ -45,9 +45,13 @@ const games = (await feed()).map(g => {
   const flags = [];
   const sc = preset ? preset.scoring : g.scoring;
   if (!preset && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): no real scoring');
+  // A game on a big site's sub-page sometimes gets the publisher's name ("The New York Times" for Pips).
+  const words = String(g.name || '').toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+  if (!preset && g.key.includes('/') && !words.some(w => g.key.slice(g.key.indexOf('/')).includes(w))) flags.push(`name "${g.name}" may be the site's, not the game's`);
   if (!preset && g.confidence < 0.7) flags.push(`library unsure (${g.confidence})`);
   if (g.read_rate != null && g.read_rate < 0.8) flags.push(`only ${Math.round(g.read_rate * 100)}% of results read`);
-  for (const i of g.issues || []) flags.push(`last night's audit: ${i}`);
+  // "library unsure" doesn't matter once a person has reviewed the rule.
+  for (const i of g.issues || []) if (!(i === 'library_unsure' && status === 'reviewed')) flags.push(`last night's audit: ${i}`);
   let example = null;
   if (g.example) {
     const r = D.makeScore(preset || null, sc, !preset)(g.example);
@@ -60,9 +64,12 @@ const games = (await feed()).map(g => {
 });
 
 const todo = games.filter(g => g.status === 'needs review' || g.flags.length);
-writeFileSync('new-games.json', JSON.stringify({ checked_at:new Date().toISOString(), total:games.length, todo:todo.length, games:todo, reviewed:games.filter(g => !todo.includes(g)).map(g => ({ key:g.key, name:g.name, why:g.why })) }, null, 2));
+const full = ({ checked_at:new Date().toISOString(), total:games.length, todo:todo.length, games:todo, reviewed:games.filter(g => !todo.includes(g)).map(g => ({ key:g.key, name:g.name, why:g.why })) });
+writeFileSync('new-games.json', JSON.stringify(full, null, 2));
 
 const line = g => `- **${g.name}** (${g.url}) — ${g.status}: ${g.why}. Rule: ${g.rule_text}.${g.flags.length ? ' Flags: ' + g.flags.join('; ') + '.' : ''}`;
 const out = [`## New-game scoring review`, ``, `${games.length} games in the shared library; ${todo.length} need a look.`, ``, ...todo.map(line)].join('\n');
 console.log(out);
+// One line the daily review can read from the run's log (the artifact host isn't reachable from every machine).
+console.log('\nNEW_GAMES_JSON ' + JSON.stringify(full));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + '\n');
