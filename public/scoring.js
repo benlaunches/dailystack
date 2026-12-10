@@ -163,6 +163,44 @@ function ruleFromShare(raw){
 // A tile still learning its scoring takes the rule from its first readable result.
 
 // ---------- Optional presets: removable suggestions. Users can add any site. ----------
+// NYT Pips: three puzzles a day (Easy, Medium, Hard), each with its own Share button. They make ONE score for the day:
+// Easy is worth up to 20, Medium 30, Hard 50. Each part is full marks at or under its target time and half at twice
+// the target (like the time rule), so a part you skip earns 0. Pastes arrive one at a time through the day: each new
+// paste is added to what's already saved for that day (pipsCombine), and the newest result for a difficulty wins.
+const PIPS = [{ k:'easy', name:'Easy', dot:'🟢', share:20, target:30 }, { k:'medium', name:'Medium', dot:'🟡', share:30, target:90 }, { k:'hard', name:'Hard', dot:'🔴', share:50, target:300 }];
+// Each "Pips #479 Easy 🟢" header with the lines up to the next header: { no, k, time (seconds or null), cookie, text }.
+function pipsParts(raw){
+  const t = String(raw || ''), hs = [...t.matchAll(/\bPips\s*#\s*(\d[\d,]*)\s*(Easy|Medium|Hard)\b/gi)], out = [];
+  hs.forEach((h, i) => {
+    const text = t.slice(h.index, i + 1 < hs.length ? hs[i + 1].index : t.length).replace(/https?:\/\/\S+/g, '').trim();
+    const m = text.slice(h[0].length).match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/);
+    const time = m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) : null;
+    out.push({ no:num(h[1]), k:h[2].toLowerCase(), time:time > 0 && time < 86400 ? time : null, cookie:/🍪/u.test(text), text:text.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 3).join('\n') });
+  });
+  return out;
+}
+// The day's results so far (prev) plus a new paste (next), as one text: Easy, Medium, Hard in order, newest wins.
+// A paste of a different puzzle number starts over, so yesterday's leftovers can't mix with today's.
+function pipsCombine(prev, next){
+  const a = pipsParts(prev), b = pipsParts(next); if (!b.length) return next;
+  const no = b[b.length - 1].no, keep = {};
+  for (const p of [...a, ...b]) if (p.no === no) keep[p.k] = p;
+  return PIPS.filter(d => keep[d.k]).map(d => keep[d.k].text).join('\n\n');
+}
+function pipsRead(t){
+  const all = pipsParts(t), no = Math.max(-1, ...all.map(p => p.no)), got = {};
+  for (const p of all) if (p.no === no && p.time != null) got[p.k] = p; // the newest puzzle only; a later paste of a difficulty wins
+  if (!Object.keys(got).length) return null;
+  const parts = PIPS.map(d => { const p = got[d.k]; if (!p) return { d, pts:0 };
+    return { d, p, pts:Math.max(1, Math.round(d.share * Math.min(1, d.target / p.time))) }; });
+  const points = clamp(parts.reduce((s, x) => s + x.pts, 0), 0, 100);
+  const detail = parts.map(x => `${x.d.dot} ${x.p ? fmtT(x.p.time) : '–'}`).join(' · ');
+  const work = parts.map(x => !x.p ? `${x.d.name} not pasted = 0 of ${x.d.share}`
+    : x.p.time <= x.d.target ? `${x.d.name} ${fmtT(x.p.time)} (at or under ${fmtT(x.d.target)}) = ${x.pts} of ${x.d.share}`
+    : `${x.d.name} ${fmtT(x.p.time)}: ${x.d.share} × ${fmtT(x.d.target)} ÷ ${fmtT(x.p.time)} = ${x.pts} of ${x.d.share}`).join(' · ') + ` · total ${points}`;
+  return { points, detail, work, cmp:points, kind:'read:pips' };
+}
+const combineRaw = (id, prev, next) => { const p = presetById(id); return p && p.combine && prev && next ? p.combine(prev, next) : next; };
 const PRESETS = [
   { id:'wordle', color:'#15803d', name:'Wordle', url:'https://www.nytimes.com/games/wordle/index.html', tags:'nyt words', scoring:{ type:'guesses', n:6 }, detect:/\bWordle\s+[\d,.]+\s+[1-6X]\/6/i,
     // Not solved: 2 for each green in the last row (4 greens = 8), still below the worst solve (6/6 = 17).
@@ -229,6 +267,9 @@ const PRESETS = [
     read:t => { const d = [...t.matchAll(/([1-9])\uFE0F?\u20E3|🟥/gu)].map(m => m[1] ? +m[1] : 13); if (d.length < 4) return null; const T = d.slice(0,4).reduce((a,b) => a + b, 0), p = clamp(Math.round(100 - (T - 10) * 2.5), 0, 100);
       return { points:p, detail:`${T} tries in all`, work:`100 − (${T} − 10) × 2.5 = ${p} (a missed word counts as 13 tries)`, cmp:-T, kind:'quordle' }; },
     how:'the four words\' tries added up: 10 (the best possible) = 100, minus 2.5 a try; a missed word counts as 13' },
+  { id:'site:nytimes.com/games/pips', color:'#7c3aed', name:'Pips', url:'https://www.nytimes.com/games/pips', image:'https://www.nytimes.com/games-assets/v2/metadata/pips-apple-touch-icon.png', tags:'nyt logic dominoes easy medium hard', scoring:{ type:'points', n:100 }, detect:/\bPips\s*#\s*\d[\d,]*\s*(?:Easy|Medium|Hard)\b/i,
+    read:pipsRead, combine:pipsCombine,
+    how:'one score for all three puzzles: Easy is worth up to 20, Medium 30, Hard 50. Each is full marks at or under its target time (Easy 0:30, Medium 1:30, Hard 5:00) and half at twice the target. Paste each one as you finish it; they add up, and a puzzle you skip earns 0' },
   { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:700 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
     how:'7 prompts, the climb in metres out of 700' },
   { id:'site:jetish.com/play', color:'#f97316', name:'Jetish', url:'https://jetish.com/play', tags:'numbers size scale plain plane', scoring:{ type:'points', n:10000 }, detect:/\b(?:Jetish|Plain)\s+#\s*\d+\s*✈/iu,
@@ -347,5 +388,5 @@ function ruleFromPage(p){
 }
 
 root.DGS = { clamp, fmtT, strip, guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, pointsValue, niceMax,
-  PRESETS, presetById, detectPreset, makeScore, formatSig, ruleFromSamples, ruleFromPage, version:'2026-12-07' };
+  PRESETS, presetById, detectPreset, combineRaw, pipsParts, makeScore, formatSig, ruleFromSamples, ruleFromPage, version:'2026-12-07' };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

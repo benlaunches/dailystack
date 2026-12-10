@@ -43,6 +43,13 @@ export const RESULTS = [
   { game:'costcodle', src:'real', text:"Went full Bulk Buyer on today's Costcodle and walked out $22.49 off the mark!\n\nCostcodle Checkout #30\n1. BUBBLE TEA — off $5.49\n2. HEALTHY NUT — off $10.49\n3. SEED BUNS — off $2.51\n4. BARS ASSORT — off $0.01\n5. & CRACKERS — off $3.99\n\nPlay now at https://www.costcodle.com", points:55, detail:'$22.49 off', detect:true },
   { game:'costcodle', src:'made', text:"Perfect shop! $0.00 off.\n\nCostcodle Checkout #31\n1. A — off $0.00\n2. B — off $0.00\n3. C — off $0.00\n4. D — off $0.00\n5. E — off $0.00\n\nPlay now at https://www.costcodle.com", points:100, detail:'$0.00 off', detect:true },
   { game:'costcodle', src:'real', text:"Today's Costcodle had me hunting free samples with a $36.50 total off!\n\nCostcodle Checkout #28\n1. GREEN BEANS — off $18.01\n2. TUNA WATER — off $2.99\n3. SMO VARIETY — off $0.01\n4. ENERGY BARS — off $6.50\n5. CREAMER L — off $8.99\n\nPlay now at https://www.costcodle.com", points:27, detail:'$36.50 off', detect:true },
+  // Pips: one score from Easy (20), Medium (30), Hard (50), by time. Real share texts (forums, Nov-Dec 2026).
+  { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #479 Easy 🟢\n0:16 🍪", points:20, detail:'🟢 0:16 · 🟡 – · 🔴 –', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #479 Easy 🟢\n0:16 🍪\n\nPips #479 Medium 🟡\n1:50\n\nPips #479 Hard 🔴\n10:50", points:68, detail:'🟢 0:16 · 🟡 1:50 · 🔴 10:50', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #456 Easy 🟢 0:18 🍪\nPips #456 Medium 🟡 3:34\nPips #456 Hard 🔴 5:27", points:79, detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Hard 🔴\n3:01', points:50, detail:'🟢 – · 🟡 – · 🔴 3:01', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #437 Easy 🟢\n0:20 🍪\nPips #437 Medium 🟡\n0:51\nPips #437 Hard 🔴\n10:40', points:73, detect:true },
+  { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #456 Hard 🔴\n1:27:37", points:3, detail:'🟢 – · 🟡 – · 🔴 1:27:37', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },

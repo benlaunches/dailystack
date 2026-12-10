@@ -50,6 +50,14 @@ for (const f of PAGES) {
   const t = D.ruleFromSamples(['X #1: 900 pts', 'X #2: 650 pts', 'X #3: 720 pts'], { type:'points', n:500 });
   if (!t || t.n !== 1000) fail('samples raise maximum', `got ${JSON.stringify(t)}`); else ok(`samples raise a too-low maximum 500 → ${t.n}`);
   if (D.formatSig('Perceptle #143 - F (38)') !== D.formatSig('Otherle #9 - B (71)')) fail('format signature', 'two results with the same shape get different signatures'); else ok('format signature matches look-alike games'); }
+// 5b. Pips: three pastes through the day add up to one score; a later paste of the same difficulty replaces it,
+// and a new puzzle number starts over.
+{ const id = 'site:nytimes.com/games/pips', f = D.makeScore(D.presetById(id), D.presetById(id).scoring);
+  const e = 'Pips #479 Easy 🟢\n0:16 🍪', m = 'Pips #479 Medium 🟡\n1:50\nhttps://www.nytimes.com/games/pips', h = 'Pips #479 Hard 🔴\n10:50';
+  const day = D.combineRaw(id, D.combineRaw(id, e, m), h), again = D.combineRaw(id, day, 'Pips #479 Medium 🟡\n1:20'), next = D.combineRaw(id, day, 'Pips #480 Easy 🟢\n0:25');
+  const chk = (what, t, want) => { const r = f(t); if (!r || r.points !== want) fail(`pips ${what}`, `scored ${r?.points} (${r?.work}), expected ${want}`); else ok(`pips ${what} → ${r.points} (${r.detail})`); };
+  chk('three pastes', day, 68); chk('medium pasted again', again, 73); chk('next day starts over', next, 20);
+  if (D.combineRaw('wordle', 'Wordle 1,000 3/6', 'Wordle 1,000 4/6') !== 'Wordle 1,000 4/6') fail('combine others', 'a game that is not played in parts must keep only the new paste'); }
 // 6. Every built-in game has at least one real format checked here.
 for (const p of D.PRESETS) if (!RESULTS.some(f => f.game === p.id) && !['spellingbee', 'letterboxed'].includes(p.id)) fail(`${p.id} coverage`, 'no result format checked for this game');
 
