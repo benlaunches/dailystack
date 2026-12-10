@@ -43,6 +43,10 @@ export const RESULTS = [
   { game:'costcodle', src:'real', text:"Went full Bulk Buyer on today's Costcodle and walked out $22.49 off the mark!\n\nCostcodle Checkout #30\n1. BUBBLE TEA — off $5.49\n2. HEALTHY NUT — off $10.49\n3. SEED BUNS — off $2.51\n4. BARS ASSORT — off $0.01\n5. & CRACKERS — off $3.99\n\nPlay now at https://www.costcodle.com", points:55, detail:'$22.49 off', detect:true },
   { game:'costcodle', src:'made', text:"Perfect shop! $0.00 off.\n\nCostcodle Checkout #31\n1. A — off $0.00\n2. B — off $0.00\n3. C — off $0.00\n4. D — off $0.00\n5. E — off $0.00\n\nPlay now at https://www.costcodle.com", points:100, detail:'$0.00 off', detect:true },
   { game:'costcodle', src:'real', text:"Today's Costcodle had me hunting free samples with a $36.50 total off!\n\nCostcodle Checkout #28\n1. GREEN BEANS — off $18.01\n2. TUNA WATER — off $2.99\n3. SMO VARIETY — off $0.01\n4. ENERGY BARS — off $6.50\n5. CREAMER L — off $8.99\n\nPlay now at https://www.costcodle.com", points:27, detail:'$36.50 off', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Hard 🔴\n3:01', points:83, detail:'Hard 3:01', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #437 Easy 🟢\n0:20 🍪\nPips #437 Medium 🟡\n0:51\nPips #437 Hard 🔴\n10:40', points:23, detail:'Hard 10:40', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Medium 🟡\n1:34', points:51, detail:'Medium 1:34', detect:true },
+  { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Easy 🟢 0:20', points:60, detail:'Easy 0:20', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },
@@ -57,6 +61,11 @@ export const RESULTS = [
   { game:'site:timeguessr.com', rule:{ type:'points', n:50000 }, src:'real', text:'TimeGuessr #1286 — 26,941/50,000\n\n1️⃣ 🏆5,814 · 📅 3y · 🌍 1722.0mi\n2️⃣ 🏆5,207 · 📅 23y · 🌍 188.6mi\n3️⃣ 🏆5,637 · 📅 27y · 🌍 18.5mi\n4️⃣ 🏆510 · 📅 36y · 🌍 5412.1mi\n5️⃣ 🏆9,773 · 📅 2y · 🌍 5.9mi\n\nhttps://timeguessr.com', points:54, detail:'26,941/50,000' },
   { game:'site:cutoff101.com', rule:{ type:'points', n:100 }, src:'real', text:"Beat 10% of players on today's Cutoff. Your turn.\nhttps://cutoff101.com/s/xvqwz7nqnj", points:10 },
   { game:'site:headcountgame.com', rule:{ type:'points', n:100 }, src:'real', text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party\nhttps://headcountgame.com/?vs=T.73.48.xwxvg', points:57 },
+  { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'Daily Tens #947\n🏆\n🏆\n❌\n🏆\n❌\n🏆\n🏆\n❌\n❌\n🏆', points:60, detail:'6/10' },
+  { game:'site:eraly.io', rule:{ type:'points', n:700 }, src:'real', text:'Eraly #54 · I travelled to 1709 AD\n▰▰▰▰▰▱▱▱▱▱ 355/700\n🟧🟩🟦🟩🟧🟩🟧\nhttps://eraly.io', points:51, detail:'355/700' },
+  { game:'site:farflung.game', rule:{ type:'points', n:500 }, src:'real', text:'Farflung #64 · 310/500 km\nElusive · Rare · Rare · Miss · Elusive\nhttps://farflung.game/s/5nfjsz?e=64', points:62, detail:'310/500' },
+  { game:'site:feudlegame.com', rule:{ type:'points', n:100 }, src:'real', text:'Feudle #738\n"Name something that teenagers spend more time doing than adults"\n🟩🟩⬛🟩⬛🟩🟩⬛\n70/100\nhttps://feudlegame.com/738', points:70, detail:'70/100' },
+  { game:'site:rarefind.io', rule:{ type:'points', n:500 }, src:'real', text:'RAREFIND #56 · 100/500\n⬛⬛⬛🟧⬛\nrarefind.io', points:20, detail:'100/500' },
 ];
 
 // What a brand-new game must be set up as from its first pasted result alone (no page, no library).

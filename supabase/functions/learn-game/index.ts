@@ -148,7 +148,10 @@ async function readPage(url: URL): Promise<Page> {
   const reader = res.body!.getReader(); let html = ""; const dec = new TextDecoder();
   while (html.length < 262144) { const { done, value } = await reader.read(); if (done) break; html += dec.decode(value, { stream: true }); }
   reader.cancel().catch(() => {});
-  const title = decode(meta(html, "og:site_name") || html.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1] || "");
+  // A game on its own site: the site's name is the game's (og:site_name). A game on a big site's sub-page
+  // (nytimes.com/games/pips): the site's name is the publisher's ("The New York Times"), so use the page's own title.
+  const pageTitle = meta(html, "og:title") || html.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1] || "";
+  const title = decode((url.pathname.replace(/\/+$/, "") ? pageTitle || meta(html, "og:site_name") : meta(html, "og:site_name") || pageTitle).replace(/^\s*play\s+/i, ""));
   const description = meta(html, "description") || meta(html, "og:description");
   const body = html.replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<head\b[\s\S]*?<\/head>/i, " ")
     .replace(/<[^>]+>/g, " ");

@@ -8,7 +8,8 @@ for every player (PR 27), so a fix always goes into the shared rule, never into 
 - `db/review-feed-v11.sql` adds `review_feed()` to the live database: the shared game library with each game's rule,
   example result, result shapes, read rate and last night's audit problems (no player data).
 - `.github/workflows/new-games.yml` runs `tests/new-games.mjs` every morning at 10:20 UTC (after the 09:00 UTC
-  nightly audit). The run's summary and its `new-games` artifact (`new-games.json`) list every game that needs a look.
+  nightly audit). The run's summary, its `new-games` artifact, and the `NEW_GAMES_JSON {...}` line in the job log (read it with
+  `gh api repos/benlaunches/dailystack/actions/jobs/<job id>/logs`) list every game that needs a look.
 - A game drops off the list once it is reviewed: a preset in `public/scoring.js`, a real result in
   `tests/fixtures.mjs` with the same rule, or an entry in `tests/reviewed-games.json`. It comes back if its library
   rule changes.
