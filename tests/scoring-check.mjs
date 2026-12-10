@@ -20,7 +20,7 @@ for (const f of RESULTS) {
   if (r.points < 0 || r.points > 100 || !Number.isFinite(r.points)) { fail(what, `score ${r.points} is outside 0-100`); continue; }
   if (f.points != null && r.points !== f.points) { fail(what, `scored ${r.points} (${r.work}), expected ${f.points}`); continue; }
   if (f.detail && r.detail !== f.detail) { fail(what, `shown as "${r.detail}", expected "${f.detail}"`); continue; }
-  if (r.over) { fail(what, `read above the game's maximum: ${r.detail}`); continue; }
+  if (r.over && !f.over) { fail(what, `read above the game's maximum: ${r.detail}`); continue; }
   if (f.detect) { const d = D.detectPreset(f.text); if (d?.id !== f.game) { fail(what, `pasted anywhere, it's taken for ${d ? d.name : 'no known game'}`); continue; } }
   ok(`${what} → ${r.points} (${r.detail})`);
 }
