@@ -862,15 +862,8 @@ if (['night','pastel'].includes(CFG.look)) document.documentElement.dataset.look
 
 // ---------- Scoring: five generic rules turn any result into 0-100 (all in scoring.js, shared with the server) ----------
 const { guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, PRESETS, makeScore, formatSig, ruleFromSamples } = window.DGS;
-const ruleSelect = (id, sc) => `<label for="${id}T">How is it scored?</label><select id="${id}T">${Object.entries(RULES).map(([k,R]) => `<option value="${k}" ${sc.type === k ? 'selected' : ''}>${esc(R.label)}</option>`).join('')}</select><div id="${id}NW"><label for="${id}N" id="${id}NL"></label><input id="${id}N" type="number" min="1" inputmode="numeric"></div><p class="note" id="${id}How"></p>`;
-function wireRule(id, sc){
-  const sync = keep => { const t = $(`#${id}T`).value, R = RULES[t]; $(`#${id}NW`).hidden = t === 'done' || t === 'strokes'; $(`#${id}NL`).textContent = R.nLabel || ''; if (!keep) $(`#${id}N`).value = R.def; $(`#${id}How`).textContent = R.how(+$(`#${id}N`).value || R.def); };
-  $(`#${id}N`).value = sc.n || RULES[sc.type].def; sync(true);
-  $(`#${id}T`).addEventListener('change', () => sync(false)); $(`#${id}N`).addEventListener('input', () => sync(true));
-}
 const LIB_SURE = 0.7; // below this, a new game's scoring is a best guess that its first pasted result confirms or corrects
 const learnFrom = (g, t) => { if (!g?.scoring?.learn || !t || presetById(g.game_id)?.scoring) return null; /* a built-in game already knows its scoring */ const f = ruleFromShare(t); if (!f || (g.scoring.type !== 'done' && f.type !== g.scoring.type && f.conf < .75)) return null; return { type:f.type, n:f.type === 'strokes' && g.scoring.type === 'strokes' && !/\bpar\s*:?\s*\d/i.test(t) ? g.scoring.n : f.n }; }; // golf: keep the page's par/holes when the result gives only +2 or E
-const readRule = id => { const type = $(`#${id}T`).value; return { type, n:Math.max(1, Math.round(+$(`#${id}N`).value) || RULES[type].def) }; };
 const POPULAR = ['wordle','connections','mini'];
 const FEAT = CFG.featured || {};
 const featOn = !!(FEAT.enabled && FEAT.name && safeUrl(FEAT.url) && (FEAT.sold || !(CFG.supabaseUrl && CFG.supabaseAnonKey)));
@@ -881,8 +874,9 @@ const presetById = id => PRESETS.find(p => p.id === id) || (featOn && id === fea
 function gameDef(g){
   g = g || {};
   const p = presetById(g.game_id) || {};
-  const sc0 = (g.scoring?.learn && p.scoring) || g.scoring || p.scoring || { type:'done' }, sc = hasRule(sc0.type) ? sc0 : { type:'done' }, R = RULES[sc.type], n = Math.max(1, +sc.n || R.def || 1);
-  const custom = !!g.scoring && !(g.scoring.learn && p.scoring), man = !custom && p.manual; // a tile still learning its scoring takes the preset's
+  // Scoring is locked: a built-in game always uses its own rule; any other game uses its tile's copy of the shared library's rule.
+  const sc0 = (p.id ? p.scoring : g.scoring) || { type:'done' }, sc = hasRule(sc0.type) ? sc0 : { type:'done' }, R = RULES[sc.type], n = Math.max(1, +sc.n || R.def || 1);
+  const custom = !p.id && !!g.scoring, man = !custom && p.manual;
   const name = g.name || p.name || hostOf(g.url) || 'Game', url = safeUrl(g.url || p.url || (String(g.game_id || '').startsWith('site:') ? 'https://' + g.game_id.slice(5) : ''));
   const image = CFG.icons === 'letters' ? '' : httpsImg(g.image) || httpsImg(p.image) || favicon(url);
   const score = makeScore(p, sc, custom);
@@ -895,6 +889,9 @@ const detectPreset = t => PRESETS.find(p => p.detect && p.detect.test(t));
 const UNREAD_WORK = "We couldn't read a score from this yet, so it's saved as played (50) for now. It's scored automatically once we learn this game's format.";
 const unreadResult = () => ({ points:50, detail:'played', work:UNREAD_WORK, cmp:null, kind:null, unread:true });
 const active = () => S.games.filter(g => !g.archived);
+// Scoring is set centrally, the same for everyone: built-in games by the site, other games by the shared library.
+// A rule left on a built-in game's tile from before (when players could pick their own) is dropped.
+const lockRules = gs => { gs.forEach(g => { if (presetById(g.game_id) && g.scoring) g.scoring = null; }); return gs; };
 
 // ---------- Data: Supabase when configured, otherwise this browser only ----------
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
@@ -947,7 +944,6 @@ const Demo = {
     r ||= { name, image:'', scoring:{ type:'done', n:0 }, confidence:.3, source:'heuristic', reason:'The preview couldn\'t look this game up, so the first result sets it up.' };
     await wait; lib[key] = r; store.set('dgd_library', lib); return { ...r, cached:false };
   },
-  vote(url, sc){ const lib = store.get('dgd_library', {}), k = catKey(url); if (lib[k] && lib[k].confidence < LIB_SURE) { lib[k] = { ...lib[k], scoring:{ type:sc.type, n:sc.n }, confidence:.8, source:'votes', reason:'Confirmed by a player.' }; store.set('dgd_library', lib); } },
   libGet(url){ const k = catKey(url); return store.get('dgd_library', {})[k] || DEMO_LIB[k] || null; },
   load(){
     let d = store.get(this.key, null);
@@ -982,7 +978,7 @@ const API = {
     const { data:p, error:pe } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); if (pe) throw pe;
     S.me = p || { id:user.id, display_name:(user.email || 'Player').split('@')[0] };
     const { data:g, error:ge } = await sb.from('user_games').select('*').eq('user_id', user.id).order('position'); if (ge) throw ge;
-    S.games = g || [];
+    S.games = lockRules(g || []);
   },
   async saveGames(){
     S.games.forEach((g,i) => g.position = i);
@@ -1071,11 +1067,6 @@ const API = {
     if (!S.me) return null;
     try { const { data } = await sb.from('game_catalog').select('key,name,image,scoring,confidence,source,reason').eq('key', catKey(url)).maybeSingle(); return libRow(data); } catch(e) { return null; }
   },
-  async vote(url, sc, pick){
-    if (!LIVE) return Demo.vote(url, sc);
-    if (!S.me || !CFG.learnFunction) return;
-    try { await sb.functions.invoke(CFG.learnFunction, { body:{ url, vote:{ type:sc.type, n:sc.n, pick:!!pick } } }); } catch(e) {}
-  },
   // Many library entries at once, by key (for followLibrary).
   async libMany(keys){
     if (!LIVE || !S.me || !keys.length) return {};
@@ -1104,7 +1095,7 @@ const API = {
 function libRow(d){
   if (!d || !hasRule(d.scoring?.type) || typeof d.name !== 'string' || !d.name.trim()) return null;
   const R = RULES[d.scoring.type], n = d.scoring.type === 'done' ? 0 : Math.max(1, Math.round(+d.scoring.n) || R.def);
-  return { name:d.name.trim().slice(0,60), image:httpsImg(d.image), scoring:{ type:d.scoring.type, n }, confidence:clamp(+d.confidence || 0, 0, 1), reason:String(d.reason || '').slice(0,200), source:String(d.source || ''), cached:!!d.cached };
+  return { name:d.name.trim().slice(0,60), image:httpsImg(d.image), scoring:{ type:d.scoring.type, n, ...(d.scoring.low ? { low:1 } : {}) }, confidence:clamp(+d.confidence || 0, 0, 1), reason:String(d.reason || '').slice(0,200), source:String(d.source || ''), cached:!!d.cached };
 }
 
 // ---------- Rendering ----------
@@ -1606,7 +1597,7 @@ function renderCard(){
   const tot = days.map(day => `<td>${myScores().filter(x => x.puzzle_date === day).reduce((a,x) => a + x.points, 0) || '–'}</td>`).join('');
   $('#sWeek').textContent = `· total score ${myScores().filter(x => x.puzzle_date >= days[0]).reduce((a,x) => a + x.points, 0)}`;
   $('#card').innerHTML = `<thead><tr><th scope="col"><span class="sr">Game</span></th>${days.map(d => `<th scope="col">${esc(lab(d))}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="8" class="note">Your games will appear here.</td></tr>`}</tbody><tfoot><tr><td>Total</td>${tot}</tr></tfoot>`;
-  $('#howto').innerHTML = '<p>Each game uses one of five rules, set when you add it (change it from the tile\'s ⋯ menu):</p><ul>' + Object.values(RULES).map(R => `<li><b>${esc(R.label)}</b>: ${esc(R.how(R.def))}</li>`).join('') + '</ul><p>Your games:</p><ul>' + (active().map(g => { const d = gameDef(g); return `<li><b>${esc(d.name)}</b>: ${esc(d.how)}</li>`; }).join('') || '<li>none yet</li>') + '</ul>';
+  $('#howto').innerHTML = '<p>Each game uses one of five rules. Scoring is the same for everyone: Daily Game Stack sets it for each game and keeps improving it from everyone\'s results.</p><ul>' + Object.values(RULES).map(R => `<li><b>${esc(R.label)}</b>: ${esc(R.how(R.def))}</li>`).join('') + '</ul><p>Your games:</p><ul>' + (active().map(g => { const d = gameDef(g); return `<li><b>${esc(d.name)}</b>: ${esc(d.how)}</li>`; }).join('') || '<li>none yet</li>') + '</ul>';
 }
 
 // The sponsor's link carries utm tags so they can see Daily Game Stack visits in their own analytics.
@@ -1904,16 +1895,16 @@ async function rescoreUnread(){
   if (any) { try { await API.loadBoard(); render(); if (n) toast(n === 1 ? 'One result we couldn\'t read before is now scored' : `${n} results we couldn't read before are now scored`); } catch(e) {} }
 }
 // Tiles added from the shared library follow it: when the library has learned a game better from everyone's results
-// (say Kegillion turns out to be out of 700), every tile of that game picks it up. A rule someone set by hand on
-// their own tile (marked own) is left alone.
+// (say Kegillion turns out to be out of 700), every tile of that game picks it up. Players can't set their own rule,
+// so a rule set by hand before scoring was locked (marked own) is replaced too.
 async function followLibrary(){
   if (!S.me) return;
-  const tiles = active().filter(g => g.game_id.startsWith('site:') && !presetById(g.game_id) && !g.scoring?.own); if (!tiles.length) return;
+  const tiles = active().filter(g => g.game_id.startsWith('site:') && !presetById(g.game_id)); if (!tiles.length) return;
   const lib = await API.libMany(tiles.map(g => catKey(gameDef(g).url)).filter(Boolean)); let changed = false;
   for (const g of tiles) { const L = lib[catKey(gameDef(g).url)]; if (!L || L.confidence < LIB_SURE) continue;
-    const cur = g.scoring || {}; if (cur.type === L.scoring.type && (L.scoring.type === 'done' || +cur.n === +L.scoring.n) && !cur.learn) continue;
+    const cur = g.scoring || {}; if (cur.type === L.scoring.type && (L.scoring.type === 'done' || +cur.n === +L.scoring.n) && !cur.learn && !cur.own && !!cur.low === !!L.scoring.low) continue;
     if (L.scoring.type === 'done' && cur.type && cur.type !== 'done') continue; // never turn a scored game back into "played"
-    g.scoring = { type:L.scoring.type, n:L.scoring.n }; changed = true; }
+    g.scoring = { type:L.scoring.type, n:L.scoring.n, ...(L.scoring.low ? { low:1 } : {}) }; changed = true; }
   if (changed) { await API.saveGames(); render(); }
 }
 // Every pasted result of a game from the shared library is shown to the library (learn-game), which re-reads the
@@ -1943,10 +1934,19 @@ function setLogDay(off){
   $('#logErr').textContent = editable ? '' : 'This score was logged more than 24 hours ago, so it can no longer be changed.';
   logPreview();
 }
+// A result whose link is another of your games' sites and not this game's (a One Shot Golf result pasted on the
+// Daily Holes tile) is from that game.
+function linkClash(t, d){
+  const hs = [...String(t).matchAll(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?=[\/\s?#]|$)/gi)].map(m => m[1].toLowerCase().replace(/^www\./, ''));
+  const mine = hostOf(d.url), same = (a, b) => a && b && (a === b || a.endsWith('.' + b) || b.endsWith('.' + a));
+  if (!hs.length || !mine || hs.some(h => same(h, mine))) return null;
+  const g = active().find(x => x.game_id !== d.id && hs.some(h => same(h, hostOf(gameDef(x).url)))); return g ? gameDef(g) : null;
+}
 // Refuses a paste that is clearly from a different game, so a Worldle result can't land on Wordle.
 function logResult(){
   const t = $('#logText').value.trim(), other = t && detectPreset(t);
-  if (other && other.id !== logDef.id && !(logDef.detect && logDef.detect.test(t))) return { wrong:other.name };
+  if (other && other.id !== logDef.id && !(logDef.detect && logDef.detect.test(t))) return { wrong:other.name, wrongId:other.id };
+  const clash = !other && t && linkClash(t, logDef); if (clash) return { wrong:clash.name, wrongId:clash.id };
   if (/^\s*-?\d+(?:[.,]\d+)?\s*$/.test(t)) return { msg:`Paste the whole result from ${poss(logDef.name)} Share button, not just a number.` };
   if (false) { const v = +(/,\d{3}\s*$/.test(t) ? t.replace(',', '') : t.replace(',', '.')), pre = presetById(logDef.id);
     if (logDef.sc.type !== 'done') { const r = logDef.score('', v); return r || { msg:`Out of range. ${logDef.manLabel}.` }; }
@@ -1964,7 +1964,7 @@ function logResult(){
 }
 function logPreview(){
   const r = logResult(); $('#logErr').textContent = ''; const prev = myScore(logDef.id, logDay());
-  $('#logPrev').innerHTML = r?.msg ? `<span class="err" style="margin:0">${esc(r.msg)}</span>` : r?.wrong ? `<span class="err" style="margin:0">That looks like a ${esc(r.wrong)} result, not ${esc(logDef.name)}. ${logDayOff && !active().some(g => g.game_id === detectPreset($('#logText').value)?.id) ? `Add ${esc(r.wrong)} to your games first, then log it on its tile.` : `Save to log it as ${esc(r.wrong)} instead.`}</span>`
+  $('#logPrev').innerHTML = r?.msg ? `<span class="err" style="margin:0">${esc(r.msg)}</span>` : r?.wrong ? `<span class="err" style="margin:0">That looks like a ${esc(r.wrong)} result, not ${esc(logDef.name)}. ${logDayOff && !active().some(g => g.game_id === r.wrongId) ? `Add ${esc(r.wrong)} to your games first, then log it on its tile.` : `Save to log it as ${esc(r.wrong)} instead.`}</span>`
     : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === $('#logText').value && !($('#logMan')?.value) ? 'Your saved score for that day. Paste a new result to change it.' : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
     : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste a new result to change it.</span>`
     : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button.'}</span>`;
@@ -1980,7 +1980,7 @@ $('#logDel').addEventListener('click', async () => {
 $('#fLog').addEventListener('submit', async e => {
   e.preventDefault(); const r = logResult();
   if (r?.msg) { $('#logErr').textContent = r.msg; return; }
-  if (r?.wrong) { const t = $('#logText').value, other = detectPreset(t), off = logDayOff, mine = other && active().find(g => g.game_id === other.id);
+  if (r?.wrong) { const t = $('#logText').value, off = logDayOff, mine = active().find(g => g.game_id === r.wrongId);
     if (mine) { $('#dLog').close(); openLog(mine.game_id); setLogDay(off); $('#logText').value = t; logPreview(); return; }
     if (off === 0) { $('#dLog').close(); openPaste(); $('#pasteAny').value = t; $('#pasteAny').dispatchEvent(new Event('input')); return; }
     $('#logErr').textContent = `Add ${r.wrong} to your games first, then log this result on its tile.`; return; }
@@ -2129,9 +2129,8 @@ function openTile(id){
   const colorsHtml = () => `<button type="button" data-c="" class="${!editColor ? 'on' : ''}" aria-pressed="${!editColor}" style="background:${auto}" aria-label="Automatic color"></button>` + PALETTE.map((c,i) => `<button type="button" data-c="${c}" class="${editColor === c ? 'on' : ''}" aria-pressed="${editColor === c}" style="background:${c}" aria-label="${PALETTE_NAMES[i]}"></button>`).join('');
   $('#tColors').innerHTML = colorsHtml();
   $('#tColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; editColor = b.dataset.c || null; $('#tColors').innerHTML = colorsHtml(); };
-  const pre = presetById(id), builtIn = (pre?.read || pre?.detect) && !editG.scoring;
-  $('#tRuleWrap').innerHTML = (builtIn ? `<p class="note"><b>Built in:</b> ${esc(poss(d.name))} share text is read automatically${pre.how ? ` (${esc(pre.how)})` : ` (${esc(d.R.how(d.n))})`}. Choose a rule below only to score it your own way.</p>` : '') + ruleSelect('tr', d.sc) + (d.detect ? `<p class="note">Changing the rule turns off the built-in reader for ${esc(poss(d.name))} share text.</p>` : '') + `<p class="note">Past scores stay as they were.</p>`;
-  wireRule('tr', d.sc);
+  const learning = !presetById(id) && editG.scoring?.learn;
+  $('#tRuleWrap').innerHTML = `<label>How it's scored</label><p class="note" id="tRule" style="margin:0">${learning && d.sc.type === 'done' ? 'Still learning: your first pasted result sets it up.' : esc(d.how)}</p><p class="note" style="margin:6px 0 0">Scoring is the same for everyone, so it can't be changed here. Daily Game Stack sets and improves it from everyone's results.</p>`;
   const idx = active().indexOf(editG); $('#tUp').disabled = idx <= 0; $('#tDown').disabled = idx >= active().length - 1;
   $('#dTile').showModal();
 }
@@ -2147,17 +2146,13 @@ $('#tArchive').addEventListener('click', async () => { const g = editG; g.archiv
 $('#tSave').addEventListener('click', async () => {
   editG = S.games.find(g => g.game_id === editG.game_id) || editG; // the list may have been reloaded meanwhile
   const name = $('#tName').value.trim().slice(0,60); if (!name) { $('#tErr').textContent = 'Give the tile a name.'; return; }
-  const d = gameDef(editG), rule = readRule('tr'), base = presetById(editG.game_id);
+  const base = presetById(editG.game_id);
   editG.name = base && base.name === name ? null : name;
   editG.color = editColor;
   const img = $('#tImg').value.trim();
   if (img && !httpsImg(img)) { $('#tErr').textContent = 'The picture address must start with https://'; return; }
   if (!img && editG.image) { const tr = store.get('dgd_icon_tried', {}); delete tr[editG.game_id]; store.set('dgd_icon_tried', tr); }
   editG.image = img || null;
-  const was = editG.scoring;
-  editG.scoring = base && !editG.scoring && rule.type === d.sc.type && (rule.type === 'done' || rule.n === d.n) ? null : was?.learn && (rule.type === 'done' || (rule.type === was.type && rule.n === was.n)) ? was : rule;
-  if (!base && d.url && editG.game_id.startsWith('site:') && editG.scoring === rule && (rule.type !== d.sc.type || (rule.type !== 'done' && rule.n !== d.n))) API.vote(d.url, rule);
-  if (editG.scoring === rule && !base && (was?.own || rule.type !== d.sc.type || (rule.type !== 'done' && rule.n !== d.n))) editG.scoring = { ...rule, own:1 }; // set by hand: the library won't change it
   await API.saveGames(); $('#dTile').close(); render(); toast('Tile saved'); fetchIcons();
 });
 
