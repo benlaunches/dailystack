@@ -53,6 +53,9 @@ for (const f of PAGES) {
 // 6. Every built-in game has at least one real format checked here.
 for (const p of D.PRESETS) if (!RESULTS.some(f => f.game === p.id) && !['spellingbee', 'letterboxed'].includes(p.id)) fail(`${p.id} coverage`, 'no result format checked for this game');
 
+// 7. learn-game must use this same file (deployed next to it as scoring.js), not a copy of its own.
+{ const fs = await import('node:fs'); const ts = fs.readFileSync(new URL('../supabase/functions/learn-game/index.ts', import.meta.url), 'utf8');
+  if (!/^import "\.\/scoring\.js";$/m.test(ts)) fail('learn-game', 'does not import ./scoring.js'); else ok('learn-game imports ./scoring.js'); }
 console.log(rows.join('\n'));
 console.log(`\n${bad ? `${bad} problem${bad === 1 ? '' : 's'}` : 'All good'}: ${RESULTS.length} results, ${FIRST_RESULT.length} first results, ${PAGES.length} pages checked.`);
 process.exit(bad ? 1 : 0);
