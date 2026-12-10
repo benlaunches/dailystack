@@ -381,6 +381,17 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .gtog input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
 .gtog input:checked{background:var(--ink)}.gtog input:checked::after{transform:translateX(20px);background:var(--surf)}
 .gtog input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.gtog input:disabled{opacity:.5}
+.rkinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rkinds button{justify-content:flex-start;text-align:left;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--surf2);color:var(--ink);font-weight:650;border:2px solid transparent}
+.rkinds button .ri{font-size:20px;line-height:1;flex:none}
+.rkinds button[aria-checked=true]{border-color:var(--ink);background:var(--surf)}
+.rkinds button:last-child:nth-child(odd){grid-column:1/-1}
+#repMsg{font:inherit;font-size:var(--t2);min-height:120px}
+.rabout{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surf2);font-size:var(--t1)}
+.rabout pre{margin:6px 0 0;white-space:pre-wrap;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:96px;overflow:auto}
+.rdone{text-align:center;padding:8px 0 4px}.rdone .remo{font-size:44px;line-height:1}
+.gtog.rtog{margin-top:16px}
+.reportln{margin:12px 0 0;text-align:center}
 .seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:16px 0 8px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0;min-height:0;border-radius:16px;font-weight:600}
@@ -745,6 +756,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="err" id="aErr" role="alert"></div>
   <button class="pri big wide" id="aIn">Sign in</button><button type="button" class="pri big wide" id="aUp" hidden>Create account</button>
   <p class="note" style="text-align:center;margin:10px 0 0">By continuing you agree to our <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
+  <p class="note" style="text-align:center;margin:6px 0 0">Trouble signing in? <button type="button" class="link" data-report="bug">Tell us</button></p>
 </form></dialog>
 
 <dialog id="dPw" aria-labelledby="pwH"><form id="fPw">
@@ -811,6 +823,35 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p id="jText" class="note" style="text-align:center;margin:8px auto 0;max-width:34ch"></p>
   <div class="err" id="jErr" style="text-align:center"></div>
   <div class="stackbtns"><button type="button" class="pri big wide" id="jYes" autofocus>Join group</button><button type="button" class="ghost wide" id="jNo">Not now</button></div>
+</form></dialog>
+
+<dialog id="dReport" aria-labelledby="repH"><form id="fReport">
+  <div class="dh"><h2 id="repH">Report a problem</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div id="repForm">
+  <p class="note" style="margin:0">A score that looks wrong, something broken, a game you'd like added: tell us. We read every report.</p>
+  <label id="repKindL">What's it about?</label>
+  <div class="rkinds" id="repKind" role="radiogroup" aria-labelledby="repKindL">
+    <button type="button" role="radio" aria-checked="false" data-k="scoring"><span class="ri" aria-hidden="true">🎯</span>A score looks wrong</button>
+    <button type="button" role="radio" aria-checked="false" data-k="bug"><span class="ri" aria-hidden="true">🐞</span>Something's broken</button>
+    <button type="button" role="radio" aria-checked="false" data-k="game"><span class="ri" aria-hidden="true">🧩</span>Add or fix a game</button>
+    <button type="button" role="radio" aria-checked="false" data-k="idea"><span class="ri" aria-hidden="true">💡</span>An idea</button>
+    <button type="button" role="radio" aria-checked="false" data-k="other"><span class="ri" aria-hidden="true">💬</span>Something else</button>
+  </div>
+  <div id="repGameWrap"><label for="repGame">Which game?</label><select id="repGame"></select></div>
+  <div class="rabout" id="repAbout" hidden></div>
+  <label for="repMsg">What happened?</label>
+  <textarea id="repMsg" maxlength="2000" placeholder="Tell us what you saw"></textarea>
+  <div id="repReply"></div>
+  <p class="note" style="margin:12px 0 0">To help us find the problem, we also send the page you're on and your device type, screen size and browser.</p>
+  <div class="err" id="repErr" role="alert"></div>
+  <button class="pri big wide" id="repSend" style="margin-top:16px">Send report</button>
+  </div>
+  <div id="repDone" class="rdone" hidden>
+    <div class="remo" aria-hidden="true">🙌</div>
+    <h3 style="font-size:var(--t4);margin:12px 0 4px" tabindex="-1" id="repDoneH">Thanks, we got it</h3>
+    <p class="note" id="repDoneT" style="margin:0 auto;max-width:32ch"></p>
+    <div class="stackbtns"><button type="button" class="pri big wide" data-close>Done</button></div>
+  </div>
 </form></dialog>
 
 <script src="/scoring.js?v=20261210"></script>
@@ -1148,6 +1189,7 @@ function renderWho(){
   $('#inBtn')?.addEventListener('click', () => openAuth());
   $('#acctBtn')?.addEventListener('click', openAcct);
   $('#foot').innerHTML = LIVE ? `${esc(CFG.siteName || 'Daily Game Stack')} · your results are shared only with your friends and groups` : `Demo: everything is saved in this browser only. <button type="button" class="link" id="demoAcct">Reset or download</button>`;
+  $('#foot').insertAdjacentHTML('beforeend', ` · <button type="button" class="link" data-report>Report a problem</button>`);
   $('#demoAcct')?.addEventListener('click', openAcct);
 }
 
@@ -1676,7 +1718,7 @@ function renderShell(){
   $('#tabbar').hidden = out; $('#logAny').hidden = first; document.body.classList.toggle('out', out); document.body.classList.toggle('first', first);
   if (out && document.body.dataset.page !== 'games') setPage('games', false);
   const nm = S.me?.display_name || 'Me', si = streakInfo();
-  $('#meCard').innerHTML = S.me ? `<div class="mehead">${avatar(nm)}<div><b>${esc(nm)}</b>${LIVE ? ` <button type="button" class="linkbtn" id="meName">Edit name</button>` : ''}<span class="note">${si.streak ? `${si.streak} day streak` : 'No streak yet'}${si.freezes ? ` · ${si.freezes} freeze${si.freezes === 1 ? '' : 's'} saved` : ''}</span></div></div><div class="mebtns"><button type="button" data-friends>Add a friend</button><button type="button" data-groups>Your groups</button><button type="button" id="meAcct">${LIVE ? 'Account and data' : 'Demo data: reset or download'}</button>${LIVE ? '<button type="button" id="meOut">Sign out</button>' : ''}</div>${globTog()}` : '';
+  $('#meCard').innerHTML = S.me ? `<div class="mehead">${avatar(nm)}<div><b>${esc(nm)}</b>${LIVE ? ` <button type="button" class="linkbtn" id="meName">Edit name</button>` : ''}<span class="note">${si.streak ? `${si.streak} day streak` : 'No streak yet'}${si.freezes ? ` · ${si.freezes} freeze${si.freezes === 1 ? '' : 's'} saved` : ''}</span></div></div><div class="mebtns"><button type="button" data-friends>Add a friend</button><button type="button" data-groups>Your groups</button><button type="button" id="meAcct">${LIVE ? 'Account and data' : 'Demo data: reset or download'}</button><button type="button" data-report>Report a problem</button>${LIVE ? '<button type="button" id="meOut">Sign out</button>' : ''}</div>${globTog()}` : '';
   $('#meAcct')?.addEventListener('click', openAcct);
   $('#meGlob')?.addEventListener('change', setGlobal);
   $('#meName')?.addEventListener('click', () => { openAcct(); setTimeout(() => $('#acName')?.focus(), 50); });
@@ -1773,8 +1815,71 @@ function explainScore(gid, day, uid){
   if (x.curve_n) { const w = Math.min(1, x.curve_n / 50); html += `<p><b>Compared with everyone:</b> this result beat ${x.curve_pct}% of the ${x.curve_n} other results for this game in the last 30 days.</p><div class="math">${w < 1 ? `${Math.round((1-w)*100)}% × ${x.formula_points} + ${Math.round(w*100)}% × ${x.curve_pct} = ${x.points}` : `With ${x.curve_n} results the score is how you rank: ${x.points}`}</div>`; }
   const dayTotal = S.scores.filter(s => s.user_id === x.user_id && s.puzzle_date === x.puzzle_date);
   html += `<p class="note">That day's combined score: ${dayTotal.map(s => s.points).join(' + ')} = <b>${dayTotal.reduce((a,s) => a + s.points, 0)}</b> across ${dayTotal.length} game${dayTotal.length===1?'':'s'}.</p>`;
+  html += `<p class="reportln"><button type="button" class="link" data-report="${esc([gid, day, x.user_id].join('|'))}">Score look wrong? Tell us</button></p>`;
   $('#exTitle').textContent = `${x.game_name || 'Game'}: score ${x.points}`; $('#exBody').innerHTML = html; $('#dExplain').showModal();
 }
+// ---------- Report a problem ----------
+// Players tell us about a wrong score, a bug, a game to add, or an idea. Sent with send_report; only the site owner can read them.
+const REP_HINT = { scoring:'Which result, and what score did you expect? e.g. "My 3/6 got 50, but 3/6 is a good day"', bug:'What did you tap, and what happened instead?', game:'Which game? Its address helps, e.g. example.com', idea:'What would make Daily Game Stack better for you?', other:'Tell us anything' };
+let repCtx = {};
+function openReport(arg){
+  repCtx = {}; let kind = '';
+  if (arg && arg.includes('|')) {   // from a score's explanation: game|day|player
+    const [gid, day, uid] = arg.split('|'), x = S.scores.find(s => s.user_id === uid && s.game_id === gid && s.puzzle_date === day);
+    if (x) repCtx = { gid, name:x.game_name || gameDef(S.games.find(g => g.game_id === gid) || { game_id:gid }).name, day, result:x.raw || x.detail || '', points:x.points, theirs:S.me && uid !== S.me.id };
+    kind = 'scoring';
+  } else if (REP_HINT[arg]) kind = arg;
+  else if (arg) { const g = S.games.find(t => t.game_id === arg); repCtx = { gid:arg, name:g ? gameDef(g).name : '' }; kind = 'scoring'; }
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const opts = active().map(g => [g.game_id, gameDef(g).name]); if (repCtx.gid && !opts.some(o => o[0] === repCtx.gid)) opts.unshift([repCtx.gid, repCtx.name || 'This game']);
+  $('#repGame').innerHTML = `<option value="">No particular game</option>` + opts.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  $('#repGame').value = repCtx.gid || '';
+  $('#repAbout').hidden = !repCtx.day;
+  if (repCtx.day) $('#repAbout').innerHTML = `<b>${esc(repCtx.theirs ? 'Their' : 'Your')} ${esc(repCtx.name)} result, ${esc(dayLabel(repCtx.day))}: score ${esc(repCtx.points)}</b>${repCtx.result ? `<pre>${esc(repCtx.result)}</pre>` : ''}<span class="note" style="display:block;margin-top:6px">We'll send this result with your report.</span>`;
+  $('#repMsg').value = ''; $('#repErr').textContent = '';
+  $('#repReply').innerHTML = !LIVE ? '' : S.me
+    ? `<label class="gtog rtog"><span><b>Email me back</b><small>We'll reply to the email you signed in with.</small></span><input type="checkbox" role="switch" id="repOk" checked></label>`
+    : `<label for="repEmail">Your email <span class="note">(optional, if you'd like a reply)</span></label><input id="repEmail" type="email" autocomplete="email" maxlength="200">`;
+  setRepKind(kind);
+  $('#repForm').hidden = false; $('#repDone').hidden = true; $('#repSend').disabled = false; $('#repSend').textContent = 'Send report';
+  $('#dReport').showModal();
+  (kind ? $('#repMsg') : $('#repKind button')).focus();
+}
+function setRepKind(k){
+  repCtx.kind = k;
+  $('#repKind').querySelectorAll('[data-k]').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-checked', on); b.tabIndex = on || (!k && b === $('#repKind button')) ? 0 : -1; });
+  $('#repGameWrap').hidden = k === 'idea' || k === 'other';
+  $('#repGame').options[0].textContent = k === 'game' ? 'A game I don\'t have yet' : 'No particular game';
+  $('#repMsg').placeholder = REP_HINT[k] || 'Tell us what you saw';
+}
+$('#repKind').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { setRepKind(b.dataset.k); $('#repErr').textContent = ''; } });
+$('#repKind').addEventListener('keydown', e => {
+  const bs = [...$('#repKind').querySelectorAll('[data-k]')], i = bs.indexOf(document.activeElement); if (i < 0) return;
+  const d = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if (!d) return;
+  e.preventDefault(); const n = bs[(i + d + bs.length) % bs.length]; setRepKind(n.dataset.k); n.focus();
+});
+$('#fReport').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#repErr'); err.textContent = '';
+  const msg = $('#repMsg').value.trim(), k = repCtx.kind;
+  if (!k) { err.textContent = 'Pick what it\'s about first.'; $('#repKind button').focus(); return; }
+  if (msg.length < 3) { err.textContent = 'Tell us a little about what happened.'; $('#repMsg').focus(); return; }
+  if (!LIVE) { err.textContent = 'Reports work on the live site. This is the demo.'; return; }
+  const email = $('#repEmail')?.value.trim() || '';
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'That email address doesn\'t look right.'; $('#repEmail').focus(); return; }
+  const gid = $('#repGameWrap').hidden ? '' : $('#repGame').value, same = gid && gid === repCtx.gid;
+  const gname = gid ? $('#repGame').selectedOptions[0]?.textContent || '' : '';
+  const device = `${matchMedia('(pointer: coarse)').matches ? 'phone/tablet' : 'computer'} · ${innerWidth}×${innerHeight}${standalone() ? ' · home-screen app' : ''} · ${document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')} · ${navigator.userAgent}`.slice(0, 300);
+  const b = $('#repSend'); b.disabled = true; b.textContent = 'Sending…';
+  try {
+    const { error } = await sb.rpc('send_report', { p_kind:k, p_message:msg, p_game_id:gid || null, p_game_name:gname || null,
+      p_result:same && repCtx.result ? String(repCtx.result).slice(0, 2000) : null, p_points:same && repCtx.day ? repCtx.points : null, p_day:same && repCtx.day ? repCtx.day : null,
+      p_reply:S.me ? !!$('#repOk')?.checked : !!email, p_email:email || null, p_page:(location.hash || '#games').slice(0, 200), p_device:device, p_visitor:visitorId() });
+    if (error) throw error;
+    $('#repDoneT').textContent = (S.me ? $('#repOk')?.checked : email) ? 'We read every report and we\'ll email you if we have a question or once it\'s fixed.' : 'We read every report. Thanks for helping make Daily Game Stack better.';
+    $('#repForm').hidden = true; $('#repDone').hidden = false; $('#repDoneH').focus();
+  } catch (x) { err.textContent = oops(x, 'Couldn\'t send that. Please try again.'); b.disabled = false; b.textContent = 'Send report'; }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b) { e.preventDefault(); openReport(b.dataset.report); } });
 function explainStat(kind){
   const mine = myScores(), list = kind === 'week' ? mine.filter(x => x.puzzle_date >= daysAgo(6)) : mine.filter(x => x.puzzle_date === today());
   let html;
@@ -2130,7 +2235,7 @@ function openTile(id){
   $('#tColors').innerHTML = colorsHtml();
   $('#tColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; editColor = b.dataset.c || null; $('#tColors').innerHTML = colorsHtml(); };
   const learning = !presetById(id) && editG.scoring?.learn;
-  $('#tRuleWrap').innerHTML = `<label>How it's scored</label><p class="note" id="tRule" style="margin:0">${learning && d.sc.type === 'done' ? 'Still learning: your first pasted result sets it up.' : esc(d.how)}</p><p class="note" style="margin:6px 0 0">Scoring is the same for everyone, so it can't be changed here. Daily Game Stack sets and improves it from everyone's results.</p>`;
+  $('#tRuleWrap').innerHTML = `<label>How it's scored</label><p class="note" id="tRule" style="margin:0">${learning && d.sc.type === 'done' ? 'Still learning: your first pasted result sets it up.' : esc(d.how)}</p><p class="note" style="margin:6px 0 0">Scoring is the same for everyone, so it can't be changed here. Daily Game Stack sets and improves it from everyone's results. <button type="button" class="link" data-report="${esc(id)}">Think it's scored wrong? Tell us</button></p>`;
   const idx = active().indexOf(editG); $('#tUp').disabled = idx <= 0; $('#tDown').disabled = idx >= active().length - 1;
   $('#dTile').showModal();
 }
