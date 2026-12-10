@@ -64,6 +64,11 @@ export const RESULTS = [
   { game:'site:timeguessr.com', rule:{ type:'points', n:50000 }, src:'real', text:'TimeGuessr #1286 — 26,941/50,000\n\n1️⃣ 🏆5,814 · 📅 3y · 🌍 1722.0mi\n2️⃣ 🏆5,207 · 📅 23y · 🌍 188.6mi\n3️⃣ 🏆5,637 · 📅 27y · 🌍 18.5mi\n4️⃣ 🏆510 · 📅 36y · 🌍 5412.1mi\n5️⃣ 🏆9,773 · 📅 2y · 🌍 5.9mi\n\nhttps://timeguessr.com', points:54, detail:'26,941/50,000' },
   { game:'site:cutoff101.com', rule:{ type:'points', n:100 }, src:'real', text:"Beat 10% of players on today's Cutoff. Your turn.\nhttps://cutoff101.com/s/xvqwz7nqnj", points:10 },
   { game:'site:headcountgame.com', rule:{ type:'points', n:100 }, src:'real', text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party\nhttps://headcountgame.com/?vs=T.73.48.xwxvg', points:57 },
+  { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'Daily Tens #947\n🏆\n🏆\n❌\n🏆\n❌\n🏆\n🏆\n❌\n❌\n🏆', points:60, detail:'6/10' },
+  { game:'site:eraly.io', rule:{ type:'points', n:700 }, src:'real', text:'Eraly #54 · I travelled to 1709 AD\n▰▰▰▰▰▱▱▱▱▱ 355/700\n🟧🟩🟦🟩🟧🟩🟧\nhttps://eraly.io', points:51, detail:'355/700' },
+  { game:'site:farflung.game', rule:{ type:'points', n:500 }, src:'real', text:'Farflung #64 · 310/500 km\nElusive · Rare · Rare · Miss · Elusive\nhttps://farflung.game/s/5nfjsz?e=64', points:62, detail:'310/500' },
+  { game:'site:feudlegame.com', rule:{ type:'points', n:100 }, src:'real', text:'Feudle #738\n"Name something that teenagers spend more time doing than adults"\n🟩🟩⬛🟩⬛🟩🟩⬛\n70/100\nhttps://feudlegame.com/738', points:70, detail:'70/100' },
+  { game:'site:rarefind.io', rule:{ type:'points', n:500 }, src:'real', text:'RAREFIND #56 · 100/500\n⬛⬛⬛🟧⬛\nrarefind.io', points:20, detail:'100/500' },
 ];
 
 // What a brand-new game must be set up as from its first pasted result alone (no page, no library).
