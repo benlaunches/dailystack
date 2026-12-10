@@ -5,7 +5,8 @@
 --
 -- What it returns is game information only, the same the shared library already shows everyone signed in:
 -- address, name, picture, scoring rule, how sure the library is, the shapes of results seen (numbers replaced by 9),
--- one example share text, how many results it can read (a %), and the names of last night's audit problems.
+-- one example share text, how many results it can read (a %), and the names of the latest audit's problems (that run only,
+-- so a problem fixed since doesn't linger for a second day).
 -- No players, no user ids, no counts of people. So the check can call it with the site's public key.
 -- Safe to run more than once.
 
@@ -19,7 +20,7 @@ language sql stable security definer set search_path = public as $$
       'read_rate', c.read_rate,
       'has_results', exists (select 1 from public.scores s where s.game_id = 'site:' || c.key and s.puzzle_date >= current_date - 30),
       'issues', (select coalesce(jsonb_agg(distinct a.issue), '[]'::jsonb) from public.game_audit a
-                 where a.game_id = 'site:' || c.key and a.run_at > now() - interval '26 hours')
+                 where a.game_id = 'site:' || c.key and a.run_at = (select max(run_at) from public.game_audit where game_id = '*'))
     ) order by c.learned_at desc), '[]'::jsonb)
   from public.game_catalog c
 $$;
