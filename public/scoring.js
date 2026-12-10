@@ -194,7 +194,8 @@ function pipsRead(t){
   const parts = PIPS.map(d => { const p = got[d.k]; if (!p) return { d, pts:0 };
     return { d, p, pts:Math.max(1, Math.round(d.share * Math.min(1, d.target / p.time))) }; });
   const points = clamp(parts.reduce((s, x) => s + x.pts, 0), 0, 100);
-  const detail = parts.map(x => `${x.d.dot} ${x.p ? fmtT(x.p.time) : '–'}`).join(' · ');
+  // Short enough for a phone tile: a coloured dot for each puzzle that's in, a white one for each still to come.
+  const detail = parts.map(x => x.p ? x.d.dot : '⚪').join('');
   const work = parts.map(x => !x.p ? `${x.d.name} not pasted = 0 of ${x.d.share}`
     : x.p.time <= x.d.target ? `${x.d.name} ${fmtT(x.p.time)} (at or under ${fmtT(x.d.target)}) = ${x.pts} of ${x.d.share}`
     : `${x.d.name} ${fmtT(x.p.time)}: ${x.d.share} × ${fmtT(x.d.target)} ÷ ${fmtT(x.p.time)} = ${x.pts} of ${x.d.share}`).join(' · ') + ` · total ${points}`;
