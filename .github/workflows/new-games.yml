@@ -1,0 +1,26 @@
+# New-game scoring review list (Ben's rule, Dec 10: every new game gets its scoring reviewed).
+# Every morning, after the nightly database audit (09:00 UTC), reads the shared game library from the live site and
+# lists the games nobody has reviewed yet. The list is the run's summary and the new-games artifact; Claude's daily
+# review reads it, checks each game against its own rules page, and fixes scoring.js / fixtures.mjs.
+name: New games to review
+on:
+  schedule:
+    - cron: "20 10 * * *"   # 5:20 AM Eastern
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tests/new-games.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-games
+          path: new-games.json
+          retention-days: 14
