@@ -901,7 +901,9 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 
 <script src="/scoring.js?v=20261210"></script>
 <script>
-{
+// The whole app runs inside one function. (It used to be a plain { } block, but Safari 17 and older lose track of
+// block-scoped names inside functions declared in a block: "Can't find variable: PAGES".)
+(function () {
 const CFG = window.DGD_CONFIG;
 // Coming back from Google's sign-in page (see googleRedirect): take the one-time sign-in token out of the address
 // before anything else reads it, so it never shows in the address bar or history.
@@ -2719,5 +2721,5 @@ else if (LIVE) {
   s.onerror = () => { S.failed = true; render(); };
   document.head.appendChild(s);
 } else boot();
-}
+})();
 </script>
