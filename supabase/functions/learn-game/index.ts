@@ -177,8 +177,14 @@ async function readPage(url: URL): Promise<Page> {
 // From a pasted share text, from many of them, and from the page's words: all in scoring.js (DGS), shared with the site.
 const ruleFromShare = (raw: string): (Scoring & { conf: number; guessN?: boolean }) | null => DGS.ruleFromShare(raw);
 const ruleFromPage = (p: Page): Scoring & { conf: number; why: string } => DGS.ruleFromPage(p);
-const shortName = (title: string, host: string) => {
-  const t = title.split(/\s[|–—:·-]\s/)[0].trim();
+// Pages that answer a bot with a check page ("Vercel Security Checkpoint", "Just a moment...") don't name the game.
+const BLOCK_PAGE = /^(vercel security checkpoint|just a moment|attention required|access denied|security check|checking your browser|one moment|please wait|403 forbidden|forbidden|not found|404\b)/i;
+const shortName = (title: string, host: string, path = "") => {
+  let t = title.split(/\s[|–—:·-]\s/)[0].replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  if (BLOCK_PAGE.test(t)) t = "";
+  // A blocked game on a sub-page: its last path part names it ("/play/dead-on" -> "Dead On").
+  const seg = path.split("/").filter((x) => x && !/^\d+$|^\d{4}-\d{2}-\d{2}$/.test(x)).pop() || "";
+  if (!t && seg && /[a-z]/i.test(seg)) t = seg.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   // "kindahardgolf.co.uk" -> "Kindahardgolf", not "Co" (same as siteWord in index.html).
   const a = host.split(".").filter(Boolean);
   if (a.length > 2 && a[a.length - 1].length === 2 && /^(co|com|org|net|ac|gov|edu|ne|or|go)$/.test(a[a.length - 2])) a.pop();
@@ -241,9 +247,9 @@ ${examples.map((e) => `<game name="${clean(e.name)}" rule="${e.scoring.type}" n=
   });
   if (msg.stop_reason === "refusal" || !msg.parsed_output) return null;
   const a = msg.parsed_output;
-  if (!a.is_game) return { name: shortName(a.name || p.title, url.hostname), scoring: { type: "done", n: 0 }, confidence: 0.2, source: "model", reason: "This doesn't look like a daily game page." };
+  if (!a.is_game) return { name: shortName(a.name || p.title, url.hostname, url.pathname), scoring: { type: "done", n: 0 }, confidence: 0.2, source: "model", reason: "This doesn't look like a daily game page." };
   return {
-    name: (a.name.trim() || shortName(p.title, url.hostname)).slice(0, 30),
+    name: (a.name.trim() || shortName(p.title, url.hostname, url.pathname)).slice(0, 30),
     scoring: tidy(a.rule, a.n),
     confidence: Math.min(0.95, Math.max(0, +a.confidence || 0)),
     source: "model",
@@ -402,7 +408,7 @@ Deno.serve(async (req) => {
   try { page = await readPage(url); } catch { /* unreachable page: still try with the address alone */ }
   const host = url.hostname.replace(/^www\./, "").replace(/\.$/, "");
   let learned: Learned | null = null;
-  if (fromShare) learned = { name: shortName(page.title, host), scoring: tidy(fromShare.type, fromShare.n), confidence: plausible(tidy(fromShare.type, fromShare.n)) ? fromShare.conf : 0.6, source: "share", reason: "Read from a pasted result." };
+  if (fromShare) learned = { name: shortName(page.title, host, url.pathname), scoring: tidy(fromShare.type, fromShare.n), confidence: plausible(tidy(fromShare.type, fromShare.n)) ? fromShare.conf : 0.6, source: "share", reason: "Read from a pasted result." };
   // The result shows a score but not "out of how many" ("265 pts"): the game's page often says ("A perfect Rush is 700 points").
   if (learned && fromShare?.guessN) {
     const h = ruleFromPage(page), v = DGS.pointsValue(share, 0) ?? 0;
@@ -412,7 +418,7 @@ Deno.serve(async (req) => {
   if (share && (!learned || learned.confidence < SURE)) {
     const f = await byFormat([share]);
     if (f && (!learned || learned.scoring.type === f.type || learned.confidence < 0.6))
-      learned = { name: learned?.name || shortName(page.title, host), scoring: learned?.scoring.type === f.type && !fromShare?.guessN ? learned.scoring : { type: f.type, n: f.n }, confidence: 0.75, source: "format", reason: "Set up like similar games in the library." };
+      learned = { name: learned?.name || shortName(page.title, host, url.pathname), scoring: learned?.scoring.type === f.type && !fromShare?.guessN ? learned.scoring : { type: f.type, n: f.n }, confidence: 0.75, source: "format", reason: "Set up like similar games in the library." };
   }
   if (env("ANTHROPIC_API_KEY") && (!learned || learned.confidence < 0.8)) {
     // Claim an AI lookup for the whole site first, then check the daily total including this one.
@@ -422,12 +428,12 @@ Deno.serve(async (req) => {
       try {
         // A few games the library is sure about, with one of their real results each, as examples for the AI.
         const { data: ex } = await db.from("game_catalog").select("name, scoring, example").gte("confidence", 0.8).not("example", "is", null).neq("key", key).order("samples", { ascending: false }).limit(8);
-        const a = await askClaude(url, page, share, (ex || []).filter((e) => e.example && e.scoring?.type) as Example[]); if (a && (!learned || a.confidence > learned.confidence)) learned = { ...a, name: a.name || learned?.name || shortName(page.title, host) }; }
+        const a = await askClaude(url, page, share, (ex || []).filter((e) => e.example && e.scoring?.type) as Example[]); if (a && (!learned || a.confidence > learned.confidence)) learned = { ...a, name: a.name || learned?.name || shortName(page.title, host, url.pathname) }; }
       catch (e) { console.error("learn-game: AI lookup failed", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : String(e)); }
     } else {
       await db.from("game_learn_log").update({ used_ai: false }).eq("id", mark.id);
     }
   }
-  if (!learned) { const h = ruleFromPage(page); learned = { name: shortName(page.title, host), scoring: tidy(h.type, h.n), confidence: h.conf, source: "heuristic", reason: h.why }; }
+  if (!learned) { const h = ruleFromPage(page); learned = { name: shortName(page.title, host, url.pathname), scoring: tidy(h.type, h.n), confidence: h.conf, source: "heuristic", reason: h.why }; }
   return out(await save(learned, page.icon || (known?.image as string) || ""), false);
 });

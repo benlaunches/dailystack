@@ -245,6 +245,11 @@ const PRESETS = [
   { id:'tango', color:'#0f766e', name:'Tango', url:'https://www.linkedin.com/games/tango/', tags:'linkedin logic sun moon', scoring:{ type:'time', n:60 }, detect:/\bTango\s*(?:No\.|#)\s*\d+/i },
   { id:'zip', color:'#b45309', name:'Zip', url:'https://www.linkedin.com/games/zip/', tags:'linkedin path', scoring:{ type:'time', n:30 }, detect:/\bZip\s*(?:No\.|#)\s*\d+/i },
   { id:'crossclimb', color:'#4f46e5', name:'Crossclimb', url:'https://www.linkedin.com/games/crossclimb/', tags:'linkedin words ladder', scoring:{ type:'time', n:90 }, detect:/\bCrossclimb\s*(?:No\.|#)\s*\d+/i },
+  // LinkedIn's newer games share like Zip ("Wend #185 | 0:44 🌀"). Targets ≈ a quick solve, so a typical one scores about 60-75.
+  { id:'site:linkedin.com/games/mini-sudoku', color:'#0e7490', name:'Mini Sudoku', url:'https://www.linkedin.com/games/mini-sudoku/', tags:'linkedin sudoku numbers logic', scoring:{ type:'time', n:45 }, detect:/\bMini Sudoku\s*(?:No\.|#)\s*\d+/i },
+  { id:'site:linkedin.com/games/patches', color:'#9d174d', name:'Patches', url:'https://www.linkedin.com/games/patches/', tags:'linkedin shapes logic', scoring:{ type:'time', n:30 }, detect:/\bPatches\s*(?:No\.|#)\s*\d+/i },
+  { id:'site:linkedin.com/games/wend', color:'#4338ca', name:'Wend', url:'https://www.linkedin.com/games/wend/', tags:'linkedin words path', scoring:{ type:'time', n:30 }, detect:/\bWend\s*(?:No\.|#)\s*\d+/i },
+  { id:'site:linkedin.com/games/sumbreak', color:'#15803d', name:'Sumbreak', url:'https://www.linkedin.com/games/sumbreak/', tags:'linkedin math numbers', scoring:{ type:'time', n:30 }, detect:/\bSumbreak\s*(?:No\.|#)\s*\d+/i },
   { id:'spellingbee', color:'#ca8a04', name:'Spelling Bee', url:'https://www.nytimes.com/puzzles/spelling-bee', tags:'nyt words bee', scoring:{ type:'done' }, detect:/\bSpelling Bee\b/i },
   { id:'letterboxed', color:'#be123c', name:'Letter Boxed', url:'https://www.nytimes.com/puzzles/letter-boxed', tags:'nyt words', scoring:{ type:'done' }, detect:/\bLetter Boxed\b/i },
   { id:'crossword', color:'#1e3a8a', name:'The Crossword', url:'https://www.nytimes.com/crosswords/game/daily', tags:'nyt crossword daily', scoring:{ type:'time', n:1200 }, detect:/\bDaily Crossword\b/i },
@@ -281,6 +286,14 @@ const PRESETS = [
     how:'5 answers, each 0-100 (how many of 100 people would say it). Lower is better: (500 − your total) ÷ 500 × 100' },
   { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
     how:'7 prompts, up to 100 points each: your share of 700' },
+  { id:'site:betweenle.com', color:'#0369a1', name:'Betweenle', url:'https://betweenle.com/', tags:'words dictionary between', scoring:{ type:'points', n:5 }, detect:/\bBetweenle\s+\d+\s*-\s*[0-5]\s*\/\s*5/i,
+    // "Betweenle 1365 - 3/5": the game's own score out of 5 (it starts at 5 and drops as you use up guesses).
+    read:t => { const m = t.match(/\bBetweenle\s+\d+\s*-\s*([0-5])\s*\/\s*5/i); if (!m) return null; const v = +m[1], p = v * 20; return { points:p, detail:`${v}/5`, work:`${v} ÷ 5 × 100 = ${p}`, cmp:v / 5, kind:'points' }; },
+    how:'the game\'s own score out of 5: 5/5 = 100, each point is 20' },
+  { id:'site:maptap.gg', color:'#0f766e', name:'MapTap', url:'https://maptap.gg/', tags:'geography map cities', scoring:{ type:'points', n:1000 }, detect:/maptap\.gg[\s\S]{0,200}?Final score/i,
+    // "www.maptap.gg August 14 / 100🎯 92🏆 100🎯 100🎯 97🔥 / Final score: 983": 5 taps, the game's final score out of 1000.
+    read:t => { const m = t.match(/Final score:?\s*(\d{1,4})\b/i); if (!m || +m[1] > 1000) return null; const v = +m[1], p = Math.round(v / 10); return { points:p, detail:`${v}/1000`, work:`${v} ÷ 1000 × 100 = ${p}`, cmp:v / 1000, kind:'points' }; },
+    how:'the final score out of 1,000 (5 taps): 932 = 93' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };

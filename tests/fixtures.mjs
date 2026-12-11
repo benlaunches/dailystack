@@ -50,6 +50,13 @@ export const RESULTS = [
   { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Hard 🔴\n3:01', points:50, detail:'⚪⚪🔴', detect:true },
   { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #437 Easy 🟢\n0:20 🍪\nPips #437 Medium 🟡\n0:51\nPips #437 Hard 🔴\n10:40', points:73, detect:true },
   { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #456 Hard 🔴\n1:27:37", points:3, detail:'⚪⚪🔴', detect:true },
+  { game:'site:linkedin.com/games/mini-sudoku', src:'real', text:'Mini Sudoku #486 | 0:58 with no hints ✏️\nThe classic game, made mini. Handcrafted by the originators of "Sudoku."\nlnkd.in/minisudoku.', points:78, detail:'0:58', detect:true },
+  { game:'site:linkedin.com/games/patches', src:'real', text:'Patches #268 | 0:43 🧶\nWith no hints & 5 redraws\nlnkd.in/patches.', points:70, detail:'0:43', detect:true },
+  { game:'site:linkedin.com/games/wend', src:'real', text:'Wend #185 | 0:44 🌀\nWith no hints & 1 backtrack\nlnkd.in/wend.', points:68, detail:'0:44', detect:true },
+  { game:'site:linkedin.com/games/sumbreak', src:'real', text:'Sumbreak #23 | 0:41 🔢\nWith 8 backtracks.\nlnkd.in/sumbreak.', points:73, detail:'0:41', detect:true },
+  { game:'site:betweenle.com', src:'real', text:'Betweenle\nBetweenle 1365 - 3/5:\n\n🏆🏆🏆\n\n⬇️⬆️⬆️⬇️⬇️ - ⬆️⬆️⬇️ - 🟩⬜⬜ - ⬜⬜ - ⬜', points:60, detail:'3/5', detect:true },
+  { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 14\n100🎯 92🏆 100🎯 100🎯 97🔥\nFinal score: 983', points:98, detail:'983/1000', detect:true },
+  { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 13\n99🎯 98🔥 99🎯 84😁 95🏅\nFinal score: 932', points:93, detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },
@@ -69,6 +76,7 @@ export const RESULTS = [
   { game:'site:farflung.game', rule:{ type:'points', n:500 }, src:'real', text:'Farflung #64 · 310/500 km\nElusive · Rare · Rare · Miss · Elusive\nhttps://farflung.game/s/5nfjsz?e=64', points:62, detail:'310/500' },
   { game:'site:feudlegame.com', rule:{ type:'points', n:100 }, src:'real', text:'Feudle #738\n"Name something that teenagers spend more time doing than adults"\n🟩🟩⬛🟩⬛🟩🟩⬛\n70/100\nhttps://feudlegame.com/738', points:70, detail:'70/100' },
   { game:'site:rarefind.io', rule:{ type:'points', n:500 }, src:'real', text:'RAREFIND #56 · 100/500\n⬛⬛⬛🟧⬛\nrarefind.io', points:20, detail:'100/500' },
+  { game:'site:magnitudle.com/size-it-up', rule:{ type:'points', n:500 }, src:'real', text:'Size It Up\n#123\n\nScore: 317/500\n\n🟥🟥🟥⬜⬜ 57\n🟥🟥🟥🟥🟥 100\n🟥🟥🟥⬜⬜ 62\n🟥🟥🟥⬜⬜ 67\n🟥🟥⬜⬜⬜ 31', points:63, detail:'317/500' },
 ];
 
 // What a brand-new game must be set up as from its first pasted result alone (no page, no library).
