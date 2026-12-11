@@ -17,3 +17,4 @@ jobs:
         with:
           node-version: 22
       - run: node tests/scoring-check.mjs
+      - run: node tests/seo-check.mjs

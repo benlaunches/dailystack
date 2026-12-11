@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wordle Leaderboard with Friends · Daily Game Stack</title>
+<meta name="description" content="Make a free Wordle leaderboard with your friends. Paste your Wordle result, get a fair score out of 100, and see who wins today, this week and this month.">
+<link rel="canonical" href="https://dailygamestack.com/wordle-leaderboard">
+<meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daily Game Stack">
+<meta property="og:title" content="Wordle Leaderboard with Friends · Daily Game Stack">
+<meta property="og:description" content="Make a free Wordle leaderboard with your friends. Paste your Wordle result, get a fair score out of 100, and see who wins today, this week and this month.">
+<meta property="og:url" content="https://dailygamestack.com/wordle-leaderboard">
+<meta property="og:image" content="https://dailygamestack.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wordle Leaderboard with Friends · Daily Game Stack">
+<meta name="twitter:description" content="Make a free Wordle leaderboard with your friends. Paste your Wordle result, get a fair score out of 100, and see who wins today, this week and this month.">
+<meta name="twitter:image" content="https://dailygamestack.com/og-image.png">
+<style>:root{color-scheme:light dark;--bg:#f8f5ef;--card:#fff;--ink:#1d1b18;--soft:#625d55;--line:#e6e0d4;--btn:#1d1b18;--btnInk:#fff;--chip:#efe9dd}
+@media(prefers-color-scheme:dark){:root{--bg:#131210;--card:#1d1b18;--ink:#f3efe7;--soft:#aaa397;--line:#2f2c27;--btn:#f3efe7;--btnInk:#131210;--chip:#2a2723}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:880px;margin:0 auto;padding:16px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;min-height:44px}
+.brand svg{width:30px;height:30px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--btn);color:var(--btnInk);font-weight:700;text-decoration:none;font-size:16px}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+main{max-width:880px;margin:0 auto;padding:8px 20px 48px}
+.crumbs{font-size:14px;color:var(--soft);margin:8px 0 0}
+.crumbs a{display:inline-block;padding:10px 0}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.12;letter-spacing:-.025em;margin:6px 0 12px}
+.lead{font-size:clamp(18px,2.6vw,20px);color:var(--soft);margin:0 0 22px;max-width:640px}
+h2{font-size:23px;letter-spacing:-.015em;margin:40px 0 10px;line-height:1.25}
+h3{font-size:18px;margin:22px 0 4px}
+p,li{max-width:680px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin:18px 0}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 8px}
+.cta .note{color:var(--soft);font-size:15px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;max-width:none}
+.steps b{display:block;font-size:17px;margin-bottom:2px}
+.steps span{color:var(--soft);font-size:15.5px}
+table{border-collapse:collapse;width:100%;max-width:560px;font-size:16px;margin:10px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--chip);border-radius:14px;padding:14px 16px;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;max-width:560px;white-space:pre-wrap}
+.games{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-width:none}
+.games li{max-width:none}
+.games a{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;min-height:44px}
+.games a b{display:block}
+.games a span{color:var(--soft);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:10px 0;max-width:720px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px;list-style-position:outside}
+details p{margin:0 0 14px}
+.soft{color:var(--soft)}
+footer{border-top:1px solid var(--line);margin-top:24px}
+footer .in{max-width:880px;margin:0 auto;padding:24px 20px 40px;font-size:15px;color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}
+footer nav a{display:inline-block;padding:10px 0}
+@media(max-width:520px){.top .btn{padding:0 14px}.card{padding:18px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Wordle Leaderboard with Friends · Daily Game Stack","description":"Make a free Wordle leaderboard with your friends. Paste your Wordle result, get a fair score out of 100, and see who wins today, this week and this month.","url":"https://dailygamestack.com/wordle-leaderboard","dateModified":"2026-12-11","isPartOf":{"@type":"WebSite","name":"Daily Game Stack","url":"https://dailygamestack.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I share my Wordle score?","acceptedAnswer":{"@type":"Answer","text":"When you finish, tap Share in Wordle. That copies your result. Open Daily Game Stack, tap Log a result, and paste. The site reads the puzzle number and your guesses for you."}},{"@type":"Question","name":"Does a Wordle miss count as zero?","acceptedAnswer":{"@type":"Answer","text":"Not quite. An X/6 earns 2 points for each green in your last row, up to 8. The worst solve (6/6) is still worth 17, so solving always beats missing."}},{"@type":"Question","name":"Can I make a Wordle group with friends?","acceptedAnswer":{"@type":"Answer","text":"Yes. Create a group and send the invite link to your group chat. Everyone in the group is ranked on the same board, and you can add other daily games too."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Daily Game Stack","item":"https://dailygamestack.com/"},{"@type":"ListItem","position":2,"name":"Wordle leaderboard with friends","item":"https://dailygamestack.com/wordle-leaderboard"}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg>Daily Game Stack</a><a class="btn sm" href="/">Open the app</a></header>
+<main>
+<p class="crumbs"><a href="/">Daily Game Stack</a> › Wordle leaderboard with friends</p>
+<h1>A Wordle leaderboard for you and your friends</h1>
+<p class="lead">Paste your Wordle result after you play. Daily Game Stack scores it out of 100 and ranks you against your friends, your group chat, or every Wordle player on the site.</p>
+<div class="cta"><a class="btn" href="/">Start your stack</a><span class="note">Free. Sign in with Google or email.</span></div>
+<h2>How Wordle is scored</h2>
+<div class="card">
+<table><thead><tr><th>Result</th><th>Score</th></tr></thead><tbody><tr><td>1/6</td><td>100</td></tr><tr><td>2/6</td><td>83</td></tr><tr><td>3/6</td><td>67</td></tr><tr><td>4/6</td><td>50</td></tr><tr><td>5/6</td><td>33</td></tr><tr><td>6/6</td><td>17</td></tr><tr><td>X/6 (not solved)</td><td>0 to 8</td></tr></tbody></table>
+<p>Every extra guess costs the same, about 17 points. A miss still earns 2 points for each green square in your last row (up to 8), so a near miss beats a blank, but it never beats a solve.</p>
+<p class="soft">That's the starting rule. Once 10 or more players have Wordle results in the last 30 days, your score also reflects how you rank against them. <a href="/how-scoring-works">How scoring works</a></p>
+</div>
+<h2>What you paste</h2>
+<p>Finish the puzzle, tap the game's Share button, and paste the message. For example:</p>
+<pre>Wordle 1,628 3/6
+
+⬛🟨⬛⬛🟩
+🟩⬛🟩🟨🟩
+🟩🟩🟩🟩🟩</pre>
+<p>Only official results for that day's puzzle count on the leaderboard, so nobody can type in a better score.</p>
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>1. Add your games</b><span>Pick from popular games or paste any daily game's address. Each one becomes a tile.</span></li>
+<li><b>2. Paste your result</b><span>Tap Share in the game, then paste. The site reads the puzzle and gives it a score out of 100.</span></li>
+<li><b>3. Compare with friends</b><span>See who wins today, this week and this month, with friends, groups or everyone.</span></li>
+</ol>
+<h2>Why not just compare guesses?</h2><p>Comparing "3/6" in a group chat works for one day. Over a week, people skip days, play at different times and forget who won. Daily Game Stack keeps every result, counts only that day's official puzzle, and adds it up so the weekly and monthly winners are clear. Your friends see your pasted grid, so nobody can claim a 2 they didn't get.</p>
+<h2>Questions</h2>
+<details><summary>How do I share my Wordle score?</summary><p>When you finish, tap Share in Wordle. That copies your result. Open Daily Game Stack, tap Log a result, and paste. The site reads the puzzle number and your guesses for you.</p></details>
+<details><summary>Does a Wordle miss count as zero?</summary><p>Not quite. An X/6 earns 2 points for each green in your last row, up to 8. The worst solve (6/6) is still worth 17, so solving always beats missing.</p></details>
+<details><summary>Can I make a Wordle group with friends?</summary><p>Yes. Create a group and send the invite link to your group chat. Everyone in the group is ranked on the same board, and you can add other daily games too.</p></details>
+<h2>More daily games</h2>
+<ul class="games"><li><a href="/connections-leaderboard"><b>Connections score tracker</b><span>Track your NYT Connections scores and compare with friends.</span></a></li><li><a href="/strands-leaderboard"><b>Strands score tracker</b><span>Keep score in NYT Strands with friends.</span></a></li><li><a href="/mini-crossword-leaderboard"><b>Mini Crossword leaderboard</b><span>Compare Mini Crossword times with friends.</span></a></li><li><a href="/pips-leaderboard"><b>Pips score tracker</b><span>Track NYT Pips with friends.</span></a></li><li><a href="/linkedin-games-leaderboard"><b>Queens, Tango, Zip &amp; Pinpoint</b><span>Compare LinkedIn's daily games with friends outside LinkedIn.</span></a></li><li><a href="/daily-golf-games"><b>Daily golf game scores</b><span>Play a daily golf game and compare with friends.</span></a></li></ul>
+<div class="cta"><a class="btn" href="/">Start your stack</a><span class="note">Add Wordle and any other daily game you play.</span></div>
+</main>
+<footer><div class="in">
+<nav aria-label="More from Daily Game Stack"><a href="/">Open the app</a><a href="/daily-games">Daily games list</a><a href="/how-scoring-works">How scoring works</a><a href="/faq">FAQ</a><a href="/wordle-leaderboard">Wordle leaderboard with friends</a><a href="/connections-leaderboard">Connections score tracker</a><a href="/strands-leaderboard">Strands score tracker</a><a href="/mini-crossword-leaderboard">Mini Crossword leaderboard</a><a href="/pips-leaderboard">Pips score tracker</a><a href="/linkedin-games-leaderboard">Queens, Tango, Zip &amp; Pinpoint</a><a href="/daily-golf-games">Daily golf game scores</a><a href="/privacy">Privacy</a></nav>
+<p>Daily Game Stack is free and independent. It isn't made by, or affiliated with, The New York Times, LinkedIn or any game it tracks. Game names belong to their owners.</p>
+</div></footer>
+</body>
+</html>
