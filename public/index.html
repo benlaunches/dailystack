@@ -35,11 +35,26 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://ehhnyosetqsdnhxeyqey.supabase.co" crossorigin>
 <!-- Search engines: what this site is (Google reads these for the search result). -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Daily Game Stack","alternateName":["DailyGameStack","Daily Stack"],"url":"https://dailygamestack.com/"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Daily Game Stack","url":"https://dailygamestack.com/","description":"Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","image":"https://dailygamestack.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Daily Game Stack","url":"https://dailygamestack.com/","logo":"https://dailygamestack.com/icon-512.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Daily Game Stack","alternateName":["DailyGameStack","dailygamestack.com","Daily Stack"],"url":"https://dailygamestack.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Daily Game Stack","alternateName":"DailyGameStack","url":"https://dailygamestack.com/","description":"Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","image":"https://dailygamestack.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Daily Game Stack","alternateName":"DailyGameStack","url":"https://dailygamestack.com/","logo":"https://dailygamestack.com/icon-512.png"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>
+// Never a blank page: if the app's script stops before it starts (an old browser, a blocked file), say so and show the error.
+window.__dgsErr = [];
+addEventListener('error', e => { if (e.message) __dgsErr.push(e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')'); }, true);
+addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'SCRIPT' && t.src) __dgsErr.push("Couldn't load " + t.src.split('/').pop()); }, true);
+addEventListener('load', () => setTimeout(() => {
+  if (document.body.dataset.page) return;
+  const m = document.querySelector('main'); if (!m) return;
+  const box = document.createElement('div'); box.className = 'card pad24'; box.setAttribute('role', 'alert'); box.style.margin = '24px 0';
+  box.innerHTML = '<h2 style="margin:0 0 8px">Daily Game Stack didn\'t start</h2><p class="note" style="margin:0 0 16px">Reload the page. If it keeps happening, update your browser or turn off content blockers for this site, then tell us what this says:</p><pre style="white-space:pre-wrap;font-size:13px;margin:0 0 16px"></pre><button type="button" class="pri big">Reload</button>';
+  box.querySelector('pre').textContent = (__dgsErr.join('\n') || 'No error message') + '\n' + navigator.userAgent;
+  box.querySelector('button').onclick = () => location.reload();
+  m.prepend(box);
+}, 1500));
+</script>
 <script>
 // ============================ SITE SETTINGS: edit this block ============================
 // Leave supabaseUrl / supabaseAnonKey empty to run in demo mode (saved in this browser only).
