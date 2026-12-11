@@ -1,9 +1,8 @@
-# Opens the site in real Safari (macOS runner) and reports page errors. Run by hand, or on pushes to claude/* branches.
+# Opens the site in real Safari (macOS runner) and reports page errors, on every pull request and by hand.
 name: Safari check
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
+  pull_request:
 jobs:
   safari:
     runs-on: macos-latest
