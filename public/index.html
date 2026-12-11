@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Daily Game Stack</title>
-<meta name="description" content="All your daily games in one place. Play, paste your result, and compare with friends.">
+<title>Daily Game Stack: All Your Daily Games and a Friends Leaderboard</title>
+<meta name="description" content="Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.">
 <meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Daily Game Stack">
 <meta property="og:title" content="Daily Game Stack">
-<meta property="og:description" content="All your daily games in one place. Play, paste your result, and compare with friends.">
+<meta property="og:description" content="Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.">
 <meta property="og:url" content="https://dailygamestack.com/">
 <meta property="og:image" content="https://dailygamestack.com/og-image.png">
 <meta property="og:image:secure_url" content="https://dailygamestack.com/og-image.png">
@@ -29,9 +29,15 @@
 <meta property="og:image:alt" content="Daily Game Stack logo: a stack of coloured blocks. All your daily games in one place.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Daily Game Stack">
-<meta name="twitter:description" content="All your daily games in one place. Play, paste your result, and compare with friends.">
+<meta name="twitter:description" content="Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.">
 <meta name="twitter:image" content="https://dailygamestack.com/og-image.png">
 <meta name="twitter:image:alt" content="Daily Game Stack logo: a stack of coloured blocks. All your daily games in one place.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://ehhnyosetqsdnhxeyqey.supabase.co" crossorigin>
+<!-- Search engines: what this site is (Google reads these for the search result). -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Daily Game Stack","alternateName":["DailyGameStack","Daily Stack"],"url":"https://dailygamestack.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Daily Game Stack","url":"https://dailygamestack.com/","description":"Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","image":"https://dailygamestack.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Daily Game Stack","url":"https://dailygamestack.com/","logo":"https://dailygamestack.com/icon-512.png"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -586,6 +592,13 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 [data-look=pastel] .cta{min-width:260px}
 [data-look=pastel] .blk{border-radius:14px;color:color-mix(in srgb,var(--c) 65%,#000)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* About (signed-out visitors and search engines): plain text about the site, with links to the game pages. Hidden once signed in. */
+.about .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.about .steps li{padding:18px 20px}.about .steps b{display:block;margin-bottom:2px}
+.about .links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.about .links a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--surf);box-shadow:var(--sh);text-decoration:none;font-weight:600;font-size:var(--t2)}
+.about p{margin:0 0 12px;max-width:680px}
+.foot a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ghost)}
 </style>
 
 <div id="offline" class="offline" role="status" hidden>You're offline. Reconnect to log scores.</div>
@@ -613,6 +626,23 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <div class="tiles" id="tiles"></div>
   </section>
   <section class="sec" id="featSec" aria-label="Featured game" hidden><div class="card ad featad" id="featSlot"></div></section>
+  <section class="sec about" id="about" aria-labelledby="aboutH">
+    <div class="sech"><h2 id="aboutH">How Daily Game Stack works</h2></div>
+    <ol class="steps">
+      <li class="card"><b>1. Add your games</b><span class="note">Pick Wordle, Connections, the Mini, Pips and more, or paste any daily game's address. Each one becomes a tile.</span></li>
+      <li class="card"><b>2. Paste your result</b><span class="note">Tap Share in the game, then paste here. We read the puzzle and give it a fair score out of 100.</span></li>
+      <li class="card"><b>3. Compare with friends</b><span class="note">See who wins today, this week and this month, with friends, your group chat, or everyone.</span></li>
+    </ol>
+  </section>
+  <section class="sec about" id="about2" aria-labelledby="about2H">
+    <div class="sech"><h2 id="about2H">Leaderboards for popular daily games</h2></div>
+    <p class="note">Daily Game Stack is a free score tracker for every daily game you play. Keep them all in one place, track your streaks, and get one total for your whole routine.</p>
+    <ul class="links">
+      <li><a href="/wordle-leaderboard">Wordle</a></li><li><a href="/connections-leaderboard">Connections</a></li><li><a href="/strands-leaderboard">Strands</a></li>
+      <li><a href="/mini-crossword-leaderboard">The Mini</a></li><li><a href="/pips-leaderboard">Pips</a></li><li><a href="/linkedin-games-leaderboard">Queens, Tango, Zip</a></li>
+      <li><a href="/daily-golf-games">Daily golf</a></li><li><a href="/daily-games">All daily games</a></li><li><a href="/how-scoring-works">How scoring works</a></li><li><a href="/faq">FAQ</a></li>
+    </ul>
+  </section>
   </div>
   <div class="page" id="pgBoard">
     <h2 class="pageh" aria-hidden="true">Leaderboard</h2>
@@ -902,6 +932,7 @@ document.getElementById('siteName').textContent = CFG.siteName || 'Daily Game St
 if (['night','pastel'].includes(CFG.look)) document.documentElement.dataset.look = CFG.look;
 
 // ---------- Scoring: five generic rules turn any result into 0-100 (all in scoring.js, shared with the server) ----------
+const BASE_TITLE = document.title; // the search-result title from <title>, kept on Games for signed-out visitors
 const { guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, PRESETS, makeScore, formatSig, ruleFromSamples, combineRaw } = window.DGS;
 // Games played in parts through the day (Pips: Easy, Medium, Hard): a new paste is added to what's saved for that day.
 const withSaved = (gid, day, t) => t ? combineRaw(gid, myScore(gid, day)?.raw, t) : t;
@@ -1192,6 +1223,7 @@ function renderWho(){
   $('#acctBtn')?.addEventListener('click', openAcct);
   $('#foot').innerHTML = LIVE ? `${esc(CFG.siteName || 'Daily Game Stack')} · your results are shared only with your friends and groups` : `Demo: everything is saved in this browser only. <button type="button" class="link" id="demoAcct">Reset or download</button>`;
   $('#foot').insertAdjacentHTML('beforeend', ` · <button type="button" class="link" data-report>Report a problem</button>`);
+  $('#foot').insertAdjacentHTML('beforeend', ` · <a href="/how-scoring-works">How scoring works</a> · <a href="/faq">FAQ</a> · <a href="/daily-games">Daily games</a> · <a href="/privacy">Privacy</a>`);
   $('#demoAcct')?.addEventListener('click', openAcct);
 }
 
@@ -1219,6 +1251,8 @@ const SAMPLE = [{ d:{ id:'', shade:'#2563eb', name:'Mini' }, x:{ points:96 } }, 
 let shownTotal = null;
 function renderHero(){
   const h = $('#hero'), t = today(), list = active(), signedOut = LIVE && !S.me;
+  for (const a of document.querySelectorAll('.about')) a.hidden = !(LIVE && !S.me && (S.ready || S.failed));
+  if (document.body.dataset.page === 'games') document.title = LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack');
   h.classList.remove('full','mini'); $('#todayHead').hidden = !S.ready || (LIVE && !S.me) || !active().length; $('#todayDate').textContent = '· ' + new Date().toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' });
   if (!S.ready) {
     h.innerHTML = S.failed
@@ -1702,7 +1736,7 @@ function setPage(p, push){
   document.querySelectorAll('#tabbar [data-tab]').forEach(b => { const on = b.dataset.tab === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.railnav a').forEach(a => { const on = a.dataset.nav === p; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if (push !== false && location.hash !== PAGES[p][0]) { try { history.pushState(null, '', PAGES[p][0]); } catch(e) {} }
-  document.title = p === 'games' ? (CFG.siteName || 'Daily Game Stack') : `${PAGES[p][1]} · ${CFG.siteName || 'Daily Game Stack'}`;
+  document.title = p === 'games' ? (LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack')) : `${PAGES[p][1]} · ${CFG.siteName || 'Daily Game Stack'}`;
   if (changed) scrollTo(0, 0);
 }
 setPage(pageFromHash(), false);

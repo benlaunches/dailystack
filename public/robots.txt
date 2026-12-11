@@ -1,0 +1,5 @@
+# Daily Game Stack: every page may be read by search engines.
+User-agent: *
+Allow: /
+
+Sitemap: https://dailygamestack.com/sitemap.xml
