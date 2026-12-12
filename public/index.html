@@ -438,6 +438,20 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .empty-lb{text-align:center;padding:24px 8px 8px;color:var(--mut);font-size:var(--t2)}
 .empty-lb .avs{display:flex;justify-content:center;margin-bottom:12px}
 .empty-lb .avs .av{margin:0 -6px;box-shadow:0 0 0 3px var(--surf)}
+.chal{display:grid;justify-items:center;text-align:center;gap:6px;margin:16px 0 4px;padding:20px 16px 16px;border-radius:18px;background:var(--surf2)}
+.chal .gps{display:flex;justify-content:center;margin-bottom:6px}
+.chal .gps .gpic{margin:0 -2px;box-shadow:0 0 0 3px var(--surf2);width:40px;height:40px;border-radius:12px;font-size:18px}
+.chal .gps .gpic:nth-child(2){transform:rotate(-6deg)}.chal .gps .gpic:nth-child(3){transform:rotate(5deg)}
+.chal b{font-size:var(--t3);font-weight:750;color:var(--ink)}
+.chal p{margin:0;color:var(--mut);font-size:var(--t2);max-width:42ch;text-wrap:pretty}
+.chal .big{margin-top:8px;min-width:220px}
+.chalres .gps{display:flex;flex:none}.chalres .gps .gpic{margin-right:-8px;box-shadow:0 0 0 2px var(--surf)}.chalres .gps .gpic:last-child{margin-right:0}
+.chalres .go{font-size:24px;color:var(--mut);flex:none;padding:0 4px}
+.chalres .lsub{margin:12px 8px 2px}
+.chal.sm{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pic head btn" "pic body btn";justify-items:start;text-align:left;align-items:center;gap:2px 14px;padding:14px 14px 14px 16px}
+.chal.sm .gps{grid-area:pic;margin:0}.chal.sm b{grid-area:head;align-self:end}.chal.sm p{grid-area:body;align-self:start;font-size:var(--t1)}
+.chal.sm .big{grid-area:btn;margin:0;min-width:0;min-height:44px;padding:0 18px;font-size:var(--t2);white-space:nowrap}
+@media (max-width:520px){.chal.sm{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic head" "pic body" "btn btn"}.chal.sm .big{width:100%;margin-top:10px}}
 .inv{margin-top:16px;background:var(--hiBg);color:var(--hiT);border-radius:999px;min-height:48px}
 .inv:hover{background:color-mix(in srgb,var(--hiBg) 85%,var(--hi))}
 #rankNote{font-size:var(--t1);text-align:center;margin:12px 0 0}
@@ -868,6 +882,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p id="jText" class="note" style="text-align:center;margin:8px auto 0;max-width:34ch"></p>
   <div class="err" id="jErr" style="text-align:center"></div>
   <div class="stackbtns"><button type="button" class="pri big wide" id="jYes" autofocus>Join group</button><button type="button" class="ghost wide" id="jNo">Not now</button></div>
+</form></dialog>
+
+<dialog id="dChal" aria-labelledby="chalH"><form method="dialog">
+  <div class="dh"><h2 id="chalH">Challenge friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <p id="chalSub" class="note" style="margin:0 0 8px"></p>
+  <div class="res chalres" id="chalList"></div>
 </form></dialog>
 
 <dialog id="dReport" aria-labelledby="repH"><form id="fReport">
@@ -1457,7 +1477,7 @@ function renderBoard(){
   lb.innerHTML = (podium.length ? `<div class="podium">${podium.map(pod).join('')}</div>` : '')
     + (ranked.length > podium.length ? `<div class="rows">${ranked.slice(podium.length).map((r,i) => row(r, i + 1 + podium.length)).join('')}</div>` : '')
     + (unranked.length && ranked.length ? `<p class="lbhead">No shared games ${S.period === 1 ? 'today' : 'in this period'}</p>` : '') + (unranked.length ? `<div class="rows">${unranked.map(r => row(r, '')).join('')}</div>` : '')
-    + (rows.length < 2 ? `<div class="empty-lb">${fr ? 'No friends yet. Add a friend: they show up here once they accept.' : 'Just you so far. Invite a friend to make it a race.'}</div>` : !ranked.length ? `<div class="empty-lb">No game has ${H.need}+ players ${S.period === 1 ? 'today' : 'in this period'} yet. Play the same games as your friends to start scoring.</div>` : '');
+    + (rows.length < 2 ? `<div class="empty-lb">${fr ? 'No friends yet. Add a friend: they show up here once they accept.' : 'Just you so far. Invite a friend to make it a race.'}</div>` : challengeCard(rows.find(me), !ranked.length, H.need));
   renderCounts(H, ids, half);
   renderRecap();
 }
@@ -1586,7 +1606,8 @@ function detailHtml(r){
   const grpWord = S.group === 'friends' ? 'your friends' : 'the group';
   const waitWhy = s => `counts as soon as ${allMode() ? `everyone in ${grpWord} plays` : s.left > 1 ? `${s.left} more of ${grpWord} play` : real1(s) ? `someone else in ${grpWord} plays` : `one more of ${grpWord} plays`} it today`, real1 = s => s.left === needPlayers([]) - 1;
   const why = { alone:`nobody else in ${grpWord} played it that day`, few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count' };
-  const waiting = (r.solo.some(o => o.why === 'waiting') ? `<p class="lbhead" style="margin-left:0">Today, waiting for others</p>` + r.solo.filter(o => o.why === 'waiting').map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(waitWhy(s))}</p></div>`).join('') : '');
+  const waiting = (r.solo.some(o => o.why === 'waiting') ? `<p class="lbhead" style="margin-left:0">Today, waiting for others</p>` + r.solo.filter(o => o.why === 'waiting').map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(waitWhy(s))}</p></div>`).join('')
+    + (r.id === S.me?.id && chal ? `<button type="button" class="pri big wide" data-challenge style="margin:12px 0 4px">${esc(chalLabel())}</button>` : '') : '');
   return waiting + (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(e.x.puzzle_date))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!+e.x.points ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(+e.x.points || 0)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
     + (r.missed?.length ? `<p class="lbhead" style="margin-left:0">Counted, not played (0 points)</p>` + r.missed.slice().sort((a,b) => b.day.localeCompare(a.day)).map(s => `<div class="ent"><div class="l1"><b>${esc(defFor(s.gid, s.name).name)}</b><span class="note">${esc(dayLabel(s.day))}</span><span class="h2p zero">+0</span></div><p class="vs">${s.who.size} of you played it that day${r.solo.some(o => o.x.game_id === s.gid && o.x.puzzle_date === s.day) ? ', but this result had no score to compare' : ''}</p></div>`).join('') : '')
     + (r.solo.some(o => o.why !== 'waiting') ? `<p class="lbhead" style="margin-left:0">Didn't count</p>` + r.solo.filter(o => o.why !== 'waiting').sort((a,b) => b.x.puzzle_date.localeCompare(a.x.puzzle_date)).map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(why[s.why])}</p></div>`).join('') : '');
@@ -1672,6 +1693,8 @@ async function addFriendGame(gid){
   await API.saveGames(); render(); toast(`${d.name} added to your games`); fetchIcons();
 }
 document.addEventListener('click', e => {
+  const ch = e.target.closest('[data-challenge]'); if (ch) return challenge(ch);
+  const cp = e.target.closest('[data-chalpick]'); if (cp) return sendChallenge(cp.dataset.chalpick, cp);
   const ac = e.target.closest('[data-adclick]'); if (ac) adClick(ac.dataset.adclick);
   const a = e.target.closest('[data-fadd]'); if (a) return addFriendGame(a.dataset.fadd);
   if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
@@ -1681,6 +1704,71 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-goto]'); if (g) { if ($('#dExplain').open) $('#dExplain').close(); setPage(g.dataset.goto); }
 });
 
+// Challenge friends: when your results are waiting for others (or nobody has a shared game yet), send today's games
+// to your friends or group so they play and paste theirs. Phones get the share sheet; computers copy the message.
+let chal = null;
+const chalLabel = () => 'Challenge friends';
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const shortDet = det => det && det !== 'played' && det.length <= 12 ? det : '';
+function challengeCard(mine, none, need){
+  const wait = mine ? mine.solo.filter(o => o.why === 'waiting') : [];
+  chal = null;
+  if (!wait.length && !none) return '';
+  const grpWord = S.group === 'friends' ? 'your friends' : 'the group';
+  const seen = new Set(), played = wait.filter(o => !seen.has(o.x.game_id) && seen.add(o.x.game_id));
+  // Today's results of yours (any, not only waiting) so a one-game challenge can quote your score.
+  const mineToday = Object.create(null); S.scores.forEach(x => { if (x.user_id === S.me?.id && x.puzzle_date === today()) mineToday[x.game_id] = x; });
+  const one = S.game ? [S.game] : null;
+  // "All games" = everything you played today (waiting first), or the first games on your list. One game = any game of yours.
+  const todayIds = Object.keys(mineToday).filter(g => !one || g === one[0]);
+  const allIds = [...new Set(played.map(o => o.x.game_id).concat(todayIds))]; if (!allIds.length) allIds.push(...(one || active().slice(0, 4).map(g => g.game_id)));
+  const ids = one || [...new Set(allIds.concat(Object.keys(mineToday), active().map(g => g.game_id)))].slice(0, 10);
+  const item = gid => { const x = mineToday[gid], g = S.games.find(y => y.game_id === gid); return { id:gid, d:g ? gameDef(g) : defFor(gid, x?.game_name), det:x ? shortDet(x.detail) : '', played:!!x }; };
+  chal = { all:allIds.map(item), games:ids.map(item) }; chal.played = chal.all.some(o => o.played);
+  const list = played.length ? played.map(o => item(o.x.game_id)) : chal.all, names = list.map(o => o.d.name);
+  const when = allMode() ? `once everyone in ${grpWord} plays them today` : need <= 2 ? `as soon as someone else in ${grpWord} plays the same game today` : `once ${need} of you play the same game today`;
+  const pics = list.length ? `<div class="gps">${list.slice(0, 3).map(o => gpic(o.d)).join('')}</div>` : '';
+  const head = played.length ? (played.length === 1 ? `Your ${esc(names[0])} result is waiting` : `Your ${played.length} results are waiting`) : `No scores to compare ${S.period === 1 ? 'today' : 'in this period'} yet`;
+  const body = played.length ? `${played.length === 1 ? 'It counts' : 'They count'} ${esc(when)}. Send today's games and see who beats you.`
+    : `A game counts when ${allMode() ? 'everyone' : `${need} or more of you`} play${allMode() ? 's' : ''} it on the same day. Challenge ${grpWord} to today's ${one ? 'game' : 'games'}.`;
+  // Some games already counted and only a few are waiting: a slim bar, not a big empty state.
+  const sm = !none;
+  return `<div class="chal${sm ? ' sm' : ''}">${pics}<b>${head}</b><p>${body}</p><button type="button" class="pri big" data-challenge>${esc(chalLabel())}</button></div>`;
+}
+// The message for all games ('all') or one game id.
+function chalMsg(sel){
+  const site = CFG.siteName || 'Daily Game Stack', url = location.origin + '/';
+  if (sel !== 'all') {
+    const o = chal.games.find(g => g.id === sel) || chal.all.find(g => g.id === sel); if (!o) return null; const n = o.d.name;
+    const text = o.played ? (o.det ? `I got ${o.det} on ${n} today. Think you can beat it? Play it and paste your result on ${site}.` : `I played ${n} today. Think you can beat me? Play it and paste your result on ${site}.`)
+      : `${n} challenge: play today's and paste your result on ${site}. Let's see who wins.`;
+    return { title:`${n} challenge`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
+  }
+  const L = chal.all, names = L.map(o => o.d.name);
+  return { title:'Daily game challenge', url,
+    text:chal.played ? `I played ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))} today. Your turn! Play ${L.length === 1 ? 'it' : 'them'} and paste your results on ${site} so we can see who wins.`
+      : `Daily game challenge${names.length ? `: ${andList(names)}` : ''}. Play today's ${names.length === 1 ? 'game' : 'games'} and paste your results on ${site} so they count. Let's see who wins.` };
+}
+// Tap Challenge friends: with more than one game, pick all of them or just one; with one, send straight away.
+function challenge(btn){
+  if (!chal) return;
+  if (chal.games.length < 2 && chal.all.length < 2) return sendChallenge(chal.all[0]?.id || chal.games[0]?.id || 'all', btn);
+  const allNames = chal.all.map(o => o.d.name), row = (sel, pic, b, small) => `<button type="button" data-chalpick="${esc(sel)}">${pic}<span class="t"><b>${esc(b)}</b><small>${esc(small)}</small></span><span class="go" aria-hidden="true">›</span></button>`;
+  $('#chalSub').textContent = `Send ${S.group === 'friends' ? 'your friends' : 'the group'} today's games, or pick one to go head to head.`;
+  $('#chalList').innerHTML = (chal.all.length > 1 ? row('all', `<span class="gps">${chal.all.slice(0, 3).map(o => gpic(o.d, 'sm')).join('')}</span>`, chal.played ? 'All my games today' : "All today's games", andList(allNames)) + `<p class="lsub">Or just one game</p>` : '')
+    + chal.games.map(o => row(o.id, gpic(o.d, 'sm'), o.d.name, o.played ? (o.det ? `You got ${o.det} today` : 'You played it today') : 'Not played yet today')).join('');
+  $('#dChal').showModal();
+}
+// Phones get the share sheet (called straight from the tap, so Safari allows it); computers copy the message.
+async function sendChallenge(sel, btn){
+  const data = chalMsg(sel); if (!data) return;
+  const dlg = $('#dChal'), done = () => { if (dlg.open) setTimeout(() => dlg.open && dlg.close(), 900); };
+  const phone = navigator.share && matchMedia('(pointer:coarse)').matches;
+  if (phone) { try { await navigator.share(data); done(); return; } catch(e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(data.text + '\n' + data.url); toast(sel === 'all' ? 'Challenge copied. Paste it into your group chat.' : `${data.title} copied. Paste it into your group chat.`);
+    if (btn) { const lab = btn.querySelector('b') || btn, t = lab.textContent; lab.textContent = 'Copied ✓'; setTimeout(() => { lab.textContent = t; }, 2000); } done(); }
+  catch(e) { if (navigator.share) { try { await navigator.share(data); done(); return; } catch(e2) { if (e2.name === 'AbortError') return; } } toast(`Couldn't copy here. Send your friends ${location.host} instead.`); }
+}
 async function shareText(data){
   if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText([data.text, data.url].filter(Boolean).join('\n')); toast('Copied. Paste it into your group chat.'); } catch(e) { toast("Couldn't share or copy here."); }

@@ -201,6 +201,26 @@ function pipsRead(t){
     : `${x.d.name} ${fmtT(x.p.time)}: ${x.d.share} × ${fmtT(x.d.target)} ÷ ${fmtT(x.p.time)} = ${x.pts} of ${x.d.share}`).join(' · ') + ` · total ${points}`;
   return { points, detail, work, cmp:points, kind:'read:pips' };
 }
+// Dead On: { points, detail } from the share text. Reads the target and the best try's miss ("1.075s late",
+// "0.004s early"), or a best time ("Best: 8.985s") compared with the target.
+function deadOnRead(raw){
+  const t = String(raw || '').replace(/https?:\/\/\S+/g, ' ');
+  if (!/\bDead\s*On\s*#\s*\d+/i.test(t)) return null;
+  const tg = t.match(/\btarget\b\s*:?\s*(\d{1,3}(?:\.\d+)?)\s*s\b/i), target = tg ? +tg[1] : null;
+  const best = (t.match(/\bbest\b\s*:?\s*([^\n]*)/i) || [])[1] || '';
+  let err = null, side = '', m;
+  if ((m = best.match(/(\d{1,3}(?:\.\d+)?)\s*s?\s*(late|early|over|under|off)\b/i))) { err = +m[1]; side = /late|over/i.test(m[2]) ? 'late' : /early|under/i.test(m[2]) ? 'early' : ''; }
+  else if (target && (m = best.match(/(\d{1,3}(?:\.\d+)?)\s*s\b/i))) { err = Math.abs(+m[1] - target); side = +m[1] > target ? 'late' : +m[1] < target ? 'early' : ''; }
+  else if (/\(\s*dead\s*on\s*\)|\bdead\s*on\s*!/i.test(best)) err = 0;
+  if (err == null || !isFinite(err)) return null;
+  err = Math.round(err * 1000) / 1000;
+  const T = target > 0 ? target : 6.5, pct = err / T * 100, f = x => x.toFixed(3) + 's';
+  const points = err <= 0.010 ? 100 : clamp(Math.round(100 - 5 * pct), 1, 99);
+  const detail = err <= 0.010 ? `Dead On (${f(err)})` : `${f(err)} ${side || 'off'}`;
+  const work = err <= 0.010 ? `${f(err)} from the target, within 0.010s = Dead On = 100`
+    : `${f(err)} off a ${target > 0 ? f(target) : '6.5s (target not shown, so assumed)'} target = ${r1(pct)}% off: 100 − ${r1(pct)} × 5 = ${points}${points === 1 ? ' (minimum 1)' : ''}`;
+  return { points, detail, work, cmp:-pct, kind:'read:dead-on' };
+}
 const combineRaw = (id, prev, next) => { const p = presetById(id); return p && p.combine && prev && next ? p.combine(prev, next) : next; };
 const PRESETS = [
   { id:'wordle', color:'#15803d', name:'Wordle', url:'https://www.nytimes.com/games/wordle/index.html', tags:'nyt words', scoring:{ type:'guesses', n:6 }, detect:/\bWordle\s+[\d,.]+\s+[1-6X]\/6/i,
@@ -276,6 +296,13 @@ const PRESETS = [
   { id:'site:nytimes.com/games/pips', color:'#7c3aed', name:'Pips', url:'https://www.nytimes.com/games/pips', image:'https://www.nytimes.com/games-assets/v2/metadata/pips-apple-touch-icon.png', tags:'nyt logic dominoes easy medium hard', scoring:{ type:'points', n:100 }, detect:/\bPips\s*#\s*\d[\d,]*\s*(?:Easy|Medium|Hard)\b/i,
     read:pipsRead, combine:pipsCombine,
     how:'one score for all three puzzles: Easy is worth up to 20, Medium 30, Hard 50. Each is full marks at or under its target time (Easy 0:30, Medium 1:30, Hard 5:00) and half at twice the target. Paste each one as you finish it; they add up, and a puzzle you skip earns 0' },
+  // Dead On (daily-games.app): stop a hidden timer as close to the day's target (3-10 s) as you can; best of 3 tries.
+  // Share: "Dead On #47\nTarget 7.910s 🟥🟥🟥\nBest: 1.075s late (Off)". Within 0.010 s is "Dead On" = 100. Otherwise
+  // how far off you were as a share of the target: each 1% off costs 5 points (5% off = 75, 20% or more = 1), so a
+  // 3-second and a 10-second target are equally hard.
+  { id:'site:daily-games.app/play/dead-on', color:'#15803d', name:'Dead On', url:'https://daily-games.app/play/dead-on', tags:'timing reflex stopwatch clock', scoring:{ type:'points', n:100 }, detect:/\bDead\s*On\s*#\s*\d+/i,
+    read:deadOnRead,
+    how:'within 0.010s of the target ("Dead On") = 100. Otherwise your best try\'s miss as a share of the target: each 1% off costs 5 points, so 5% off = 75, 10% = 50, 20% or more = 1' },
   { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:700 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
     how:'7 prompts, the climb in metres out of 700' },
   { id:'site:jetish.com/play', color:'#f97316', name:'Jetish', url:'https://jetish.com/play', tags:'numbers size scale plain plane', scoring:{ type:'points', n:10000 }, detect:/\b(?:Jetish|Plain)\s+#\s*\d+\s*✈/iu,

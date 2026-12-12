@@ -47,6 +47,11 @@ export const RESULTS = [
   { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #479 Easy 🟢\n0:16 🍪", points:20, detail:'🟢⚪⚪', detect:true },
   { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #479 Easy 🟢\n0:16 🍪\n\nPips #479 Medium 🟡\n1:50\n\nPips #479 Hard 🔴\n10:50", points:68, detail:'🟢🟡🔴', detect:true },
   { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #456 Easy 🟢 0:18 🍪\nPips #456 Medium 🟡 3:34\nPips #456 Hard 🔴 5:27", points:79, detect:true },
+  // Dead On (daily-games.app): best of 3 tries at stopping a hidden timer on the day's target. Ben's paste, Dec 11.
+  { game:'site:daily-games.app/play/dead-on', src:'real', text:'Dead On #47\nTarget 7.910s 🟥🟥🟥\nBest: 1.075s late (Off)\nhttps://daily-games.app/play/dead-on', points:32, detail:'1.075s late', detect:true },
+  { game:'site:daily-games.app/play/dead-on', src:'made', text:'Dead On #47\nTarget 7.910s 🟥🟨🟩\nBest: 0.006s early (Dead On)\nhttps://daily-games.app/play/dead-on', points:100, detect:true },
+  { game:'site:daily-games.app/play/dead-on', src:'made', text:'Dead On #47\nTarget 4.000s 🟥🟨🟥\nBest: 0.200s early (Close)\nhttps://daily-games.app/play/dead-on', points:75, detail:'0.200s early', detect:true },
+  { game:'site:daily-games.app/play/dead-on', src:'made', text:'Dead On #47\nTarget 3.000s 🟥🟥🟥\nBest: 2.500s late (Off)', points:1, detect:true },
   { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #436 Hard 🔴\n3:01', points:50, detail:'⚪⚪🔴', detect:true },
   { game:'site:nytimes.com/games/pips', src:'site', text:'Pips #437 Easy 🟢\n0:20 🍪\nPips #437 Medium 🟡\n0:51\nPips #437 Hard 🔴\n10:40', points:73, detect:true },
   { game:'site:nytimes.com/games/pips', src:'real', text:"Pips #456 Hard 🔴\n1:27:37", points:3, detail:'⚪⚪🔴', detect:true },
