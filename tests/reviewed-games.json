@@ -1,4 +1,19 @@
 {
   "about": "Library games whose scoring was reviewed by hand (rules page checked) but that have no real result in fixtures.mjs yet. Key = the game's library key. If the library's rule later changes, the game is listed for review again. Prefer adding a real result to fixtures.mjs, or a preset to scoring.js, once one exists.",
-  "games": {}
+  "games": {
+    "inkwellgames.com/games/stars": {
+      "rule": {
+        "type": "done"
+      },
+      "date": "2026-12-11",
+      "verdict": "Stars (star-battle logic puzzle). No share text found on its site or online, so it stays 'played' (50, not counted against friends) until a pasted result teaches its format."
+    },
+    "elect.horse": {
+      "rule": {
+        "type": "done"
+      },
+      "date": "2026-12-11",
+      "verdict": "elect.horse (gerrymandering puzzle, most seats wins). No share text found on its site or online, so it stays 'played' (50, not counted against friends) until a pasted result teaches its format."
+    }
+  }
 }

@@ -38,17 +38,17 @@ const games = (await feed()).map(g => {
   let status, why;
   if (preset) { status = 'reviewed'; why = 'built-in rule in scoring.js'; }
   else if (fx.some(f => ruleKey(f.rule) === rk)) { status = 'reviewed'; why = 'real results checked in fixtures.mjs'; }
-  else if (rev && ruleKey(rev.rule) === rk) { status = 'reviewed'; why = `reviewed ${rev.date}: ${rev.verdict}`; }
+  else if (rev && ruleKey(rev.rule) === rk) { status = 'reviewed'; why = `reviewed ${rev.date}: ${rev.verdict.replace(/\.$/, '')}`; }
   else if (rev || fx.length) { status = 'needs review'; why = `rule changed since review: now ${ruleSay(g.scoring)}, was ${ruleSay(rev?.rule || fx[0].rule)}`; }
   else { status = 'needs review'; why = 'new game, never reviewed'; }
   // Auto checks (a hint for the reviewer, not a verdict).
   const flags = [];
   const sc = preset ? preset.scoring : g.scoring;
-  if (!preset && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): no real scoring');
+  if (!preset && status !== 'reviewed' && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): no real scoring');
   // A game on a big site's sub-page sometimes gets the publisher's name ("The New York Times" for Pips).
   const words = String(g.name || '').toLowerCase().match(/[a-z0-9]{3,}/g) || [];
   if (!preset && g.key.includes('/') && !words.some(w => g.key.slice(g.key.indexOf('/')).includes(w))) flags.push(`name "${g.name}" may be the site's, not the game's`);
-  if (!preset && g.confidence < 0.7) flags.push(`library unsure (${g.confidence})`);
+  if (!preset && status !== 'reviewed' && g.confidence < 0.7) flags.push(`library unsure (${g.confidence})`);
   if (g.read_rate != null && g.read_rate < 0.8) flags.push(`only ${Math.round(g.read_rate * 100)}% of results read`);
   // "library unsure" doesn't matter once a person has reviewed the rule.
   for (const i of g.issues || []) if (!(i === 'library_unsure' && status === 'reviewed')) flags.push(`last night's audit: ${i}`);
