@@ -124,7 +124,7 @@ const GAMES = [
     h1:'A leaderboard for Queens, Tango, Zip and Pinpoint',
     lead:'Play LinkedIn\'s daily puzzles, then paste your results here to compare with any friend, whether they\'re your LinkedIn connection or not.',
     share:'Queens #586 | 0:52 👑',
-    table:[['Queens (target 0:45)','100 at target'],['Tango (target 1:00)','100 at target'],['Zip (target 0:30)','100 at target'],['Crossclimb (target 1:30)','100 at target'],['Pinpoint (guesses out of 5)','1 guess = 100']],
+    table:[['Queens (target 0:30)','100 at target'],['Tango (target 0:30)','100 at target'],['Zip (target 0:15)','100 at target'],['Crossclimb (target 1:00)','100 at target'],['Pinpoint (guesses out of 5)','1 guess = 100']],
     scoring:'<p>The timed games score 100 at or under their target and half at twice the target. Pinpoint is scored on guesses: 1 guess is 100 and each extra guess costs 20.</p>',
     extra:'',
     faq:[['Do I need a LinkedIn connection to compare scores?','No. Anyone can join your group on Daily Game Stack with an invite link.'],
@@ -275,7 +275,7 @@ ${HOW}
 const RULES = [
   ['Each game gets a score out of 100', 'Your result is turned into a score from 0 to 100. Every extra try costs the same: Wordle 1/6 is 100, 2/6 is 83, 3/6 is 67, 4/6 is 50, 5/6 is 33, 6/6 is 17 and a miss is 0 to 8. A time twice the target scores 50, and golf at even par is 50 (15 per stroke under or over on one hole). In the app you can tap any score to see the maths.'],
   ['Misses get a little credit', 'A failed puzzle can still earn a few points when the result shows progress, like greens in your last Wordle row or groups found in Connections. It always stays below the worst solve.'],
-  ['Scores learn from everyone', 'The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more results, it\'s purely how you rank. So every game\'s scale gets fairer as more people play.'],
+  ['Scores learn from everyone', 'The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more other players, it\'s purely how you rank. So every game\'s scale gets fairer as more people play.'],
   ['Leaderboard: total points out of the counted games', 'Every counted game is worth up to 100 points, and your total adds up your scores, shown as a total of a maximum (for example 245 of 400 for 4 counted games). Everyone on the board has the same maximum, so a counted game you skip scores 0.'],
   ['When a game counts', 'A game counts on a day when at least 2 of you played it, so a game only you play earns nothing and doesn\'t raise the maximum. Each day\'s puzzle is its own counted game. On the All friends board, only games that at least half of you have in your games count.'],
   ['Friends, groups and global', 'Friends are people who accepted your friend request. Groups rank everyone in a group, friends or not, and you join with an invite link or code. Global ranks every player on the site, counting only popular games, and shows display names and totals only.'],

@@ -20,10 +20,10 @@ export const RESULTS = [
   { game:'nerdle', src:'site', text:'nerdlegame 1400 3/6\n\n🟪🟩⬛⬛🟪🟪⬛⬛\n🟩🟩🟪🟩⬛🟩🟪🟩\n🟩🟩🟩🟩🟩🟩🟩🟩', points:67, detect:true },
   { game:'costcodle', src:'site', text:'Costcodle #1090 4/6\n⬆️🟥\n⬇️🟨\n⬆️🟨\n✅\nhttps://costcodle.com', points:50, detect:true },
   { game:'pinpoint', src:'site', text:'Pinpoint #580 | 3 guesses\n🤔 🤔 📌 ⬜ ⬜\nlnkd.in/pinpoint.', points:60, detect:true },
-  { game:'queens', src:'site', text:'Queens #590 | 1:23 and flawless\nFirst 👑s: 🟦 🟨 🟩\nlnkd.in/queens.', points:54, detect:true },
-  { game:'tango', src:'site', text:'Tango #430 | 0:58 and flawless\nFirst 5 placements:\n1️⃣ 🌑\n2️⃣ 🌕\nlnkd.in/tango.', points:100, detect:true },
-  { game:'zip', src:'site', text:'Zip #270 | 0:22 🏁\nWith 1 backtrack 🛑\nlnkd.in/zip.', points:100, detect:true },
-  { game:'crossclimb', src:'site', text:'Crossclimb #580 | 1:30\n🪜 Ladder climbed\nlnkd.in/crossclimb.', points:100, detect:true },
+  { game:'queens', src:'site', text:'Queens #590 | 1:23 and flawless\nFirst 👑s: 🟦 🟨 🟩\nlnkd.in/queens.', points:36, detect:true },
+  { game:'tango', src:'site', text:'Tango #430 | 0:58 and flawless\nFirst 5 placements:\n1️⃣ 🌑\n2️⃣ 🌕\nlnkd.in/tango.', points:52, detect:true },
+  { game:'zip', src:'site', text:'Zip #270 | 0:22 🏁\nWith 1 backtrack 🛑\nlnkd.in/zip.', points:68, detect:true },
+  { game:'crossclimb', src:'site', text:'Crossclimb #580 | 1:30\n🪜 Ladder climbed\nlnkd.in/crossclimb.', points:67, detect:true },
   { game:'framed', src:'site', text:'Framed #1400\n🎥 🟥 🟥 🟩 ⬛ ⬛ ⬛\n\nhttps://framed.wtf', points:67, detect:true },
   { game:'bandle', src:'site', text:'Bandle #1200 3/6\n⬛🟥🟩⬜⬜⬜\nFound: 93%\n#Bandle #Heardle\nhttps://bandle.app/', points:67, detect:true },
   { game:'tradle', src:'site', text:'#Tradle #1400 4/6\n🟩🟩🟩🟩⬜\n🟩🟩🟩🟨⬜\n🟩🟩🟩🟩🟨\n🟩🟩🟩🟩🟩\nhttps://oec.world/en/games/tradle', points:50, detect:true },
@@ -36,8 +36,8 @@ export const RESULTS = [
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n385\n\n🏮🫧⬛🦑🏮🦑🏮', points:55, detail:'385/700', detect:true },
   { game:'site:krillion.io', src:'real', text:'Krillion #145 🦐\n200\n\n🫧🐟🫧🐟🦑🐟🐟', points:29, detect:true },
   { game:'site:playseldom.com', src:'real', text:'Seldom #231 - BRILLIANT\n\nName a present-day country beginning with D, E or F\n\n🟧 9\n⬜⬜⬜⬜⬜ 50\n⬜⬜⬜ 28\n🟧 6\n⬛⬛⬛⬛⬛ 52\n\nScore 145 · no misses\nplayseldom.com', points:71, detail:'145 (lower is better)', detect:true },
-  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:100, detect:true, over:true }, // above 700 (Ben set 700 on Dec 10): capped at 100
-  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 75 · 105m\n\n🟦🟥🟦🟩🟩🟧🟦\n\nClimb today's prompts: https://playdaily.org/noillirk", points:15, detect:true }, // Ben, Dec 10: out of 700
+  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 72 · 4,663m\n\n🟦🟨🟧🟨🟦🟥🟥\n\nClimb today's prompts: https://playdaily.org/noillirk", points:33, detect:true }, // metres out of 14,000 (perfect climb = 700 pts = 14 km; Dec 15 audit)
+  { game:'site:playdaily.org/noillirk', src:'real', text:"Noillirk 🎈 The Daily Climb · No. 75 · 105m\n\n🟦🟥🟦🟩🟩🟧🟦\n\nClimb today's prompts: https://playdaily.org/noillirk", points:1, detect:true }, // 105 m of 14,000 = 1
   { game:'site:jetish.com/play', src:'real', text:'Plain #51 ✈️ 1,829 m\n🟧🟨🟥🟥🟧🟧🟥\nCan you beat me? 👇\nhttps://jetish.com/c/JUQNG9', points:18, detect:true },
   { game:'site:cliffle.net', src:'real', text:'Cliffle #32 · 33 m · 🔥 1\n10 · ✗ · ✗ · 8 · 3 · 7 · 8\ncliffle.net/#beat=32.33', points:47, detail:'33/70', detect:true },
   { game:'costcodle', src:'real', text:"Went full Bulk Buyer on today's Costcodle and walked out $22.49 off the mark!\n\nCostcodle Checkout #30\n1. BUBBLE TEA — off $5.49\n2. HEALTHY NUT — off $10.49\n3. SEED BUNS — off $2.51\n4. BARS ASSORT — off $0.01\n5. & CRACKERS — off $3.99\n\nPlay now at https://www.costcodle.com", points:55, detail:'$22.49 off', detect:true },
@@ -75,7 +75,7 @@ export const RESULTS = [
   { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'DailyTens #945\n\n 🏆 ❌\n 🏆 ❌\n 🏆 ❌\n 🏆 🏆\n 🏆 🏆\n\nhttps://dailytens.com/?ref=2178699', points:70 },
   { game:'site:timeguessr.com', rule:{ type:'points', n:50000 }, src:'real', text:'TimeGuessr #1286 — 26,941/50,000\n\n1️⃣ 🏆5,814 · 📅 3y · 🌍 1722.0mi\n2️⃣ 🏆5,207 · 📅 23y · 🌍 188.6mi\n3️⃣ 🏆5,637 · 📅 27y · 🌍 18.5mi\n4️⃣ 🏆510 · 📅 36y · 🌍 5412.1mi\n5️⃣ 🏆9,773 · 📅 2y · 🌍 5.9mi\n\nhttps://timeguessr.com', points:54, detail:'26,941/50,000' },
   { game:'site:cutoff101.com', rule:{ type:'points', n:100 }, src:'real', text:"Beat 10% of players on today's Cutoff. Your turn.\nhttps://cutoff101.com/s/xvqwz7nqnj", points:10 },
-  { game:'site:headcountgame.com', rule:{ type:'points', n:100 }, src:'real', text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party\nhttps://headcountgame.com/?vs=T.73.48.xwxvg', points:57 },
+  { game:'site:headcountgame.com', src:'real', text:'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔\nbeat 57% of the party\nhttps://headcountgame.com/?vs=T.73.48.xwxvg', points:73, detect:true },
   { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'Daily Tens #947\n🏆\n🏆\n❌\n🏆\n❌\n🏆\n🏆\n❌\n❌\n🏆', points:60, detail:'6/10' },
   { game:'site:eraly.io', rule:{ type:'points', n:700 }, src:'real', text:'Eraly #54 · I travelled to 1709 AD\n▰▰▰▰▰▱▱▱▱▱ 355/700\n🟧🟩🟦🟩🟧🟩🟧\nhttps://eraly.io', points:51, detail:'355/700' },
   { game:'site:farflung.game', rule:{ type:'points', n:500 }, src:'real', text:'Farflung #64 · 310/500 km\nElusive · Rare · Rare · Miss · Elusive\nhttps://farflung.game/s/5nfjsz?e=64', points:62, detail:'310/500' },
