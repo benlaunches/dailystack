@@ -369,9 +369,48 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 @media(max-width:419px){.lr .acts2 .link{padding:0 2px}}
 @media(max-width:479px){.lr .avs{display:none}}
 .side .card.pad24{padding:24px}
-.rules ol{margin:0;padding-left:20px;display:grid;gap:12px;font-size:var(--t2)}
-.rules li b{display:block;font-size:var(--t2)}
-.rules .note{margin:4px 0 0;font-size:var(--t2)}
+/* scoring rules: three big steps, then short tap-to-open details */
+#rules.rules{padding:20px 24px 8px}
+#rulesSec{scroll-margin-top:16px}
+.rsteps{display:grid;gap:16px;margin:0 0 20px;padding:0;list-style:none}
+.rsteps li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.rsteps .rn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on);font:800 15px/1 var(--font)}
+.rsteps b{display:block;font-size:var(--t3);line-height:1.3}
+.rsteps p{margin:2px 0 0;font-size:var(--t2);color:var(--mut);line-height:1.45}
+.racc details{border-top:1px solid var(--line)}
+.racc summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-weight:650;font-size:var(--t2)}
+.racc summary::-webkit-details-marker{display:none}
+.racc summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 0 auto;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.racc details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+@media (prefers-reduced-motion: reduce){.racc summary::after{transition:none}}
+.racc .rb{padding:0 0 16px;font-size:var(--t2);color:var(--mut);line-height:1.5}
+.racc .rb p{margin:0 0 8px}.racc .rb p:last-child{margin:0}
+.racc .rb b{color:var(--ink);font-weight:650}
+.rlist{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.rlist li{display:grid;grid-template-columns:72px 1fr;gap:8px}
+.rlist li>b{font-size:var(--t1);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.rlist li.on>b{color:var(--ink)}
+.wsc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px;text-align:center}
+.wsc span{display:grid;gap:2px;padding:8px 0 7px;border-radius:10px;background:var(--surf2);font:700 var(--t1)/1.1 var(--font);color:var(--mut)}
+.wsc span i{font-style:normal;font-size:var(--t3);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.wcap{margin:0 0 6px!important;font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+/* game picker above the board: a strip of game chips instead of a long dropdown */
+.gpick{position:relative;margin:0 calc(-1 * var(--lbp,20px)) 12px}
+.gstrip{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:2px var(--lbp,20px);scroll-padding:0 var(--lbp,20px)}
+.gstrip::-webkit-scrollbar{display:none}
+.gpick.l .gstrip{mask-image:linear-gradient(90deg,transparent 0,#000 48px)}
+.gpick.r .gstrip{mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+.gpick.l.r .gstrip{mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 48px),transparent)}
+.gch{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border-radius:999px;background:var(--surf2);color:var(--ink);font-weight:600;font-size:var(--t2);white-space:nowrap;border:1.5px solid transparent}
+.gch.all{padding:0 16px}
+.gch .gpic{width:32px;height:32px;border-radius:50%;font-size:14px;box-shadow:none}
+.gch.on{background:var(--acc);color:var(--on)}
+.gch:not(.on):hover{border-color:var(--ghost)}
+.gnav{display:none;position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--surf);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18);z-index:1;font-size:18px;line-height:1}
+.gnav.p{left:6px}.gnav.n{right:6px}
+@media (hover:hover) and (pointer:fine){.gpick.l .gnav.p,.gpick.r .gnav.n{display:grid;place-items:center}}
+.rnote{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px;text-align:center}
+.rnote .link{min-height:32px;font-size:var(--t2);color:var(--ink);font-weight:600}
 .side .recap{margin-top:0}
 @media(max-width:599px){.wo{display:none}}
 @media(min-width:1024px){#pgFriends .side,#pgMe .side{padding-top:56px}}
@@ -392,8 +431,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 @media(max-width:759px){.gr .gb{width:100%}.gr .gb button{flex:1}}
 .crt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--surf2);color:var(--mut);font-size:11px;font-weight:700;vertical-align:2px}
 .lr>button.rm{min-width:84px}.lr>button.rm.sure{color:var(--red);border-color:var(--red)}
-#gfilters{display:none}.glob #gfilters:not([hidden]){display:flex}
-.glob #filters,.glob #inviteBtn,.glob #membersBtn,.glob #recap,.glob #memSec{display:none!important}
+.glob #filters,.glob #recap,.glob #inviteBtn,.glob #membersBtn,.glob #recap,.glob #memSec{display:none!important}
 div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{background:var(--hiBg)}
 .gme{font-size:var(--t1);text-align:center;margin:8px 0 0;color:var(--mut)}
 .gtog{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border-radius:16px;background:var(--surf2);cursor:pointer}
@@ -680,11 +718,11 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <div class="sech"><h2 id="lbH">Standings</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div>
       <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="groups" aria-pressed="false">Groups</button><button type="button" data-s="global" aria-pressed="false">Global</button></div>
       <div class="card lbc" id="lbcard">
-        <div class="filters" id="gfilters" hidden><select id="globSel" aria-label="Which Global board"></select></div>
-        <div class="filters" id="filters"><select id="grpSel" aria-label="Leaderboard group"></select><select id="gameSel" aria-label="Which games to compare" hidden></select></div>
+        <div class="filters" id="filters"><select id="grpSel" aria-label="Leaderboard group"></select></div>
+        <div class="gpick" id="gameSel" hidden></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
         <div id="lb"></div>
-        <p class="note" id="rankNote"></p>
+        <p class="note rnote" id="rankNote"></p>
         <button type="button" id="inviteBtn" class="wide inv">+ Invite a friend</button>
         <button type="button" id="membersBtn" class="wide" style="margin-top:8px" hidden>Members</button>
       </div>
@@ -1446,7 +1484,7 @@ function renderBoard(){
   sel.innerHTML = grp ? real.map(g => `<option value="${esc(g.id)}" ${g.id === S.group ? 'selected' : ''}>${esc(g.name)}</option>`).join('') : '';
   sel.hidden = !grp || !real.length;
   renderMembers();
-  const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; $('#gameSel').hidden = true; $('#filters').hidden = sel.hidden; $('#rankNote').textContent = ''; renderCounts(null, []); };
+  const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; renderPicker([], ''); $('#filters').hidden = sel.hidden; rankNote(''); renderCounts(null, []); };
   $('#recap').innerHTML = '';
   { const rg = S.scope === 'groups' && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null; $('#membersBtn').hidden = !rg; if (rg) $('#membersBtn').textContent = isCreator(rg) ? 'Members: remove someone' : `Members (${(S.members[rg.id] || []).length})`; }
   $('#inviteBtn').textContent = S.group === 'friends' ? '+ Add a friend' : S.group ? '+ Invite to this group' : '+ Start or join a group'; $('#inviteBtn').hidden = !S.ready || (LIVE && !S.me);
@@ -1459,10 +1497,10 @@ function renderBoard(){
   const fr = S.group === 'friends', half = fr ? halfGames(ids) : null, allow = half?.allow || null;
   const month = headToHead(ids, daysAgo(29), '', null, allow), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
   if (S.game && !shared.some(g => g.id === S.game)) S.game = '';
-  $('#gameSel').hidden = !shared.length; $('#filters').hidden = sel.hidden && !shared.length;
-  $('#gameSel').innerHTML = `<option value="">All games</option>` + shared.map(g => `<option value="${esc(g.id)}" ${g.id === S.game ? 'selected' : ''}>${esc(defFor(g.id, g.name).name)} only</option>`).join('');
+  $('#filters').hidden = sel.hidden;
+  renderPicker(shared.map(g => ({ id:g.id, name:g.name })), S.game, 'Which games to compare');
   const H = headToHead(ids, since, S.game, null, allow);
-  $('#rankNote').textContent = grp ? `Everyone in ${S.groups.find(g => g.id === S.group)?.name || 'this group'} is ranked, friends or not: your scores out of 100 added up across the counted games${H.slots.length ? ` (${H.slots.length} so far, so up to ${H.max} points)` : ''}. A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it, and a counted game you skip scores 0. Only results pasted from the game count. Tap a name for details.` : `Your scores out of 100 added up across the counted games${H.slots.length ? ` (${H.slots.length} so far, so up to ${H.max} points)` : ''}. A game counts on a day when ${allMode() ? 'everyone' : `${H.need} or more of you`} played it${fr ? `, and only games at least half of you play count here (${half.need} of ${half.people})` : ''}. A counted game you skip scores 0. Only results pasted from the game count. Tap a name for details.`;
+  rankNote(H.slots.length ? `Up to ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}. Tap a name for details.` : '');
   const rows = ids.map(id => ({ ...H.per[id], person:S.people[id] || 'Former member', name:(S.people[id] || 'Former member') + (id === S.me.id ? ' (you)' : '') }));
   const ranked = rows.filter(r => r.n).sort((a,b) => b.tot - a.tot || b.wins - a.wins || a.person.localeCompare(b.person)), M = H.max, C = H.slots.length;
   const unranked = rows.filter(r => !r.n).sort((a,b) => b.solo.length - a.solo.length);
@@ -1512,17 +1550,30 @@ async function loadGlobal(d, force, g = S.gGame){
   if (S.scope === 'global' && S.period === d && S.gGame === g) renderBoard();
 }
 // The games in the picker come from the server (most players this month first); keep the last list while a board loads.
+// Game picker above the board: "All games" then one chip per game (most played first), in a strip that scrolls sideways.
+function renderPicker(games, cur, label){
+  const el = $('#gameSel');
+  el.hidden = !games.length; if (!games.length) { el.innerHTML = ''; return; }
+  const chip = (id, nm, d) => `<button type="button" class="gch${d ? '' : ' all'}${id === cur ? ' on' : ''}" data-g="${esc(id)}" aria-pressed="${id === cur}">${d ? gpic(d) : ''}${esc(nm)}</button>`;
+  const sig = label + '|' + cur + '|' + games.map(g => g.id).join(','); if (el.dataset.sig === sig) return;
+  const keep = el.dataset.sig?.split('|')[0] === label ? el.querySelector('.gstrip')?.scrollLeft || 0 : 0;
+  el.dataset.sig = sig;
+  el.innerHTML = `<button type="button" class="gnav p" data-gnav="-1" tabindex="-1" aria-hidden="true">‹</button><div class="gstrip" role="group" aria-label="${esc(label)}">${chip('', 'All games')}${games.map(g => { const d = defFor(g.id, g.name); return chip(g.id, d.name, d); }).join('')}</div><button type="button" class="gnav n" data-gnav="1" tabindex="-1" aria-hidden="true">›</button>`;
+  const st = el.querySelector('.gstrip'), on = st.querySelector('.on');
+  st.style.scrollBehavior = 'auto'; st.scrollLeft = keep;
+  if (on && (on.offsetLeft < st.scrollLeft || on.offsetLeft + on.offsetWidth > st.scrollLeft + st.clientWidth)) st.scrollLeft = on.offsetLeft - 20;
+  st.style.scrollBehavior = ''; pickerEdges();
+}
+function pickerEdges(){ const el = $('#gameSel'), st = el.querySelector('.gstrip'); if (!st) return; el.classList.toggle('l', st.scrollLeft > 4); el.classList.toggle('r', st.scrollLeft + st.clientWidth < st.scrollWidth - 4); }
 function renderGlobSel(){
-  const sel = $('#globSel'), menu = S.gMenu || [];
+  const menu = (S.gMenu || []).slice();
   if (S.gGame && !menu.some(m => m.game_id === S.gGame)) menu.unshift({ game_id:S.gGame, name:S.gName || 'This game' });
-  $('#gfilters').hidden = !menu.length;
-  sel.innerHTML = `<option value="">Total: all popular games</option>` + menu.map(m => `<option value="${esc(m.game_id)}" ${m.game_id === S.gGame ? 'selected' : ''}>${esc(defFor(m.game_id, m.name).name)} leaders</option>`).join('');
-  sel.value = S.gGame;
+  renderPicker(menu.map(m => ({ id:m.game_id, name:m.name })), S.gGame, 'Which Global board');
 }
 function renderGlobal(){
   const lb = $('#lb'), d = S.period, el = $('#counts');
-  const empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; $('#rankNote').textContent = ''; $('#countSec').hidden = true; el.innerHTML = ''; };
-  $('#gfilters').hidden = true; // shown again below once there's a board to pick from
+  const empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; rankNote(''); $('#countSec').hidden = true; el.innerHTML = ''; };
+  if (!S.ready || (LIVE && !S.me)) renderPicker([], '');
   if (!S.ready) return empty(S.failed ? 'The global leaderboard will show here once you are connected.' : 'Loading…');
   if (LIVE && !S.me) return empty('Sign in to see the global leaderboard.');
   const gg = S.gGame, c = S.glob[globKey(d, gg)];
@@ -1533,8 +1584,7 @@ function renderGlobal(){
   if (!c?.data) return empty(c?.err ? `${esc(c.err)}<br><button type="button" class="ghost" id="globRetry" style="margin-top:12px">Try again</button>` : 'Loading the global leaderboard…'), $('#globRetry')?.addEventListener('click', () => loadGlobal(d, true));
   const G = c.data, M = G.counted * 100, C = G.counted, per = d === 1 ? 'today' : `in the last ${d} days`, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const gn = gg ? defFor(gg, S.gName || G.games?.[0]?.name).name : '';
-  if (gg) $('#rankNote').textContent = `${gn} leaders: your ${gn} scores out of 100 added up${C ? ` over the ${C} day${C === 1 ? '' : 's'} it counted (up to ${M} points)` : ''}. A day counts when 2 or more players played that day's puzzle, and a counted day you skip scores 0. Ties go to most wins. Only results pasted from the game count, and only display names are shown.`;
-  else $('#rankNote').textContent = `Scored like Friends: your scores out of 100 added up across the counted games${C ? ` (${C} so far, so up to ${M} points)` : ''}. A game counts on a day when 2 or more players played it, and only popular games count (${G.need_game}+ players this month). A counted game you skip scores 0. Only results pasted from the game count, and only display names are shown.`;
+  rankNote(C ? `${gg ? `${esc(gn)} only. ` : ''}Up to ${M} points from ${pl(C, gg ? 'counted day' : 'counted game')}.` : '');
   const rows = G.rows || [], nm = r => r.name + (r.me ? ' (you)' : ''), ORD = ['1st','2nd','3rd'], MED = ['#f5c542','#cfd5dd','#e0a36a'];
   const top = rows.slice(0, 50), mine = rows.find(r => r.me), podium = top.length >= 3 ? top.slice(0,3) : [];
   const pod = (r, i) => `<div class="pod p${i+1}${r.me ? ' me' : ''}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.name)}">${esc(initials(r.name))}<span class="medal" style="background:${MED[i]}">${r.rank}</span></span><span class="nm"><span class="sr">${r.rank === i + 1 ? ORD[i] : `Tied ${r.rank}`}: </span>${esc(nm(r))}</span><span class="step">${fmtP(r.total)}<small class="u"> of ${M}</small></span></div>`;
@@ -1547,12 +1597,14 @@ function renderGlobal(){
     + (far ? `<p class="lbhead">You</p><div class="rows">${row(far)}</div>` : '')
     + `<p class="gme">${G.hidden_me ? 'You\'re hidden from Global. <a href="#me">Show me on Global</a>' : !mine ? (gg ? `You're not on the ${esc(gn)} board ${per} yet: paste your ${esc(gn)} result.` : `You're not on the board ${per} yet: paste a result from a game that counts.`) : masked ? `You show as ${esc(mine.name)} so your email stays private. <a href="#me">Set a display name</a>` : `${pl(G.ranked, 'player')} ranked. <a href="#me">Hide me from Global</a>`}</p>`;
   $('#countSec').hidden = false;
-  const line = g => { const df = defFor(g.game_id, g.name); return `<div class="lr">${gpic(df, 'sm')}<div class="t"><b>${esc(df.name)}</b><small>${g.players} players this month · ${g.days ? `counted on ${g.days} day${g.days === 1 ? '' : 's'} ${d === 1 ? 'today' : `in ${d} days`}` : `not counted ${d === 1 ? 'today' : `in ${d} days`} yet`}</small></div></div>`; };
+  const line = g => { const df = defFor(g.game_id, g.name); return `<div class="lr">${gpic(df, 'sm')}<div class="t"><b>${esc(df.name)}</b><small>${pl(g.players, 'player')} this month · ${g.days ? (d === 1 ? 'counted today' : `counted ${g.days} of ${d} days`) : 'not counted yet'}</small></div></div>`; };
   el.innerHTML = gg ? (G.games?.length ? G.games.map(line).join('') : `<p class="note" style="margin:16px 0">${esc(gn)} needs 2 or more players this month.</p>`)
-      + `<p class="note" style="margin:12px 0">This board is ${esc(gn)} only. Pick Total to see everyone across all popular games.</p><button type="button" class="link" id="globTotal" style="margin-top:-8px">See Total</button>`
+      + `<button type="button" class="link" id="globTotal" style="margin:4px 0 0">See all games</button>`
     : (G.games?.length ? G.games.map(line).join('') : `<p class="note" style="margin:16px 0">No game has ${G.need_game}+ players this month yet.</p>`)
-    + `<p class="note" style="margin:12px 0">A game counts on Global once ${G.need_game} or more players (half of this month's ${G.active}, at least 3, at most 10) pasted a result for it in the last 30 days.</p>`;
+    + `<p class="note" style="margin:12px 0">Games ${G.need_game} or more players have played this month.</p>`;
 }
+// One short line under the board; the full rules live in "How scoring works".
+function rankNote(t){ $('#rankNote').innerHTML = `${t ? `<span>${t}</span>` : ''}<button type="button" class="link" data-rules>How scoring works</button>`; }
 // Groups tab: who's in the group. The group's creator can remove anyone else (two taps).
 const isCreator = g => !!(g && S.me && g.owner === S.me.id);
 function showMembers(){ requestAnimationFrame(() => { const m = $('#memSec'); if (!m.hidden) { m.scrollIntoView({ behavior:'smooth', block:'start' }); $('#members').querySelector('button')?.focus({ preventScroll:true }); } }); }
@@ -1571,18 +1623,27 @@ function renderMembers(){
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
 // The full rules, always on the Leaderboard page (written from the settings, so they never go out of date).
 function renderRules(){
-  const need = allMode() ? 'everyone in the group' : `at least ${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} of you`;
-  $('#rules').innerHTML = `<ol>
-    <li><b>Each game gets a score out of 100</b><span class="note">Your result is turned into a score from 0 to 100. Every extra try costs the same: Wordle 1/6 is 100, 2/6 is 83, 3/6 is 67, 4/6 is 50, 5/6 is 33, 6/6 is 17 and a miss is 0. A time twice your target scores 50, and golf at even par is 50 (15 per stroke under or over). Tap any score to see the maths.</span></li>
-    <li><b>Scores learn from everyone</b><span class="note">The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more other players, it's purely how you rank. So a great round on an easy course doesn't automatically get 100, and every game's scale gets fairer as more people play.</span></li>
-    <li><b>Leaderboard: total points out of the counted games</b><span class="note">Every counted game is worth up to 100 points, and your total adds up your scores on them, shown as <b style="display:inline">total of maximum</b> (for example 245 of 400 for 4 counted games). Everyone in the board has the same maximum, so a counted game you skip scores 0.</span></li>
-    <li><b>When a game counts</b><span class="note">A game counts on a day when ${need} played it, so a game only you play earns nothing and doesn't raise the maximum. Each day's puzzle is its own counted game. On <b style="display:inline">All friends</b>, only games that at least half of you have in your games count.</span></li>
-    <li><b>Friends</b><span class="note">Everyone has their own friends list. Someone is on your <b style="display:inline">Friends</b> board only after one of you sends a friend request and the other accepts. Being in the same group doesn't make you friends.</span></li>
-    <li><b>Groups</b><span class="note">The <b style="display:inline">Groups</b> tab ranks everyone in one group with the same total points, friends or not, and every game counts there. Join with an invite link or code, and anyone in the group can invite more people. The person who started the group can remove members.</span></li>
-    <li><b>Global</b><span class="note">The <b style="display:inline">Global</b> tab ranks everyone on ${esc(CFG.siteName || 'Daily Game Stack')} with the same total points. A game counts on a day when 2 or more players played it, and only popular games count: ones at least half of this month's players have played (at least 3 players, never more than 10). Pick <b style="display:inline">Total</b> or one game, most-played first, to see that game's leaders: the same points for that game only, on days 2 or more players played it. Only display names and totals are shown, never results or emails, and you can hide yourself on <b style="display:inline">Me</b>.</span></li>
-    <li><b>Official results only</b><span class="note">Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in. Wordle, Connections and Strands must have that day's puzzle number, and a Wordle grid must match its score. Friends can see the pasted result.</span></li>
-    <li><b>Ranking</b><span class="note">Highest total first. Ties go to most wins (puzzles where you beat everyone who played). Choose Today, 7 days or 30 days, and All games or a single game.</span></li>
-  </ol>`;
+  const need = allMode() ? 'everyone' : `${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} or more of you`, sc = S.scope || 'friends', site = esc(CFG.siteName || 'Daily Game Stack');
+  const when = { friends:`A game counts on a day when ${need} played it, and only games at least half of your friends have in their games count here.`,
+    groups:`A game counts on a day when ${allMode() ? 'everyone in the group' : need.replace('of you', 'people in the group')} played it. Every game can count.`,
+    global:`A game counts on a day when 2 or more players played it, and only popular games count: ones at least half of this month's players have played (at least 3 players, never more than 10).` }[sc];
+  const who = [['friends', 'Friends', 'People you\'ve added. One of you sends a request and the other accepts. Sharing a group doesn\'t make you friends.'],
+    ['groups', 'Groups', 'Everyone in the group, friends or not. Join with an invite link or code. Whoever started it can remove members.'],
+    ['global', 'Global', `Everyone on ${site}. Only display names and totals show, and you can hide yourself on <a href="#me">Me</a>.`]];
+  const sec = (t, body) => `<details><summary>${t}</summary><div class="rb">${body}</div></details>`;
+  $('#rules').innerHTML = `<ol class="rsteps">
+      <li><span class="rn" aria-hidden="true">1</span><div><b>Every result scores 0 to 100</b><p>The better you do, the more you score. Tap any score to see how it was worked out.</p></div></li>
+      <li><span class="rn" aria-hidden="true">2</span><div><b>Counted games add up</b><p>Each counted game is worth up to 100, so 4 counted games means up to 400 points.</p></div></li>
+      <li><span class="rn" aria-hidden="true">3</span><div><b>Most points wins</b><p>A counted game you skip scores 0. Ties go to most wins.</p></div></li>
+    </ol>
+    <div class="racc">
+    ${sec('How a result becomes a score', `<p class="wcap">Wordle, for example</p><div class="wsc" role="img" aria-label="Wordle: 1 try 100, 2 tries 83, 3 tries 67, 4 tries 50, 5 tries 33, 6 tries 17, missed up to 8">${[['1',100],['2',83],['3',67],['4',50],['5',33],['6',17],['X','0–8']].map(([t, v]) => `<span>${t}<i>${v}</i></span>`).join('')}</div>
+      <ul class="rlist"><li><b>Tries</b><span>Every extra try costs the same.</span></li><li><b>Time</b><span>Your target time or faster is 100. Twice as long is 50.</span></li><li><b>Golf</b><span>Even par is 50, and each stroke under or over moves it 15.</span></li><li><b>Points</b><span>Your share of the most you could get.</span></li><li><b>Missed</b><span>A little credit for progress, always less than the worst solve.</span></li></ul>`)}
+    ${sec('Scores learn from other players', `<p>Once 10 or more other players have played a game in the last 30 days, your score also reflects how your result ranks against theirs, where the middle result is 50. At 50 or more players, it's purely how you rank.</p><p>So an easy day doesn't hand everyone 100, and every game gets fairer as more people play.</p>`)}
+    ${sec('When a game counts', `<p>${when}</p><p>Each day's puzzle counts on its own, so a game only you play earns nothing and doesn't raise anyone's maximum.</p>`)}
+    ${sec('Friends, groups and Global', `<ul class="rlist">${who.map(([k, t, d]) => `<li${k === sc ? ' class="on"' : ''}><b>${t}</b><span>${d}</span></li>`).join('')}</ul>`)}
+    ${sec('Only real results count', `<p>Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in, and friends can see what you pasted.</p>`)}
+    </div>`;
 }
 function renderCounts(H, ids, half){
   const el = $('#counts'); $('#countSec').hidden = !H;
@@ -1614,7 +1675,7 @@ function detailHtml(r){
 function openPlayer(id){
   const r = lbRows[id]; if (!r) return;
   $('#exTitle').textContent = r.name;
-  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel').selectedOptions[0]?.textContent || '') : ''}: <b>${fmtP(r.tot)} of ${r.max} points</b>. Played ${r.n} of ${r.count} counted game${r.count === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'} (best of everyone on the day).</p>` + detailHtml(r);
+  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel .gch.on')?.textContent || '') + ' only' : ''}: <b>${fmtP(r.tot)} of ${r.max} points</b>. Played ${r.n} of ${r.count} counted game${r.count === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'} (best of everyone on the day).</p>` + detailHtml(r);
   if ($('#dExplain').open) $('#dExplain').close(); $('#dExplain').showModal();
 }
 $('#lb').addEventListener('click', e => { const b = e.target.closest('[data-player]'); if (b) openPlayer(b.dataset.player); });
@@ -2035,7 +2096,7 @@ function explainStat(kind){
   const mine = myScores(), list = kind === 'week' ? mine.filter(x => x.puzzle_date >= daysAgo(6)) : mine.filter(x => x.puzzle_date === today());
   let html;
   if (kind === 'streak') { const si = streakInfo(); html = `<p>Days in a row with at least one score. Today doesn't break it until the day is over. Current streak: <b>${si.streak} day${si.streak===1?'':'s'}</b>${si.today ? '' : ' (play today to keep it going)'}.</p><p><b>Streak freezes:</b> you earn one for every 7 days in a row, and can save up to 2. If you miss a day, a saved freeze is used automatically and your streak carries on.</p><p>Freezes saved: <b>${si.freezes}</b>${si.used.length ? `. Used recently: ${si.used.map(dayLabel).map(esc).join(', ')}` : ''}.</p>`; }
-  else if (kind === 'rank' && S.scope === 'global') html = `<p>Global ranks everyone on ${esc(CFG.siteName || 'Daily Game Stack')} by <b>total points out of the counted games</b>, exactly like Friends.</p><p>Use the menu to switch from <b>Total</b> to one game's leaders (games with the most players are listed first). A single game's board uses the same points, for that game only, on days 2 or more players played it.</p><p>A game counts on a day when <b>2 or more players</b> played it, and only <b>popular games</b> count: ones that at least half of this month's players have played (at least 3 players, never more than 10, so it stays fair as more people join). Each counted game is worth up to 100, and your total adds up your scores out of 100 on them.</p><div class="math">4 counted games, so up to 400<br>You 83 + 67 + 90 + 0 (skipped) = 240 of 400</div><p>Everyone has the same maximum, so a counted game you skip scores 0. Ties go to whoever beat everyone on the most puzzles. Only results pasted from the game count.</p><p>Only display names and totals are shown. If your name looks like your email, you show as "Player" and a code. You can hide yourself on Me.</p>`;
+  else if (kind === 'rank' && S.scope === 'global') html = `<p>Global ranks everyone on ${esc(CFG.siteName || 'Daily Game Stack')} by <b>total points out of the counted games</b>, exactly like Friends.</p><p>Tap a game above the board to see that game's leaders (games with the most players come first). A single game's board uses the same points, for that game only, on days 2 or more players played it.</p><p>A game counts on a day when <b>2 or more players</b> played it, and only <b>popular games</b> count: ones that at least half of this month's players have played (at least 3 players, never more than 10, so it stays fair as more people join). Each counted game is worth up to 100, and your total adds up your scores out of 100 on them.</p><div class="math">4 counted games, so up to 400<br>You 83 + 67 + 90 + 0 (skipped) = 240 of 400</div><p>Everyone has the same maximum, so a counted game you skip scores 0. Ties go to whoever beat everyone on the most puzzles. Only results pasted from the game count.</p><p>Only display names and totals are shown. If your name looks like your email, you show as "Player" and a code. You can hide yourself on Me.</p>`;
   else if (kind === 'rank') html = `<p>The leaderboard shows your <b>total points out of the counted games</b>.</p><p>A game counts on a day when ${allMode() ? '<b>everyone in the group</b> played it' : `at least <b>${needPlayers([])} people</b> in the group played it`}. Each counted game is worth up to 100, and your total adds up your scores out of 100 on them. Only results pasted from the game count; typed-in scores stay on your own tiles.</p><div class="math">4 counted games, so up to 400<br>You 83 + 67 + 90 + 0 (skipped) = 240 of 400</div><p>Everyone has the same maximum, so a counted game you skip scores 0, and a game only you play doesn't count at all. "Just played" results have no score, so they count as 0. Ties go to whoever beat everyone on the most puzzles.</p><p>Tap anyone to see each counted game, who they beat and the exact result they pasted. Scores logged more than a day late, or edited, are flagged.</p>`;
   else if (!list.length) html = `<p>No scores ${kind === 'week' ? 'in the last 7 days' : 'yet today'}. ${kind === 'today' ? 'A day without games simply scores 0.' : ''}</p>`;
   else { const tot = list.reduce((a,x) => a + x.points, 0); html = `<div class="math">${list.map(x => `${esc(x.game_name || 'Game')} ${x.points}`).join(' + ')} = <b>${tot}</b></div><p class="note">This is your own total. The leaderboard adds up only the games that count for your friends or group.</p>`; }
@@ -2435,9 +2496,17 @@ $('#scope').addEventListener('click', e => { const b = e.target.closest('button'
   if (s !== 'global') S.group = s === 'groups' ? (S.ggroup && S.groups.some(x => x.id === S.ggroup) ? S.ggroup : S.groups.find(x => !x.virtual)?.id || null) : S.groups.some(x => x.id === 'friends') ? 'friends' : null;
   renderBoard(); });
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.period = +b.dataset.p; document.querySelectorAll('#seg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); renderBoard(); });
-$('#gameSel').addEventListener('change', e => { S.game = e.target.value; renderBoard(); });
 const pickGlob = g => { S.gGame = g || ''; store.set('dgd_gglobal', S.gGame); renderBoard(); };
-$('#globSel').addEventListener('change', e => pickGlob(e.target.value));
+$('#gameSel').addEventListener('click', e => {
+  const n = e.target.closest('[data-gnav]'), st = $('#gameSel .gstrip');
+  if (n && st) return st.scrollBy({ left:+n.dataset.gnav * st.clientWidth * .7 });
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  if (S.scope === 'global') pickGlob(b.dataset.g); else { S.game = b.dataset.g; renderBoard(); }
+  $(`#gameSel [data-g="${CSS.escape(b.dataset.g)}"]`)?.focus({ preventScroll:true });
+});
+$('#gameSel').addEventListener('scroll', pickerEdges, true);
+addEventListener('resize', pickerEdges);
+document.addEventListener('click', e => { if (!e.target.closest('[data-rules]')) return; const r = $('#rulesSec'); r.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }); });
 $('#counts').addEventListener('click', e => { if (e.target.closest('#globTotal')) pickGlob(''); });
 $('#grpSel').addEventListener('change', e => { pickGroup(e.target.value); S.game = ''; renderBoard(); });
 $('#members').addEventListener('click', async e => {
