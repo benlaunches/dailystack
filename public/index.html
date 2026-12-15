@@ -3089,7 +3089,7 @@ function renderGroupPage(){
   const gm = {}; S.scores.forEach(x => { if (!inG.has(x.user_id) || x.puzzle_date < mo) return; const m = gm[x.game_id] ||= { id:x.game_id, name:x.game_name, who:new Set(), n:0 }; m.who.add(x.user_id); m.n++; });
   const games = Object.values(gm).sort((a, b) => b.who.size - a.who.size || b.n - a.n), common = games.filter(m => m.who.size >= 2).length;
   const by = g.owner ? (g.owner === S.me.id ? 'Started by you' : `Started by ${esc(who(g.owner))}`) : '';
-  const GL = gList(g.id), SG = gSug(g.id), boss = g.owner ? esc(who(g.owner)) : 'the creator', pm = x => `${x} member${x === 1 ? '' : 's'}`;
+  const GL = gList(g.id), SG = gSug(g.id), off = !!S.ggOff, boss = g.owner ? esc(who(g.owner)) : 'the creator', pm = x => `${x} member${x === 1 ? '' : 's'}`;
   const hero = `<section class="card gphero" style="--gc:${gColor(g)}" aria-labelledby="gpName"><div class="gpban"></div><div class="gpbody">${gav(g, 'lg')}
     <h2 class="gpname" id="gpName">${esc(g.name)}</h2>
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
@@ -3103,11 +3103,11 @@ function renderGroupPage(){
   const sugRows = SG.length ? `<p class="lsub">${mine ? 'Suggested by members' : 'Suggestions'}</p>` + SG.map(r => gRow(r.game_id, r.name, `Suggested by ${r.suggested_by === S.me.id ? 'you' : esc(who(r.suggested_by))}${mine ? '' : ` · waiting for ${boss}`}`,
       mine ? `<div class="acts2"><button type="button" class="link" data-ggno="${esc(r.game_id)}" aria-label="Decline ${esc(defFor(r.game_id, r.name).name)}">Decline</button><button type="button" class="pri" data-ggok="${esc(r.game_id)}" aria-label="Approve ${esc(defFor(r.game_id, r.name).name)}">Approve</button></div>` : '')).join('') : '';
   const listRows = GL.length ? GL.map(r => gRow(r.game_id, r.name, stat(r.game_id))).join('')
-    : `<p class="note gglead">${mine ? 'Pick the games your group plays. Then only those count on the group leaderboard, and every result counts, even if only one of you played.' : `${boss === 'you' ? 'You haven\'t' : `${boss} hasn't`} picked the group's games yet, so any game 2 or more of you play counts. Suggest one!`}</p>`
-      + (mine ? `<button type="button" class="pri wide" data-ggedit>Choose the group's games</button>` : '')
+    : off ? '' : `<p class="note gglead">${mine ? 'Pick the games your group plays. Then only those count on the group leaderboard, and every result counts, even if only one of you played.' : `${boss === 'you' ? 'You haven\'t' : `${boss} hasn't`} picked the group's games yet, so any game 2 or more of you play counts. Suggest one!`}</p>`
+      + (mine && !off ? `<button type="button" class="pri wide" data-ggedit>Choose the group's games</button>` : '')
       + (games.length ? `<p class="lsub">Played in this group this month</p>` + games.slice(0, 6).map(m => gRow(m.id, m.name, stat(m.id))).join('') : '');
   const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">Group games</h2>${GL.length ? `<span class="note">${GL.length} game${GL.length === 1 ? '' : 's'} count</span>` : ''}</div><div class="card lst gpgames">${listRows}${sugRows}`
-    + (mine ? (GL.length ? '<div class="lr"><button type="button" class="wide" data-ggedit>Edit the list</button></div>' : '') : '<div class="lr"><button type="button" class="wide" data-ggsug>+ Suggest a game</button></div>') + `</div></section>`;
+    + (off ? '' : mine ? (GL.length ? '<div class="lr"><button type="button" class="wide" data-ggedit>Edit the list</button></div>' : '') : '<div class="lr"><button type="button" class="wide" data-ggsug>+ Suggest a game</button></div>') + `</div></section>`;
   main.innerHTML = hero; $('#gpGames').innerHTML = gl;
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
