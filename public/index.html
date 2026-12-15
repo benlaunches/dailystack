@@ -1891,14 +1891,14 @@ function chalMsg(sel){
   const site = CFG.siteName || 'Daily Game Stack', url = location.origin + '/';
   if (sel !== 'all') {
     const o = chal.games.find(g => g.id === sel) || chal.all.find(g => g.id === sel); if (!o) return null; const n = o.d.name;
-    const text = o.played ? (o.det ? `I got ${o.det} on ${n} today. Think you can beat it? Play it and paste your result on ${site}.` : `I played ${n} today. Think you can beat me? Play it and paste your result on ${site}.`)
-      : `${n} challenge: play today's and paste your result on ${site}. Let's see who wins.`;
-    return { title:`${n} challenge`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
+    const text = o.played ? (o.det ? `⚔️ ${n} showdown! I got ${o.det}. Beat that. Play today's and paste your result on ${site}. 🔥` : `⚔️ ${n} showdown! I've played today's. Your move. Play it and paste your result on ${site}. 🔥`)
+      : `⚔️ ${n} showdown! Play today's, paste your result on ${site}, and let's crown today's champion. 🏆`;
+    return { title:`${n} showdown`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
   }
   const L = chal.all, names = L.map(o => o.d.name);
   return { title:'Daily game challenge', url,
-    text:chal.played ? `I played ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))} today. Your turn! Play ${L.length === 1 ? 'it' : 'them'} and paste your results on ${site} so we can see who wins.`
-      : `Daily game challenge${names.length ? `: ${andList(names)}` : ''}. Play today's ${names.length === 1 ? 'game' : 'games'} and paste your results on ${site} so they count. Let's see who wins.` };
+    text:chal.played ? `🏆 GAME DAY! I've posted my scores: ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))}. The bar is set. Play ${L.length === 1 ? 'it' : 'them'}, paste your results on ${site}, and come take my crown. 🔥`
+      : `🏆 GAME DAY! ${names.length ? `Today's challenge: ${andList(names)}. Play ${names.length === 1 ? 'it' : 'every one'}` : "Play today's games"}, paste your ${names.length === 1 ? 'result' : 'results'} on ${site}, and let's crown today's champion. 🔥` };
 }
 // Tap Challenge friends: with more than one game, pick all of them or just one; with one, send straight away.
 function challenge(btn){
