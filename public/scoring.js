@@ -327,6 +327,29 @@ const PRESETS = [
   { id:'site:headcountgame.com', color:'#7c3aed', name:'Headcount', url:'https://headcountgame.com/', tags:'party survey guess', scoring:{ type:'points', n:100 }, detect:/\bHeadcount\s*#\s*\d+/i,
     read:t => { const m = t.match(/\bHeadcount\s*#\s*\d+[^\n]*?(\d{1,3})\s*points?\b/i); if (!m || +m[1] > 100) return null; const v = +m[1]; return { points:v, detail:`${v}/100`, work:`${v} ÷ 100 × 100 = ${v}`, cmp:v / 100, kind:'points' }; },
     how:'the night\'s own score out of 100 (5 rooms × 20)' },
+  // Fermi (fermi.gg): 3 estimates a day, each scored as how many times off you were ("2.18×"); the day's score is their
+  // average multiple (1× = perfect, lower is better, the game caps it at 1,000×). Share, from the game's own code:
+  // "Fermi · No. 141 / 01 ↑ 1.45× / … / ───── / 1.94× score · top 8%". Scored on the game's own log scale (it measures
+  // closeness as log10(multiple) ÷ 3): 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0.
+  { id:'site:fermi.gg', color:'#b45309', name:'Fermi', url:'https://fermi.gg/', tags:'estimate numbers math guess', scoring:{ type:'points', n:100 }, detect:/\bFermi\s*[·•\-]?\s*No\.\s*\d+/i,
+    read:t => { const m = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*[×x]\s*score/i); if (!m) return null; const v = Math.min(1000, Math.max(1, num(m[1]))), p = clamp(Math.round(100 * (1 - Math.log10(v) / 3)), 0, 100);
+      return { points:p, detail:`${m[1]}× off`, work:`100 × (1 − log10(${m[1]}) ÷ 3) = ${p}`, cmp:-v, kind:'read:fermi' }; },
+    how:'your day\'s score is how many times off your guesses were (1× = perfect). On the game\'s own scale: 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0' },
+  // Stars (Inkwell Games): a star-battle logic puzzle. Share, from the game's own code: "Inkwell Games - Stars /
+  // Monday, December 14 / ⭐ 4:32 🎯 a perfect game" (or "💡 2 hints/checks"). Scored on time; each hint or check adds
+  // 30 seconds. Target 2:00, so 4:00 = 50.
+  { id:'site:inkwellgames.com/games/stars', color:'#ca8a04', name:'Stars', url:'https://inkwellgames.com/games/stars', tags:'logic stars star battle grid', scoring:{ type:'time', n:120 }, detect:/Inkwell Games\s*-\s*Stars\b/i,
+    read:t => { const m = t.match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/m); if (!m) return null; const sec = (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]);
+      const h = +((t.match(/💡\s*(\d+)\s*hints?/u) || [])[1] || 0), v = sec + 30 * h, p = v <= 120 ? 100 : Math.max(1, Math.round(100 * 120 / v));
+      return { points:p, detail:`${fmtT(sec)}${h ? ` + ${h} hint${h === 1 ? '' : 's'}` : ''}`, work:`${fmtT(sec)}${h ? ` + ${h} × 0:30 = ${fmtT(v)}` : ''}${v <= 120 ? ' is at or under the 2:00 target = 100' : `: 120s target ÷ ${v}s × 100 = ${p}`}`, cmp:-v, kind:'read:stars' }; },
+    how:'time, with each hint or check adding 0:30: 2:00 or faster = 100, 4:00 = 50' },
+  // elect.horse: draw districts so the horse wins. Share, from the game's own code: "elect.horse Day 53 · Normal /
+  // 🐴 Horse wins · ⏱️ 1:23 · 💡 no hints". Win = 100 minus 10 a hint (never below 60); a tie 40; a loss 15.
+  { id:'site:elect.horse', color:'#a16207', name:'elect.horse', url:'https://elect.horse/', tags:'logic map districts gerrymandering', scoring:{ type:'points', n:100 }, detect:/\belect\.horse\s+Day\s+\d+/i,
+    read:t => { const m = t.match(/Horse\s+(wins|ties|loses)\b/i); if (!m) return null; const o = m[1].toLowerCase(), h = /no hints/i.test(t) ? 0 : +((t.match(/(\d+)\s*hints?/i) || [])[1] || 0);
+      const p = o === 'wins' ? Math.max(60, 100 - 10 * h) : o === 'ties' ? 40 : 15;
+      return { points:p, detail:`horse ${o}${h ? `, ${h} hint${h === 1 ? '' : 's'}` : ''}`, work:o === 'wins' ? `Won: 100 − ${h} hint${h === 1 ? '' : 's'} × 10 = ${p}${p === 60 && h > 4 ? ' (minimum 60)' : ''}` : o === 'ties' ? 'Tie = 40' : 'Lost = 15 (any win scores at least 60)', cmp:p, kind:'read:elect-horse' }; },
+    how:'the horse wins = 100, minus 10 a hint (never below 60); a tie = 40; a loss = 15' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };

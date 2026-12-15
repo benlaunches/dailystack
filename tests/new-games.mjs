@@ -44,7 +44,11 @@ const games = (await feed()).map(g => {
   // Auto checks (a hint for the reviewer, not a verdict).
   const flags = [];
   const sc = preset ? preset.scoring : g.scoring;
-  if (!preset && status !== 'reviewed' && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): no real scoring');
+  // Ben (Dec 15): a game left on "played" is never done. Its scoring comes from its website (rules page, or the share
+  // text its own code builds), so it stays on the list until it has a real rule, even if reviewed before.
+  if (!preset && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): work out its scoring from its website');
+  // Players pressed "Scoring doesn't make sense? Flag it for review" on this game's results.
+  if (g.player_flags > 0) flags.push(`players flagged its scoring ${g.player_flags} time${g.player_flags === 1 ? '' : 's'} in the last 30 days`);
   // A game on a big site's sub-page sometimes gets the publisher's name ("The New York Times" for Pips).
   const words = String(g.name || '').toLowerCase().match(/[a-z0-9]{3,}/g) || [];
   if (!preset && g.key.includes('/') && !words.some(w => g.key.slice(g.key.indexOf('/')).includes(w))) flags.push(`name "${g.name}" may be the site's, not the game's`);
