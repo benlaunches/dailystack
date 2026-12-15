@@ -783,7 +783,6 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 
 <dialog id="dLog" aria-labelledby="logTitle"><form id="fLog">
   <div class="dh"><div class="dtitle"><span id="logBadge"></span><h2 id="logTitle">Log score</h2></div><button type="button" class="x" id="logCancel" aria-label="Close">✕</button></div>
-  <div class="seg2" id="logDay" role="group" aria-label="Which day"><button type="button" data-d="0" class="on">Today</button><button type="button" data-d="1">Yesterday</button></div>
   <label for="logText">Paste your result</label>
   <textarea id="logText" inputmode="none" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Press and hold, then Paste"></textarea>
   <div id="manualWrap"></div>
@@ -1991,9 +1990,7 @@ function openReport(arg){
   $('#repMsg').value = ''; $('#repErr').textContent = '';
   if (repCtx.flagged) $('#repMsg').value = 'This score doesn\'t make sense to me.';
   if (repCtx.flagged) $('#repAbout').insertAdjacentHTML('beforeend', `<span class="note" style="display:block;margin-top:4px">How it was scored: ${esc(repCtx.flagged)}</span>`);
-  $('#repReply').innerHTML = !LIVE ? '' : S.me
-    ? `<label class="gtog rtog"><span><b>Email me back</b><small>We'll reply to the email you signed in with.</small></span><input type="checkbox" role="switch" id="repOk" checked></label>`
-    : `<label for="repEmail">Your email <span class="note">(optional, if you'd like a reply)</span></label><input id="repEmail" type="email" autocomplete="email" maxlength="200">`;
+  $('#repReply').innerHTML = '';   // Ben (Dec 15): no "email me back"; reports are read, not answered by email
   setRepKind(kind);
   $('#repForm').hidden = false; $('#repDone').hidden = true; $('#repSend').disabled = false; $('#repSend').textContent = 'Send report';
   $('#dReport').showModal();
@@ -2027,9 +2024,9 @@ $('#fReport').addEventListener('submit', async e => {
   try {
     const { error } = await sb.rpc('send_report', { p_kind:k, p_message:msg, p_game_id:gid || null, p_game_name:gname || null,
       p_result:same && repCtx.result ? String(repCtx.result).slice(0, 2000) : null, p_points:same && repCtx.day ? repCtx.points : null, p_day:same && repCtx.day ? repCtx.day : null,
-      p_reply:S.me ? !!$('#repOk')?.checked : !!email, p_email:email || null, p_page:(location.hash || '#games').slice(0, 200), p_device:device, p_visitor:visitorId() });
+      p_reply:false, p_email:null, p_page:(location.hash || '#games').slice(0, 200), p_device:device, p_visitor:visitorId() });
     if (error) throw error;
-    $('#repDoneT').textContent = (S.me ? $('#repOk')?.checked : email) ? 'We read every report and we\'ll email you if we have a question or once it\'s fixed.' : 'We read every report. Thanks for helping make Daily Game Stack better.';
+    $('#repDoneT').textContent = 'We read every report. Thanks for helping make Daily Game Stack better.';
     $('#repForm').hidden = true; $('#repDone').hidden = false; $('#repDoneH').focus();
   } catch (x) { err.textContent = oops(x, 'Couldn\'t send that. Please try again.'); b.disabled = false; b.textContent = 'Send report'; }
 });
@@ -2235,7 +2232,6 @@ function logPreview(){
   if (r && !r.msg && !r.wrong) $('#logPrev').insertAdjacentHTML('beforeend', flagLink('log', { gid:logDef.id, name:logDef.name, day:logDay(), result:r.raw ?? $('#logText').value, points:r.points, detail:r.detail, work:r.work }));
   if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
 }
-$('#logDay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLogDay(+b.dataset.d); });
 $('#logText').addEventListener('input', logPreview);
 $('#logCancel').addEventListener('click', () => $('#dLog').close());
 $('#logDel').addEventListener('click', async () => {
