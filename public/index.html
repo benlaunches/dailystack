@@ -185,14 +185,34 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 .fab{display:none;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .phoneonly{display:none}
 .addbar{margin-top:16px;background:var(--surf);box-shadow:var(--sh);min-height:52px;border-radius:999px}
+/* Me page: profile card (picture, name, three stats), then a plain settings list. */
 .mecard{padding:24px}
+#me{scroll-margin-top:100vh}
 .mehead{display:flex;align-items:center;gap:16px}
-.mehead .av{width:64px;height:64px;font-size:22px}
-.mehead b{display:block;font-size:var(--t4);font-weight:800}
+.mehead .av,.mehead img.av{width:72px;height:72px;font-size:24px}
+.mehead .t{flex:1;min-width:0}
+.mehead b{display:block;font-size:var(--t5);font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead small{display:block;color:var(--mut);font-size:var(--t2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead .edit{flex:none;min-height:40px;border-radius:999px;padding:0 16px}
 .linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:var(--t2);font-weight:600;cursor:pointer}
-.mehead b + .linkbtn{display:inline-block;margin:0}
-.mehead .note{display:block}
-.mebtns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.mestats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.mestat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mestat b{display:flex;align-items:center;gap:6px;font-size:var(--t5);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mestat svg{width:22px;height:22px;flex:none}
+.mestat span{color:var(--mut);font-size:var(--t1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mestat.fire svg{color:#f97316}.mestat.ice svg{color:#38bdf8}.mestat.off svg{color:var(--ghost)}
+.mlist{padding:4px 0;overflow:hidden}
+#meList > *{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 20px;margin:0;border-radius:0;background:none;text-align:left;font:600 var(--t3)/1.25 var(--font);color:var(--ink);justify-content:flex-start}
+#meList > * + *{border-top:1px solid var(--line)}
+#meList > button:hover{background:var(--surf2)}
+.mlist .ic{width:36px;height:36px;border-radius:10px;background:var(--surf2);display:grid;place-items:center;flex:none}
+.mlist .ic svg{width:20px;height:20px}
+.mlist .lbl{flex:1;min-width:0}
+.mlist .lbl small{display:block;color:var(--mut);font-size:var(--t1);font-weight:500;margin-top:2px}
+.mlist .chev{width:18px;height:18px;color:var(--mut);flex:none}
+.mlist .gtog{cursor:pointer}
+.mlist .out{color:var(--red)}.mlist .out .ic{background:color-mix(in srgb,var(--red) 14%,transparent)}
+@media(max-width:400px){.mecard{padding:20px}.mehead{gap:12px}.mehead .av{width:60px;height:60px;font-size:20px}.mestat{padding:10px}#meList > *{padding:10px 16px}}
 @media(max-width:1023px){
   body:not(.out){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .tabbar:not([hidden]){display:flex}
@@ -218,7 +238,7 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 /* Profile pictures: a player's own photo fills the circle; otherwise their initials on their colour. */
 .av{position:relative;overflow:hidden}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.avedit{position:relative;padding:0;width:64px;height:64px;min-height:0;border-radius:50%;background:none;flex:none}
+.avedit{position:relative;padding:0;min-height:0;border-radius:50%;background:none;flex:none;display:block}
 .avedit:hover{background:none}.avedit:focus-visible{outline-offset:4px}
 .avedit .cam{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--surf)}
 .avedit .cam svg{width:15px;height:15px}
@@ -424,7 +444,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .rnote .link{min-height:32px;font-size:var(--t2);color:var(--ink);font-weight:600}
 .side .recap{margin-top:0}
 @media(max-width:599px){.wo{display:none}}
-@media(min-width:1024px){#pgFriends .side,#pgMe .side{padding-top:56px}}
+@media(min-width:1024px){#pgFriends .side{padding-top:56px}}
 .big3{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .vs{margin:0;color:var(--mut);font-size:var(--t1)}
 .h2p{font:800 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
@@ -446,7 +466,7 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .gme{font-size:var(--t1);text-align:center;margin:8px 0 0;color:var(--mut)}
 .gtog{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border-radius:16px;background:var(--surf2);cursor:pointer}
 .gtog span{flex:1;min-width:0}.gtog b{display:block;font-size:var(--t3);font-weight:700}.gtog small{display:block;color:var(--mut);font-size:var(--t1);margin-top:2px}
-.gtog input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:999px;background:var(--ghost);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.gtog input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--ghost);position:relative;margin:0;cursor:pointer;transition:background .15s}
 .gtog input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
 .gtog input:checked{background:var(--ink)}.gtog input:checked::after{transform:translateX(20px);background:var(--surf)}
 .gtog input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.gtog input:disabled{opacity:.5}
@@ -691,6 +711,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .gcard b{font-size:var(--t3);font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard small{color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard .ab{color:var(--ink);opacity:.8;font-size:var(--t2)}
+.gcard .pend{color:var(--hiT);font-weight:700}
 .gcard .chev{color:var(--mut);font-size:24px;line-height:1;flex:none}
 .gcard.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .gcard.new:hover{background:var(--surf2)}
@@ -730,6 +751,18 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .gphow h2{font-size:var(--t4);margin:0 0 12px}.gphow ul{margin:0 0 16px;padding-left:18px;display:grid;gap:8px;color:var(--mut);font-size:var(--t2)}.gphow b{color:var(--ink);font-weight:650}
 .grpick .gch .gav{margin-right:0}
 .gch.addg{color:var(--mut);background:transparent;border:1.5px dashed var(--ghost)}
+.ggrow .ggchk{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ghost);font:800 14px/1 var(--font);color:var(--on)}
+.ggrow.on .ggchk{background:var(--good);border-color:var(--good)}
+.ggrow .ggst{flex:none;font-size:var(--t2);font-weight:650;color:var(--mut);padding:0 4px}
+.ggrow .ggst.go{color:var(--ink);background:var(--surf2);border-radius:999px;padding:8px 14px}
+.ggrow .gpic{width:44px;height:44px;border-radius:13px;font-size:20px}
+.ggrow small{color:var(--mut);font-size:var(--t1)}
+#ggList .lsub{margin:16px 8px 4px}
+.ggfoot{position:sticky;bottom:-24px;margin:8px -24px -24px;padding:4px 24px 24px;background:var(--surf);border-top:1px solid var(--line)}
+.ggfoot .big{margin-top:12px}
+.gpgames .gglead{margin:16px 0 12px}
+.gpgames .pri.wide{margin-bottom:12px}
+.gpgames .lr .acts2 .pri{min-height:40px}
 .joinhero .gav.lg{box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .grpcard .gav{flex:none}
 </style>
@@ -833,8 +866,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="page" id="pgMe">
     <h2 class="pageh" aria-hidden="true">Me</h2>
     <div class="col">
-      <section class="sec" id="me" aria-labelledby="meH">
-        <div class="sech"><h2 id="meH">You</h2></div>
+      <section class="sec" id="me" aria-label="Your profile">
         <div class="card mecard" id="meCard"></div>
         <input type="file" id="mePicIn" accept="image/*" hidden>
       </section>
@@ -842,6 +874,10 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
         <div class="sech"><h2 id="wkH">This week <span class="wk" id="sWeek"></span></h2><button type="button" class="info" data-ex="week" aria-label="How the week adds up"><span aria-hidden="true">i</span></button></div>
         <div class="card wkc"><div class="scroll"><table class="sc7" id="card"></table></div></div>
         <details class="how"><summary>How scoring works</summary><div id="howto" class="note"></div></details>
+      </section>
+      <section class="sec" id="meSet" aria-labelledby="msH">
+        <div class="sech"><h2 id="msH">Settings</h2></div>
+        <div class="card mlist" id="meList"></div>
       </section>
     </div>
     <div class="side">
@@ -989,6 +1025,14 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <button type="button" class="pri big wide" id="gJoinBtn">Join group</button>
   </div>
   <div class="err" id="gErr" role="alert"></div>
+</form></dialog>
+
+<dialog id="dGGames" aria-labelledby="ggH"><form id="fGG">
+  <div class="dh"><h2 id="ggH">Group games</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <p class="note" id="ggSub" style="margin:0"></p>
+  <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label for="ggQ" class="sr">Search games</label><input id="ggQ" type="search" autocomplete="off" placeholder="Search games" enterkeyhint="search"></div>
+  <div class="res" id="ggList"></div>
+  <div class="ggfoot" id="ggFoot"><div class="err" id="ggErr" role="alert"></div><button type="button" class="pri big wide" id="ggSave">Save</button></div>
 </form></dialog>
 
 <dialog id="dFriend" aria-labelledby="frH"><form id="fFriend">
@@ -1246,12 +1290,13 @@ const API = {
       // Demo groups live in this browser: the sample group (with the sample friends) plus any you start.
       const dg = Demo.d.groups ||= [{ id:'demo', name:'Sample group', invite_code:'DEMO234XYZ', owner:'me', created_at:new Date(Date.now() - 20*864e5).toISOString() }];
       S.groups = [FRIENDS, ...dg.map(g => ({ ...g }))]; S.direct = fx.friends.slice();
+      S.gg = Demo.d.ggames ||= { demo:[{ game_id:'strands', name:'Strands', status:'suggested', suggested_by:'f0' }] };
       S.members = { friends:['me', ...S.direct], ...Object.fromEntries(dg.map(g => [g.id, g.id === 'demo' ? ['me','f0','f1','f2'] : ['me']])) };
       S.people = { me:'Me', ...Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [n]]) => [id, n])) };
       S.unames = Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [, u]]) => [id, u]));
       S.reqIn = fx.in.map(pr); S.reqOut = fx.out.map(pr);
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
-    } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
+    } else if (!S.me) { S.gg = {}; S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
     else {
       const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner,created_at,about,image,color').order('created_at').then(r => r.error ? sb.from('groups').select('id,name,invite_code,owner,created_at').order('created_at') : r), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
       // Friend requests: received ones wait for your answer, sent ones for theirs (none if the database is older).
@@ -1263,11 +1308,13 @@ const API = {
       (ms || []).forEach(m => (S.members[m.group_id] ||= []).push(m.user_id));
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
-      const [{ data:pr }, { data:sc, error }, { data:fg }] = await Promise.all([
+      const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }] = await Promise.all([
         sb.from('profiles').select('id,display_name,username,avatar').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name,username').in('id', ids) : r).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
-        fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] })]);
+        fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] }),
+        (gs || []).length ? sb.from('group_games').select('group_id,game_id,name,status,suggested_by,added_at').order('added_at') : Promise.resolve({ data:[] })]);
       if (error) throw error;
+      S.ggOff = !!ge; S.gg = {}; (gg || []).forEach(r => (S.gg[r.group_id] ||= []).push(r)); // older database: no game lists yet
       S.fgames = fg || [];
       S.people = Object.fromEntries((pr || []).map(p => [p.id, p.display_name]));
       S.unames = Object.fromEntries((pr || []).filter(p => p.username).map(p => [p.id, p.username]));
@@ -1553,8 +1600,8 @@ const isTyped = raw => { const t = String(raw || '').trim(); return t.length < 8
 const official = x => x.official != null ? !!x.official : !isTyped(x.raw);
 const cmpable = (x, y) => !(x.kind && y.kind && x.kind !== y.kind);
 const versus = (x, y) => { const a = x.kind && y.kind && x.cmp != null && y.cmp != null ? [x.cmp, y.cmp] : [x.points, y.points]; return a[0] > a[1] ? 1 : a[0] < a[1] ? -1 : 0; };
-function headToHead(ids, since, only, until, allow){
-  const need = needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, tot:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null), slots = [];
+function headToHead(ids, since, only, until, allow, needOver){
+  const need = needOver || needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, tot:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null), slots = [];
   S.scores.forEach(x => { if (!per[x.user_id] || x.puzzle_date < since || (until && x.puzzle_date > until) || (only && x.game_id !== only) || (allow && !allow.has(x.game_id))) return; (buckets[x.game_id + '|' + x.puzzle_date] ||= []).push(x); });
   Object.values(buckets).forEach(b => {
     const real = b.filter(x => x.detail !== 'played' && official(x)), gid = b[0].game_id;
@@ -1569,7 +1616,7 @@ function headToHead(ids, since, only, until, allow){
       const o = real.filter(y => y !== x && cmpable(x, y)), vs = y => versus(x, y);
       const beat = o.filter(y => vs(y) > 0).map(y => y.user_id), lost = o.filter(y => vs(y) < 0).map(y => y.user_id), tied = o.filter(y => vs(y) === 0).map(y => y.user_id);
       const pts = beat.length + tied.length / 2, p = per[x.user_id];
-      p.pts += pts; p.tot += +x.points || 0; p.n++; if (!lost.length && !tied.length) p.wins++;
+      p.pts += pts; p.tot += +x.points || 0; p.n++; if ((o.length || need >= 2) && !lost.length && !tied.length) p.wins++;
       p.ents.push({ x, pts, beat, lost, tied });
     });
   });
@@ -1598,15 +1645,17 @@ function renderBoard(){
   if (!S.group) return empty(`<div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No group yet. Start one and send the link to friends, or join theirs with a code.`);
   const ids = S.members[S.group] || [], since = daysAgo(S.period - 1);
   // Per-game view: only games that counted at least once in the last 30 days.
-  const fr = S.group === 'friends', half = fr ? halfGames(ids) : null, allow = half?.allow || null;
-  const month = headToHead(ids, daysAgo(29), '', null, allow), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
+  // A group with a game list: only its games count, and every result counts (even if only one member played).
+  const gl = grp ? gList(S.group) : [], glSet = gl.length ? new Set(gl.map(r => r.game_id)) : null, need1 = glSet ? 1 : 0;
+  const fr = S.group === 'friends', half = fr ? halfGames(ids) : null, allow = glSet || half?.allow || null;
+  const month = headToHead(ids, daysAgo(29), '', null, allow, need1), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
   if (S.game && !shared.some(g => g.id === S.game)) S.game = '';
   renderPicker(shared.map(g => ({ id:g.id, name:g.name })), S.game, 'Which games to compare');
-  const H = headToHead(ids, since, S.game, null, allow);
-  rankNote(H.slots.length ? `Up to ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}. Tap a name for details.` : '');
+  const H = headToHead(ids, since, S.game, null, allow, need1);
+  rankNote(glSet ? `Group games only. Every result counts, even if only one of you played${H.slots.length ? `: up to ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}` : ''}. Tap a name for details.` : H.slots.length ? `Up to ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}. Tap a name for details.` : '');
   const rows = ids.map(id => ({ ...H.per[id], person:S.people[id] || 'Former member', name:(S.people[id] || 'Former member') + (id === S.me.id ? ' (you)' : '') }));
-  const ranked = rows.filter(r => r.n).sort((a,b) => b.tot - a.tot || b.wins - a.wins || a.person.localeCompare(b.person)), M = H.max, C = H.slots.length;
-  const unranked = rows.filter(r => !r.n).sort((a,b) => b.solo.length - a.solo.length);
+  const ranked = rows.filter(r => r.n || (glSet && H.slots.length)).sort((a,b) => b.tot - a.tot || b.wins - a.wins || a.person.localeCompare(b.person)), M = H.max, C = H.slots.length;
+  const unranked = rows.filter(r => !ranked.includes(r)).sort((a,b) => b.solo.length - a.solo.length);
   lbRows = Object.fromEntries(rows.map(r => [r.id, { ...r, max:H.max, count:H.slots.length }]));
   const me = r => r.id === S.me.id, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const sub = r => `${r.n} of ${C} played · ${pl(r.wins, 'win')}`;
@@ -1710,6 +1759,9 @@ function renderGlobal(){
 function rankNote(t){ $('#rankNote').innerHTML = `${t ? `<span>${t}</span>` : ''}<button type="button" class="link" data-rules>How scoring works</button>`; }
 // Groups tab: who's in the group. The group's creator can remove anyone else (two taps).
 const isCreator = g => !!(g && S.me && g.owner === S.me.id);
+// A group's game list (set by its creator) and the games members suggested for it.
+const gList = gid => ((S.gg || {})[gid] || []).filter(r => r.status === 'listed');
+const gSug = gid => ((S.gg || {})[gid] || []).filter(r => r.status === 'suggested');
 function pickGroup(id){ S.group = S.ggroup = id; store.set('dgd_ggroup', id); }
 // The Leaderboard page shows Friends or Global. A group's leaderboard is on that group's page: the same board card moves there.
 function syncScope(){
@@ -1821,7 +1873,7 @@ function renderFriends(){
   { const gs = S.groups.filter(x => !x.virtual), pl = n => `${n} member${n === 1 ? '' : 's'}`;
     $('#fgroups').innerHTML = (gs.length ? '' : `<p class="note" style="margin:0 0 12px">A group is its own leaderboard: everyone in it sees each other's scores, friends or not. Make one for your family, your office or your group chat. You can be in as many as you like.</p>`)
       + `<div class="gcards">${gs.map(x => { const n = (S.members[x.id] || []).length, by = x.owner ? (x.owner === S.me?.id ? 'you started it' : `started by ${esc(who(x.owner))}`) : '';
-        return `<button type="button" class="gcard" data-gpage="${esc(x.id)}" aria-label="Open ${esc(x.name)}">${gav(x, 'md')}<span class="t"><b>${esc(x.name)}</b>${x.about ? `<small class="ab">${esc(x.about)}</small>` : ''}<small>${pl(n)}${by ? ' · ' + by : ''}</small></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}`
+        return `<button type="button" class="gcard" data-gpage="${esc(x.id)}" aria-label="Open ${esc(x.name)}">${gav(x, 'md')}<span class="t"><b>${esc(x.name)}</b>${x.about ? `<small class="ab">${esc(x.about)}</small>` : ''}<small>${pl(n)}${by ? ' · ' + by : ''}</small>${isCreator(x) && gSug(x.id).length ? `<small class="pend">${gSug(x.id).length} game suggestion${gSug(x.id).length === 1 ? '' : 's'} to review</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}`
       + `<button type="button" class="gcard new" data-newgrp>${gav({ name:'+' }, 'md plus')}<span class="t"><b>${gs.length ? 'New group' : 'Start a group'}</b><small>Name it, add a picture, invite people</small></span></button></div>`; }
   // Your friends: requests waiting for you first, then your friends, then requests you sent.
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
@@ -1910,14 +1962,14 @@ function chalMsg(sel){
   const site = CFG.siteName || 'Daily Game Stack', url = location.origin + '/';
   if (sel !== 'all') {
     const o = chal.games.find(g => g.id === sel) || chal.all.find(g => g.id === sel); if (!o) return null; const n = o.d.name;
-    const text = o.played ? (o.det ? `I got ${o.det} on ${n} today. Think you can beat it? Play it and paste your result on ${site}.` : `I played ${n} today. Think you can beat me? Play it and paste your result on ${site}.`)
-      : `${n} challenge: play today's and paste your result on ${site}. Let's see who wins.`;
-    return { title:`${n} challenge`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
+    const text = o.played ? (o.det ? `⚔️ ${n} showdown! I got ${o.det}. Beat that. Play today's and paste your result on ${site}. 🔥` : `⚔️ ${n} showdown! I've played today's. Your move. Play it and paste your result on ${site}. 🔥`)
+      : `⚔️ ${n} showdown! Play today's, paste your result on ${site}, and let's crown today's champion. 🏆`;
+    return { title:`${n} showdown`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
   }
   const L = chal.all, names = L.map(o => o.d.name);
   return { title:'Daily game challenge', url,
-    text:chal.played ? `I played ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))} today. Your turn! Play ${L.length === 1 ? 'it' : 'them'} and paste your results on ${site} so we can see who wins.`
-      : `Daily game challenge${names.length ? `: ${andList(names)}` : ''}. Play today's ${names.length === 1 ? 'game' : 'games'} and paste your results on ${site} so they count. Let's see who wins.` };
+    text:chal.played ? `🏆 GAME DAY! I've posted my scores: ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))}. The bar is set. Play ${L.length === 1 ? 'it' : 'them'}, paste your results on ${site}, and come take my crown. 🔥`
+      : `🏆 GAME DAY! ${names.length ? `Today's challenge: ${andList(names)}. Play ${names.length === 1 ? 'it' : 'every one'}` : "Play today's games"}, paste your ${names.length === 1 ? 'result' : 'results'} on ${site}, and let's crown today's champion. 🔥` };
 }
 // Tap Challenge friends: with more than one game, pick all of them or just one; with one, send straight away.
 function challenge(btn){
@@ -2038,7 +2090,18 @@ function renderShell(){
   if (out && document.body.dataset.page !== 'games') setPage('games', false);
   const nm = S.me?.display_name || 'Me', si = streakInfo();
   const pic = picOf(S.me?.id);
-  $('#meCard').innerHTML = S.me ? `<div class="mehead"><button type="button" class="avedit" id="mePic" aria-label="${pic ? 'Change your profile picture' : 'Add a profile picture'}">${avatar(nm, '', S.me.id)}<span class="cam" aria-hidden="true">${CAM}</span></button><div><b>${esc(nm)}</b><span class="meacts">${LIVE ? `<button type="button" class="linkbtn" id="meName">Edit name</button>` : ''}<button type="button" class="linkbtn" id="mePicB">${pic ? 'Change picture' : 'Add a picture'}</button>${pic ? '<button type="button" class="linkbtn" id="mePicDel">Remove picture</button>' : ''}</span><span class="note">${si.streak ? `${si.streak} day streak` : 'No streak yet'}${si.freezes ? ` · ${si.freezes} freeze${si.freezes === 1 ? '' : 's'} saved` : ''}</span></div></div><div class="mebtns"><button type="button" data-friends>Add a friend</button><button type="button" data-groups>Your groups</button><button type="button" id="meAcct">${LIVE ? 'Account and data' : 'Demo data: reset or download'}</button><button type="button" data-report>Report a problem</button>${LIVE ? '<button type="button" id="meOut">Sign out</button>' : ''}</div>${globTog()}` : '';
+  const un = S.me ? myUsername() : '', ng = active().length;
+  const ico = d => `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const stat = (cls, n, label, d, line) => `<div class="mestat ${n ? cls : cls + ' off'}"><b><svg viewBox="0 0 24 24" ${line ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">${d}</svg>${n}</b><span>${label}</span></div>`;
+  $('#meCard').innerHTML = S.me ? `<div class="mehead"><button type="button" class="avedit" id="mePic" aria-label="${pic ? 'Change your profile picture' : 'Add a profile picture'}">${avatar(nm, '', S.me.id)}<span class="cam" aria-hidden="true">${CAM}</span></button><div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
+    <div class="mestats">${stat('fire', si.streak, 'Day streak', '<path d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/>')}${stat('ice', si.freezes, si.freezes === 1 ? 'Freeze' : 'Freezes', '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 11l3.6-.9-1-3.6M20.4 13l-3.6.9 1 3.6M3.6 13l3.6.9-1 3.6M20.4 11l-3.6-.9 1-3.6"/>', 1)}${stat('games', ng, ng === 1 ? 'Game' : 'Games', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>')}</div>` : '';
+  $('#meList').innerHTML = S.me ? `${globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
+    <button type="button" id="mePicB"><span class="ic" aria-hidden="true">${CAM}</span><span class="lbl">Profile picture<small>${pic ? 'Change your photo' : 'Add a photo so friends recognise you'}</small></span>${chev}</button>
+    ${pic ? `<button type="button" id="mePicDel">${ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span class="lbl">Remove profile picture</span></button>` : ''}
+    <button type="button" id="meAcct">${ico('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}<span class="lbl">${LIVE ? 'Account and data' : 'Demo data'}<small>${LIVE ? 'Name, password, download or delete' : 'Reset or download'}</small></span>${chev}</button>
+    <button type="button" data-report>${ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>')}<span class="lbl">Report a problem</span>${chev}</button>
+    ${LIVE ? `<button type="button" id="meOut" class="out">${ico('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>')}<span class="lbl">Sign out</span></button>` : ''}` : '';
   $('#meAcct')?.addEventListener('click', openAcct);
   $('#mePic')?.addEventListener('click', () => $('#mePicIn').click()); $('#mePicB')?.addEventListener('click', () => $('#mePicIn').click());
   $('#mePicDel')?.addEventListener('click', async () => { try { await Pics.setMine(''); render(); toast('Picture removed'); } catch(e) { toast(oops(e, 'Couldn\'t remove your picture. Please try again.')); } });
@@ -2047,7 +2110,7 @@ function renderShell(){
   $('#meOut')?.addEventListener('click', () => sb.auth.signOut());
 }
 const globShown = () => LIVE ? S.me?.show_on_global !== false : !store.get('dgd_globhide', false);
-const globTog = () => `<label class="gtog"><span><b>Show me on Global</b><small>${globShown() ? 'Everyone signed in sees your display name and total on the Global leaderboard. Your results stay with friends and groups.' : 'You\'re hidden from the Global leaderboard. Friends and groups still see you.'}</small></span><input type="checkbox" role="switch" id="meGlob" ${globShown() ? 'checked' : ''}></label>`;
+const globTog = (ic = '') => `<label class="gtog">${ic}<span class="lbl">Show me on Global<small>${globShown() ? 'Everyone can see your name and total score.' : 'Hidden from Global. Friends and groups still see you.'}</small></span><input type="checkbox" role="switch" id="meGlob" ${globShown() ? 'checked' : ''}></label>`;
 async function setGlobal(e){
   const on = e.target.checked; e.target.disabled = true;
   try { if (LIVE) { await API.rpc('set_global_visibility', { p_show:on }); S.me.show_on_global = on; } else store.set('dgd_globhide', !on);
@@ -2919,6 +2982,20 @@ const Groups = {
     if (!LIVE) { Demo.d.groups = Demo.d.groups.filter(x => x.id !== g.id); Demo.save(); return; }
     await API.rpc('leave_group', { gid:g.id });
   },
+  async setGames(g, list){
+    if (!LIVE) { const keep = (Demo.d.ggames[g.id] || []).filter(r => r.status === 'suggested' && !list.some(x => x.game_id === r.game_id));
+      Demo.d.ggames[g.id] = [...list.map(x => ({ game_id:x.game_id, name:x.name, status:'listed', added_at:new Date().toISOString() })), ...keep]; Demo.save(); return; }
+    await API.rpc('set_group_games', { gid:g.id, games:list });
+  },
+  async suggest(g, id, name){
+    if (!LIVE) { const a = Demo.d.ggames[g.id] ||= []; if (a.some(r => r.game_id === id)) throw userErr('That game has already been suggested');
+      a.push({ game_id:id, name, status:isCreator(g) ? 'listed' : 'suggested', suggested_by:'me', added_at:new Date().toISOString() }); Demo.save(); return isCreator(g) ? 'listed' : 'suggested'; }
+    return API.rpc('suggest_group_game', { gid:g.id, p_game_id:id, p_name:name });
+  },
+  async review(g, id, ok){
+    if (!LIVE) { const a = Demo.d.ggames[g.id] || [], r = a.find(x => x.game_id === id && x.status === 'suggested'); if (r) { if (ok) r.status = 'listed'; else a.splice(a.indexOf(r), 1); } Demo.save(); return; }
+    await API.rpc('review_group_game', { gid:g.id, p_game_id:id, approve:ok });
+  },
   async join(code){
     if (!LIVE) throw userErr('This is the demo, so joining with a code is off. It works on the live site.');
     return API.rpc('join_group', { code });
@@ -3051,6 +3128,62 @@ async function joinFromCode(){
 $('#gJoinBtn').addEventListener('click', joinFromCode);
 $('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); joinFromCode(); } });
 
+// Group games picker. The creator ticks the games the group plays (searchable; games members play first, then every
+// built-in game). Members pick one game to suggest; it waits for the creator to approve or decline it.
+let gg = null;
+function ggCandidates(g){
+  const ids = new Set(S.members[g.id] || []), map = new Map();
+  const add = (id, name, who) => { if (!id) return; const m = map.get(id) || { id, name:'', who:new Set() }; if (name && !m.name) m.name = name; if (who) m.who.add(who); map.set(id, m); };
+  ((S.gg || {})[g.id] || []).forEach(r => add(r.game_id, r.name));
+  S.games.filter(x => !x.archived).forEach(x => add(x.game_id, x.name, S.me.id));
+  S.fgames.forEach(x => { if (ids.has(x.user_id)) add(x.game_id, x.name, x.user_id); });
+  S.scores.forEach(x => { if (ids.has(x.user_id) && x.puzzle_date >= daysAgo(29)) add(x.game_id, x.game_name, x.user_id); });
+  PRESETS.forEach(p => add(p.id, p.name));
+  return [...map.values()].map(m => ({ ...m, d:defFor(m.id, m.name) })).sort((a, b) => b.who.size - a.who.size || a.d.name.localeCompare(b.d.name));
+}
+function openGGames(g, mode){
+  if (mode === 'edit' && !isCreator(g)) return;
+  gg = { g, mode, pick:new Set(gList(g.id).map(r => r.game_id)), all:ggCandidates(g) };
+  const boss = g.owner ? (g.owner === S.me.id ? 'You' : who(g.owner)) : 'The creator';
+  $('#ggH').textContent = mode === 'edit' ? `${g.name} games` : 'Suggest a game';
+  $('#ggSub').textContent = mode === 'edit' ? 'Tick the games your group plays. Only these count on the group leaderboard, and every result counts, even if only one of you played.' : `Pick a game for ${g.name}. ${boss} decides whether it goes on the list.`;
+  $('#ggQ').value = ''; $('#ggErr').textContent = ''; $('#ggFoot').hidden = mode !== 'edit'; $('#ggSave').disabled = false;
+  drawGG(); if (!$('#dGGames').open) $('#dGGames').showModal();
+}
+function drawGG(){
+  const q = $('#ggQ').value.trim().toLowerCase(), listed = new Set(gList(gg.g.id).map(r => r.game_id)), sug = new Set(gSug(gg.g.id).map(r => r.game_id)), n = (S.members[gg.g.id] || []).length;
+  const items = gg.all.filter(m => !q || m.d.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
+  const playing = items.filter(m => m.who.size), more = items.filter(m => !m.who.size);
+  const sub = m => m.who.size ? `${m.who.size} of ${n} member${n === 1 ? '' : 's'} play${m.who.size === 1 ? 's' : ''} it` : 'Not played in this group yet';
+  const row = m => {
+    if (gg.mode === 'edit') { const on = gg.pick.has(m.id); return `<button type="button" class="ggrow${on ? ' on' : ''}" data-ggpick="${esc(m.id)}" aria-pressed="${on}">${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}${sug.has(m.id) ? ' · suggested' : ''}</small></span><span class="ggchk" aria-hidden="true">${on ? '✓' : ''}</span></button>`; }
+    const st = listed.has(m.id) ? 'On the list' : sug.has(m.id) ? 'Suggested' : '';
+    return `<button type="button" class="ggrow" data-ggsugg="${esc(m.id)}"${st ? ' disabled' : ''}>${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}</small></span><span class="ggst${st ? '' : ' go'}">${st || 'Suggest'}</span></button>`; };
+  $('#ggList').innerHTML = (playing.length ? `<p class="lsub">Played in this group</p>${playing.map(row).join('')}` : '')
+    + (more.length ? `<p class="lsub">${playing.length ? 'More games' : 'Games'}</p>${more.slice(0, q ? 80 : 40).map(row).join('')}` : '')
+    + (items.length ? '' : `<p class="note" style="margin:16px 0">No game matches "${esc($('#ggQ').value.trim())}". Add it to your own games first, then it shows up here.</p>`);
+  if (gg.mode === 'edit') $('#ggSave').textContent = gg.pick.size ? `Save ${gg.pick.size} game${gg.pick.size === 1 ? '' : 's'}` : 'Save with no list';
+}
+$('#ggQ').addEventListener('input', () => gg && drawGG());
+$('#ggList').addEventListener('click', async e => {
+  if (!gg) return;
+  const pk = e.target.closest('[data-ggpick]');
+  if (pk) { const id = pk.dataset.ggpick; if (gg.pick.has(id)) gg.pick.delete(id); else if (gg.pick.size >= 40) { $('#ggErr').textContent = 'A group can have up to 40 games.'; return; } else gg.pick.add(id);
+    $('#ggErr').textContent = ''; drawGG(); $(`#ggList [data-ggpick="${CSS.escape(id)}"]`)?.focus({ preventScroll:true }); return; }
+  const sb2 = e.target.closest('[data-ggsugg]'); if (!sb2 || sb2.disabled) return;
+  const m = gg.all.find(x => x.id === sb2.dataset.ggsugg), g = gg.g; sb2.disabled = true;
+  try { const st = await Groups.suggest(g, m.id, m.d.name); await API.loadBoard(); render(); $('#dGGames').close();
+    toast(st === 'listed' ? `${m.d.name} is on the list` : `You suggested ${m.d.name}. ${g.owner ? who(g.owner) : 'The creator'} can approve it.`); }
+  catch(err) { sb2.disabled = false; $('#ggErr').textContent = oops(err, 'Couldn\'t suggest that game. Please try again.'); $('#ggFoot').hidden = false; $('#ggSave').hidden = true; }
+});
+$('#ggSave').addEventListener('click', async () => {
+  if (!gg) return; const g = gg.g, list = [...gg.pick].map(id => ({ game_id:id, name:(gg.all.find(m => m.id === id)?.d.name || '').slice(0, 80) }));
+  const b = $('#ggSave'); b.disabled = true; $('#ggErr').textContent = '';
+  try { await Groups.setGames(g, list); await API.loadBoard(); render(); $('#dGGames').close(); toast(list.length ? `${g.name} plays ${list.length} game${list.length === 1 ? '' : 's'} now` : `${g.name} has no game list now. Any game 2 or more of you play counts.`); }
+  catch(err) { $('#ggErr').textContent = oops(err, 'Couldn\'t save the list. Please try again.'); }
+  finally { b.disabled = false; }
+});
+
 // The group's own page: picture, name, about line, quick stats, this week's top players, what the group plays, members.
 function openGroupPage(id){ S.gview = id; setPage('group'); }
 function renderGroupPage(){
@@ -3066,15 +3199,25 @@ function renderGroupPage(){
   const gm = {}; S.scores.forEach(x => { if (!inG.has(x.user_id) || x.puzzle_date < mo) return; const m = gm[x.game_id] ||= { id:x.game_id, name:x.game_name, who:new Set(), n:0 }; m.who.add(x.user_id); m.n++; });
   const games = Object.values(gm).sort((a, b) => b.who.size - a.who.size || b.n - a.n), common = games.filter(m => m.who.size >= 2).length;
   const by = g.owner ? (g.owner === S.me.id ? 'Started by you' : `Started by ${esc(who(g.owner))}`) : '';
+  const GL = gList(g.id), SG = gSug(g.id), off = !!S.ggOff, boss = g.owner ? esc(who(g.owner)) : 'the creator', pm = x => `${x} member${x === 1 ? '' : 's'}`;
   const hero = `<section class="card gphero" style="--gc:${gColor(g)}" aria-labelledby="gpName"><div class="gpban"></div><div class="gpbody">${gav(g, 'lg')}
     <h2 class="gpname" id="gpName">${esc(g.name)}</h2>
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
     <p class="note gpmeta">${[by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p>
-    <div class="gpstats"><div><b>${n}</b><span>member${n === 1 ? '' : 's'}</span></div><div><b>${played}</b><span>result${played === 1 ? '' : 's'} this week</span></div><div><b>${common}</b><span>shared game${common === 1 ? '' : 's'}</span></div></div>
+    <div class="gpstats"><div><b>${n}</b><span>member${n === 1 ? '' : 's'}</span></div><div><b>${played}</b><span>result${played === 1 ? '' : 's'} this week</span></div>${GL.length ? `<div><b>${GL.length}</b><span>group game${GL.length === 1 ? '' : 's'}</span></div>` : `<div><b>${common}</b><span>shared game${common === 1 ? '' : 's'}</span></div>`}</div>
     <div class="gpbtns"><button type="button" class="pri" data-ginvite>+ Invite people</button>${mine ? '<button type="button" data-gedit>Edit profile</button>' : ''}</div>
   </div></section>`;
-  const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">What the group plays</h2></div><div class="card lst gpgames">${games.length ? games.slice(0, 8).map(m => { const d = defFor(m.id, m.name);
-      return `<div class="lr">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${m.who.size} of ${n} member${n === 1 ? '' : 's'} · ${m.n} result${m.n === 1 ? '' : 's'} this month</small></div></div>`; }).join('') : '<p class="note" style="margin:16px 0">Nothing logged yet. Results show here once members paste them.</p>'}</div></section>`;
+  // Group games: the creator's list (only these count, and every result counts), members' suggestions, and what's played.
+  const stat = id => { const m = gm[id]; return m ? `${m.who.size} of ${pm(n)} · ${m.n} result${m.n === 1 ? '' : 's'} this month` : 'No results this month yet'; };
+  const gRow = (id, name, small, extra = '') => { const d = defFor(id, name); return `<div class="lr">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${small}</small></div>${extra}</div>`; };
+  const sugRows = SG.length ? `<p class="lsub">${mine ? 'Suggested by members' : 'Suggestions'}</p>` + SG.map(r => gRow(r.game_id, r.name, `Suggested by ${r.suggested_by === S.me.id ? 'you' : esc(who(r.suggested_by))}${mine ? '' : ` · waiting for ${boss}`}`,
+      mine ? `<div class="acts2"><button type="button" class="link" data-ggno="${esc(r.game_id)}" aria-label="Decline ${esc(defFor(r.game_id, r.name).name)}">Decline</button><button type="button" class="pri" data-ggok="${esc(r.game_id)}" aria-label="Approve ${esc(defFor(r.game_id, r.name).name)}">Approve</button></div>` : '')).join('') : '';
+  const listRows = GL.length ? GL.map(r => gRow(r.game_id, r.name, stat(r.game_id))).join('')
+    : off ? '' : `<p class="note gglead">${mine ? 'Pick the games your group plays. Then only those count on the group leaderboard, and every result counts, even if only one of you played.' : `${boss === 'you' ? 'You haven\'t' : `${boss} hasn't`} picked the group's games yet, so any game 2 or more of you play counts. Suggest one!`}</p>`
+      + (mine && !off ? `<button type="button" class="pri wide" data-ggedit>Choose the group's games</button>` : '')
+      + (games.length ? `<p class="lsub">Played in this group this month</p>` + games.slice(0, 6).map(m => gRow(m.id, m.name, stat(m.id))).join('') : '');
+  const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">Group games</h2>${GL.length ? `<span class="note">${GL.length} game${GL.length === 1 ? '' : 's'} count</span>` : ''}</div><div class="card lst gpgames">${listRows}${sugRows}`
+    + (off ? '' : mine ? (GL.length ? '<div class="lr"><button type="button" class="wide" data-ggedit>Edit the list</button></div>' : '') : '<div class="lr"><button type="button" class="wide" data-ggsug>+ Suggest a game</button></div>') + `</div></section>`;
   main.innerHTML = hero; $('#gpGames').innerHTML = gl;
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
@@ -3084,6 +3227,12 @@ document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
   const g = S.groups.find(x => x.id === S.gview && !x.virtual); if (!g) return;
   if (e.target.closest('[data-ginvite]')) return openGroups(g);
+  if (e.target.closest('[data-ggedit]')) return openGGames(g, 'edit');
+  if (e.target.closest('[data-ggsug]')) return openGGames(g, 'suggest');
+  const rv = e.target.closest('[data-ggok],[data-ggno]');
+  if (rv) { const ok = rv.hasAttribute('data-ggok'), id = rv.dataset.ggok || rv.dataset.ggno, nm = defFor(id, gSug(g.id).find(r => r.game_id === id)?.name).name; rv.disabled = true;
+    try { await Groups.review(g, id, ok); await API.loadBoard(); render(); toast(ok ? `${nm} is on the list` : `Declined ${nm}`); } catch(err) { rv.disabled = false; toast(oops(err, "That didn't work. Please try again.")); }
+    return; }
   if (e.target.closest('[data-gedit]')) return openNewGroup('edit', g);
   const lv = e.target.closest('#gpLeave'); if (!lv) return;
   if ($('#gpLeaveNote').hidden) { $('#gpLeaveNote').hidden = false; lv.textContent = 'Yes, leave this group'; return; }
