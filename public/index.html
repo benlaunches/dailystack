@@ -185,13 +185,34 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 .fab{display:none;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .phoneonly{display:none}
 .addbar{margin-top:16px;background:var(--surf);box-shadow:var(--sh);min-height:52px;border-radius:999px}
+/* Me page: profile card (picture, name, three stats), then a plain settings list. */
 .mecard{padding:24px}
+#me{scroll-margin-top:100vh}
 .mehead{display:flex;align-items:center;gap:16px}
-.mehead .av{width:64px;height:64px;font-size:22px}
-.mehead b{display:block;font-size:var(--t4);font-weight:800}
+.mehead .av,.mehead img.av{width:72px;height:72px;font-size:24px}
+.mehead .t{flex:1;min-width:0}
+.mehead b{display:block;font-size:var(--t5);font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead small{display:block;color:var(--mut);font-size:var(--t2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead .edit{flex:none;min-height:40px;border-radius:999px;padding:0 16px}
 .linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:var(--t2);font-weight:600;cursor:pointer}
-.mehead b + .linkbtn{display:inline-block;margin:0}
-.mebtns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.mestats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.mestat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mestat b{display:flex;align-items:center;gap:6px;font-size:var(--t5);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mestat svg{width:22px;height:22px;flex:none}
+.mestat span{color:var(--mut);font-size:var(--t1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mestat.fire svg{color:#f97316}.mestat.ice svg{color:#38bdf8}.mestat.off svg{color:var(--ghost)}
+.mlist{padding:4px 0;overflow:hidden}
+#meList > *{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 20px;margin:0;border-radius:0;background:none;text-align:left;font:600 var(--t3)/1.25 var(--font);color:var(--ink);justify-content:flex-start}
+#meList > * + *{border-top:1px solid var(--line)}
+#meList > button:hover{background:var(--surf2)}
+.mlist .ic{width:36px;height:36px;border-radius:10px;background:var(--surf2);display:grid;place-items:center;flex:none}
+.mlist .ic svg{width:20px;height:20px}
+.mlist .lbl{flex:1;min-width:0}
+.mlist .lbl small{display:block;color:var(--mut);font-size:var(--t1);font-weight:500;margin-top:2px}
+.mlist .chev{width:18px;height:18px;color:var(--mut);flex:none}
+.mlist .gtog{cursor:pointer}
+.mlist .out{color:var(--red)}.mlist .out .ic{background:color-mix(in srgb,var(--red) 14%,transparent)}
+@media(max-width:400px){.mecard{padding:20px}.mehead{gap:12px}.mehead .av{width:60px;height:60px;font-size:20px}.mestat{padding:10px}#meList > *{padding:10px 16px}}
 @media(max-width:1023px){
   body:not(.out){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .tabbar:not([hidden]){display:flex}
@@ -413,7 +434,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .rnote .link{min-height:32px;font-size:var(--t2);color:var(--ink);font-weight:600}
 .side .recap{margin-top:0}
 @media(max-width:599px){.wo{display:none}}
-@media(min-width:1024px){#pgFriends .side,#pgMe .side{padding-top:56px}}
+@media(min-width:1024px){#pgFriends .side{padding-top:56px}}
 .big3{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .vs{margin:0;color:var(--mut);font-size:var(--t1)}
 .h2p{font:800 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
@@ -435,7 +456,7 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .gme{font-size:var(--t1);text-align:center;margin:8px 0 0;color:var(--mut)}
 .gtog{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border-radius:16px;background:var(--surf2);cursor:pointer}
 .gtog span{flex:1;min-width:0}.gtog b{display:block;font-size:var(--t3);font-weight:700}.gtog small{display:block;color:var(--mut);font-size:var(--t1);margin-top:2px}
-.gtog input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:999px;background:var(--ghost);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.gtog input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--ghost);position:relative;margin:0;cursor:pointer;transition:background .15s}
 .gtog input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
 .gtog input:checked{background:var(--ink)}.gtog input:checked::after{transform:translateX(20px);background:var(--surf)}
 .gtog input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.gtog input:disabled{opacity:.5}
@@ -822,14 +843,17 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="page" id="pgMe">
     <h2 class="pageh" aria-hidden="true">Me</h2>
     <div class="col">
-      <section class="sec" id="me" aria-labelledby="meH">
-        <div class="sech"><h2 id="meH">You</h2></div>
+      <section class="sec" id="me" aria-label="Your profile">
         <div class="card mecard" id="meCard"></div>
       </section>
       <section class="sec" id="cardSec" aria-labelledby="wkH">
         <div class="sech"><h2 id="wkH">This week <span class="wk" id="sWeek"></span></h2><button type="button" class="info" data-ex="week" aria-label="How the week adds up"><span aria-hidden="true">i</span></button></div>
         <div class="card wkc"><div class="scroll"><table class="sc7" id="card"></table></div></div>
         <details class="how"><summary>How scoring works</summary><div id="howto" class="note"></div></details>
+      </section>
+      <section class="sec" id="meSet" aria-labelledby="msH">
+        <div class="sech"><h2 id="msH">Settings</h2></div>
+        <div class="card mlist" id="meList"></div>
       </section>
     </div>
     <div class="side">
@@ -2018,14 +2042,23 @@ function renderShell(){
   $('#tabbar').hidden = out; $('#logAny').hidden = first; document.body.classList.toggle('out', out); document.body.classList.toggle('first', first);
   if (out && document.body.dataset.page !== 'games') setPage('games', false);
   const nm = S.me?.display_name || 'Me', si = streakInfo();
-  $('#meCard').innerHTML = S.me ? `<div class="mehead">${avatar(nm)}<div><b>${esc(nm)}</b>${LIVE ? ` <button type="button" class="linkbtn" id="meName">Edit name</button>` : ''}<span class="note">${si.streak ? `${si.streak} day streak` : 'No streak yet'}${si.freezes ? ` · ${si.freezes} freeze${si.freezes === 1 ? '' : 's'} saved` : ''}</span></div></div><div class="mebtns"><button type="button" data-friends>Add a friend</button><button type="button" data-groups>Your groups</button><button type="button" id="meAcct">${LIVE ? 'Account and data' : 'Demo data: reset or download'}</button><button type="button" data-report>Report a problem</button>${LIVE ? '<button type="button" id="meOut">Sign out</button>' : ''}</div>${globTog()}` : '';
+  const un = S.me ? myUsername() : '', ng = active().length;
+  const ico = d => `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const stat = (cls, n, label, d, line) => `<div class="mestat ${n ? cls : cls + ' off'}"><b><svg viewBox="0 0 24 24" ${line ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">${d}</svg>${n}</b><span>${label}</span></div>`;
+  $('#meCard').innerHTML = S.me ? `<div class="mehead">${avatar(nm)}<div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
+    <div class="mestats">${stat('fire', si.streak, 'Day streak', '<path d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/>')}${stat('ice', si.freezes, si.freezes === 1 ? 'Freeze' : 'Freezes', '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 11l3.6-.9-1-3.6M20.4 13l-3.6.9 1 3.6M3.6 13l3.6.9-1 3.6M20.4 11l-3.6-.9 1-3.6"/>', 1)}${stat('games', ng, ng === 1 ? 'Game' : 'Games', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>')}</div>` : '';
+  $('#meList').innerHTML = S.me ? `${globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
+    <button type="button" id="meAcct">${ico('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}<span class="lbl">${LIVE ? 'Account and data' : 'Demo data'}<small>${LIVE ? 'Name, password, download or delete' : 'Reset or download'}</small></span>${chev}</button>
+    <button type="button" data-report>${ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>')}<span class="lbl">Report a problem</span>${chev}</button>
+    ${LIVE ? `<button type="button" id="meOut" class="out">${ico('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>')}<span class="lbl">Sign out</span></button>` : ''}` : '';
   $('#meAcct')?.addEventListener('click', openAcct);
   $('#meGlob')?.addEventListener('change', setGlobal);
   $('#meName')?.addEventListener('click', () => { openAcct(); setTimeout(() => $('#acName')?.focus(), 50); });
   $('#meOut')?.addEventListener('click', () => sb.auth.signOut());
 }
 const globShown = () => LIVE ? S.me?.show_on_global !== false : !store.get('dgd_globhide', false);
-const globTog = () => `<label class="gtog"><span><b>Show me on Global</b><small>${globShown() ? 'Everyone signed in sees your display name and total on the Global leaderboard. Your results stay with friends and groups.' : 'You\'re hidden from the Global leaderboard. Friends and groups still see you.'}</small></span><input type="checkbox" role="switch" id="meGlob" ${globShown() ? 'checked' : ''}></label>`;
+const globTog = (ic = '') => `<label class="gtog">${ic}<span class="lbl">Show me on Global<small>${globShown() ? 'Everyone can see your name and total score.' : 'Hidden from Global. Friends and groups still see you.'}</small></span><input type="checkbox" role="switch" id="meGlob" ${globShown() ? 'checked' : ''}></label>`;
 async function setGlobal(e){
   const on = e.target.checked; e.target.disabled = true;
   try { if (LIVE) { await API.rpc('set_global_visibility', { p_show:on }); S.me.show_on_global = on; } else store.set('dgd_globhide', !on);
