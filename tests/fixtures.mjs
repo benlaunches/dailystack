@@ -64,6 +64,9 @@ export const RESULTS = [
   { game:'site:betweenle.com', src:'real', text:'Betweenle\nBetweenle 1365 - 3/5:\n\n🏆🏆🏆\n\n⬇️⬆️⬆️⬇️⬇️ - ⬆️⬆️⬇️ - 🟩⬜⬜ - ⬜⬜ - ⬜', points:60, detail:'3/5', detect:true },
   { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 14\n100🎯 92🏆 100🎯 100🎯 97🔥\nFinal score: 983', points:98, detail:'983/1000', detect:true },
   { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 13\n99🎯 98🔥 99🎯 84😁 95🏅\nFinal score: 932', points:93, detect:true },
+  // Poople: made-up shares in the format its guides describe (a 4-square row per step); replace with a real one when seen.
+  { game:'site:poople.io', src:'made', text:'Poople #12 💩 5 steps (par 4)\n⬜⬜⬜⬜\n🟫⬜⬜⬜\n🟫🟫⬜⬜\n🟫🟫🟫⬜\n🟫🟫🟫🟫\npoople.io', points:85, detail:'5 steps (par 4)', detect:true },
+  { game:'site:poople.io', src:'made', text:'Poople #12\n⬜⬜⬜⬜\n🟫⬜⬜⬜\n🟫🟫🟫⬜\n🟫🟫🟫🟫', points:100, detail:'4 steps', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },
