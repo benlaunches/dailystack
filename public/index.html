@@ -410,7 +410,6 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .dring{width:92px;height:92px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .dring .rt b{font-size:24px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .hstat b{font-size:var(--t5)}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .hstats{gap:18px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta{min-width:0;min-height:48px;font-size:var(--t2);padding:0 18px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta .kb{display:none}
 }
@@ -431,24 +430,25 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .hero.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;padding:24px 28px;align-items:center}
 .dring{position:relative;width:112px;height:112px;flex:none}
 .dring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.dring circle{fill:none;stroke-width:9;stroke-linecap:butt;stroke:color-mix(in srgb,var(--c) 22%,var(--line));transition:stroke .3s}
+.dring circle{fill:none;stroke-width:8;stroke-linecap:butt}
+.dring circle.trk{stroke:var(--line)}
 .dring circle.on{stroke:color-mix(in srgb,var(--c) var(--sat),#fff)}
 .dring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .dring .rt b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .dring .rt b small{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0}
 .dring .rt span{font-size:var(--t1);font-weight:600;color:var(--mut);margin-top:4px}
 .hero.full .dring .rt b{color:var(--hiT)}
-.hm{min-width:0;display:flex;flex-direction:column;gap:10px}
-.hstats{display:flex;gap:28px;flex-wrap:wrap}
-.hstat{background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:8px;text-align:left}
+.hm{min-width:0;display:flex;flex-direction:column;gap:12px}
+.hstat{align-self:flex-start;background:none;padding:0;min-height:0;display:flex;align-items:baseline;gap:8px;border-radius:8px;text-align:left;color:var(--ink)}
 .hstat:hover{background:none}.hstat:hover span{color:var(--ink)}
-.hstat b{display:flex;align-items:center;gap:6px;font-size:var(--t6);font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
-.hstat b span{font-size:.7em}
-.hstat>span{font-size:var(--t1);font-weight:600;color:var(--mut);text-decoration:underline dotted;text-underline-offset:3px}
-.hstat.flame b{color:var(--hiT)}
+.hstat b{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.hstat>span{font-size:var(--t2);font-weight:600;color:var(--mut)}
+.hrow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-width:0}
+.hpill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--hiBg);color:var(--hiT);font-size:var(--t1);font-weight:700;white-space:nowrap}
+.hpill:hover{background:var(--hiBg);filter:brightness(1.05)}
 .hero.mini .msg{margin:0;font-size:var(--t2);color:var(--mut);font-weight:500}
-.hero.mini .msg b{color:var(--ink);font-weight:700}
-.nextp{font-weight:700;color:var(--ink);white-space:nowrap;margin-left:4px}
+.nextp{font-size:var(--t2);font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nextp:hover{color:var(--ink);text-decoration:underline}
 .hero.mini .cta{margin:0;align-self:center!important}
 @media(min-width:1024px){.hero.mini .cta{min-height:52px;font-size:var(--t3);min-width:200px}}
 @media(max-width:759px){.hero.mini{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:8px 16px}.hero.mini .cta{display:none}.dring{width:84px;height:84px}.dring .rt b{font-size:22px}.dring .rt b small{font-size:13px}.dring .rt span{font-size:11px;margin-top:2px}.hstats{gap:20px}.hstat b{font-size:var(--t5)}.hm{gap:6px}}
@@ -1611,16 +1611,14 @@ function renderHero(){
   const msg = !done.length ? (si.streak && !si.today ? `Keep your ${si.streak}-day streak alive. Start with ${left[0].d.name}.` : `Your stack is ready. Play ${left[0].d.name}, then log it here.`)
     : left.length ? `${left.length} to go. Next up: ${left[0].d.name}.` : `Stack complete. Best today: ${best.d.name}, score ${best.x.points}.`;
   h.classList.toggle('full', !left.length); h.classList.add('mini');
-  // Progress ring: one arc per game in the game's colour, filled once it's logged today.
-  const N = rows.length, R = 44, C = 2 * Math.PI * R, gap = N > 1 ? Math.min(5, Math.max(1.6, C / N * .22)) : 0, seg = C / N - gap;
-  const order = [...done, ...left];
-  const ring = `<svg viewBox="0 0 100 100" aria-hidden="true">${order.map((r, i) => `<circle cx="50" cy="50" r="${R}" class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" stroke-dasharray="${seg.toFixed(2)} ${(C - seg).toFixed(2)}" stroke-dashoffset="${(-(i * C / N) - gap / 2).toFixed(2)}"/>`).join('')}</svg>`;
+  // Progress ring: a plain track, with one arc per game you've logged today in that game's colour.
+  const N = rows.length, R = 44, C = 2 * Math.PI * R, step = C / N, gap = done.length > 1 ? Math.min(3, step * .18) : 0;
+  const ring = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="${R}"/>${done.map((r, i) => `<circle cx="50" cy="50" r="${R}" class="on" style="--c:${r.d.shade}" stroke-dasharray="${(step - gap).toFixed(2)} ${(C - step + gap).toFixed(2)}" stroke-dashoffset="${(-(i * step)).toFixed(2)}"/>`).join('')}</svg>`;
   const next = left[0]?.d;
   h.innerHTML = `<div class="dring" role="img" aria-label="${done.length} of ${N} games played today">${ring}<div class="rt"><b id="sPlayed">${done.length}<small>/${N}</small></b><span>played</span></div></div>
     <div class="hm">
-      <div class="hstats"><button type="button" class="hstat" data-ex="today"><b id="sToday">${total}</b><span>Score today</span></button>
-      <button type="button" class="hstat flame" data-ex="streak"><b><span aria-hidden="true">🔥</span>${si.streak ? `<span id="sStreak">${si.streak}</span>` : '<span id="sStreak">0</span>'}</b><span>Day streak${si.freezes ? ` · ❄️ ${si.freezes}` : ''}</span></button></div>
-      <p class="msg" id="heroMsg">${!done.length || !left.length ? esc(msg) : `${left.length} to go. Next up: <b>${esc(next.name)}</b>`}${next && next.url ? ` <a class="nextp" href="${esc(next.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(next.id)}">Play<span class="sr"> ${esc(next.name)}, opens in a new tab</span> <span aria-hidden="true">↗</span></a>` : ''}</p>
+      <button type="button" class="hstat" data-ex="today"><b id="sToday">${total}</b><span>points today</span></button>
+      <div class="hrow"><button type="button" class="hpill" data-ex="streak"><span aria-hidden="true">🔥</span><span><span id="sStreak">${si.streak || 0}</span>-day streak</span>${si.freezes ? `<span class="sr">, ${si.freezes} freezes</span>` : ''}</button>${next && done.length && left.length ? `<a class="nextp" href="${esc(next.url || '#')}" ${next.url ? 'target="_blank" rel="noopener noreferrer"' : ''} data-play="${esc(next.id)}">Next: ${esc(next.name)}<span class="sr">, opens in a new tab</span> <span aria-hidden="true">↗</span></a>` : `<span class="msg" id="heroMsg">${esc(msg)}</span>`}</div>
     </div>
     <button type="button" class="pri big cta" id="logHero">Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
   const el = $('#sToday');
