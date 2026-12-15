@@ -92,6 +92,7 @@ export const RESULTS = [
   { game:'site:feudlegame.com', rule:{ type:'points', n:100 }, src:'real', text:'Feudle #738\n"Name something that teenagers spend more time doing than adults"\n🟩🟩⬛🟩⬛🟩🟩⬛\n70/100\nhttps://feudlegame.com/738', points:70, detail:'70/100' },
   { game:'site:rarefind.io', rule:{ type:'points', n:500 }, src:'real', text:'RAREFIND #56 · 100/500\n⬛⬛⬛🟧⬛\nrarefind.io', points:20, detail:'100/500' },
   { game:'site:magnitudle.com/size-it-up', rule:{ type:'points', n:500 }, src:'real', text:'Size It Up\n#123\n\nScore: 317/500\n\n🟥🟥🟥⬜⬜ 57\n🟥🟥🟥🟥🟥 100\n🟥🟥🟥⬜⬜ 62\n🟥🟥🟥⬜⬜ 67\n🟥🟥⬜⬜⬜ 31', points:63, detail:'317/500' },
+  { game:'site:drawtheplot.com/draw-the-plot', rule:{ type:'points', n:5000 }, src:'real', text:'Draw the Plot · December 15, 2026\n🟨 🟨 🟪 🟨 🟨\n2,886 / 5,000', points:58, detail:'2,886/5,000' },
 ];
 
 // What a brand-new game must be set up as from its first pasted result alone (no page, no library).
