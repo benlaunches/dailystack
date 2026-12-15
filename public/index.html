@@ -2041,6 +2041,16 @@ function renderFriends(){
   const sharedN = active().filter(g => fg.some(m => m.id === g.game_id)).length;
   $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0">Only games you share count on the leaderboard. Each is worth up to 100 points a day, and skipping one scores 0.</p>`;
 }
+// Log from a group's games list: a game you don't have yet is added to your games first, then the log sheet opens.
+async function groupLog(gid, name){
+  if (!S.me) return openAuth();
+  if (!active().some(g => g.game_id === gid)) {
+    const ex = S.games.find(g => g.game_id === gid), d = defFor(gid, name), f = S.fgames.find(g => g.game_id === gid);
+    if (ex) ex.archived = false; else S.games.push(presetById(gid) ? { game_id:gid, archived:false } : { game_id:gid, name:d.name, url:d.url || null, scoring:f?.scoring || d.sc, image:httpsImg(f?.image) || null, archived:false });
+    await API.saveGames(); render(); toast(`${d.name} added to your games`); fetchIcons();
+  }
+  openLog(gid);
+}
 async function addFriendGame(gid){
   if (LIVE && !S.me) return openAuth();
   if (presetById(gid)) { await addPreset(gid); return; }
@@ -2053,6 +2063,7 @@ document.addEventListener('click', e => {
   const cp = e.target.closest('[data-chalpick]'); if (cp) return sendChallenge(cp.dataset.chalpick, cp);
   const ac = e.target.closest('[data-adclick]'); if (ac) adClick(ac.dataset.adclick, ac.closest('[data-spot]')?.dataset.spot || 'games');
   const a = e.target.closest('[data-fadd]'); if (a) return addFriendGame(a.dataset.fadd);
+  const gl = e.target.closest('[data-gglog]'); if (gl) return groupLog(gl.dataset.gglog, gl.dataset.ggname);
   if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
   if (e.target.closest('[data-friends]')) return openFriends();
   if (e.target.closest('[data-groups]') || e.target.closest('[data-tofg]')) return setPage('groups');
@@ -3372,7 +3383,8 @@ function renderGroupPage(){
   const gRow = (id, name, small, extra = '') => { const d = defFor(id, name); return `<div class="lr">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${small}</small></div>${extra}</div>`; };
   const sugRows = SG.length ? `<p class="lsub">${mine ? 'Suggested by members' : 'Suggestions'}</p>` + SG.map(r => gRow(r.game_id, r.name, `Suggested by ${r.suggested_by === S.me.id ? 'you' : esc(who(r.suggested_by))}${mine ? '' : ` · waiting for ${boss}`}`,
       mine ? `<div class="acts2"><button type="button" class="link" data-ggno="${esc(r.game_id)}" aria-label="Decline ${esc(defFor(r.game_id, r.name).name)}">Decline</button><button type="button" class="pri" data-ggok="${esc(r.game_id)}" aria-label="Approve ${esc(defFor(r.game_id, r.name).name)}">Approve</button></div>` : '')).join('') : '';
-  const playBtn = (id, name) => { const d = defFor(id, name); return d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : ''; };
+  const playBtn = (id, name) => { const d = defFor(id, name), sc = myScore(id, today());
+    return `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : ''}<button type="button" class="gplay" data-gglog="${esc(id)}" data-ggname="${esc(name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`; };
   const listRows = GL.length ? GL.map(r => gRow(r.game_id, r.name, stat(r.game_id), playBtn(r.game_id, r.name))).join('')
     : off ? '' : `<p class="note gglead">${mine ? 'Pick the games your group plays. Then only those count on the group leaderboard, and every result counts, even if only one of you played.' : `${boss === 'you' ? 'You haven\'t' : `${boss} hasn't`} picked the group's games yet, so any game 2 or more of you play counts. Suggest one!`}</p>`
       + (mine && !off ? `<button type="button" class="pri wide" data-ggedit>Choose the group's games</button>` : '')
