@@ -358,17 +358,28 @@ const PRESETS = [
       return { points:p, detail:`horse ${o}${h ? `, ${h} hint${h === 1 ? '' : 's'}` : ''}`, work:o === 'wins' ? `Won: 100 − ${h} hint${h === 1 ? '' : 's'} × 10 = ${p}${p === 60 && h > 4 ? ' (minimum 60)' : ''}` : o === 'ties' ? 'Tie = 40' : 'Lost = 15 (any win scores at least 60)', cmp:p, kind:'read:elect-horse' }; },
     how:'the horse wins = 100, minus 10 a hint (never below 60); a tie = 40; a loss = 15' },
   { id:'site:poople.io', color:'#92400e', name:'Poople', url:'https://poople.io/', tags:'words ladder poop', scoring:{ type:'done' }, detect:/\bPoople\b/i,
-    // Word ladder to POOP: fewer steps is better, each puzzle has a par (its shortest everyday path). The share is a grid,
-    // one row of 4 squares per step (🟫 = letter already matching POOP). No real share text seen yet (Dec 15), so this reads
-    // the steps from "N steps" or the grid rows, and par from "par N" when it's there. Hints cost 10 each.
+    // Word ladder to POOP: fewer steps is better; each puzzle has a par (its best solution). Real share (Dec 15):
+    // "Poople #487 5/5" = your steps / par, then a grid with a row per word. Older or other wordings: "N steps", "par N".
+    // At or under par = 100, each step over par costs 15, each hint 10 (minimum 10).
     read:t => { if (!/\bPoople\b/i.test(t)) return null;
-      const said = t.match(/(\d{1,2})\s*(?:steps?|moves?)\b/i), rows = (t.match(/^\s*(?:[🟫⬜🟩🟨⬛🟧]️?\s?){4}\s*$/gmu) || []).length;
-      const v = said ? +said[1] : rows; if (!v) return null;
-      const par = +((t.match(/\bpar\s*:?\s*(\d{1,2})\b/i) || [])[1] || 0), h = +((t.match(/(\d{1,2})\s*hints?\b/i) || [])[1] || 0);
+      const m = t.match(/\bPoople\s*#\s*[\d,]+\s+(\d{1,2})\s*\/\s*(\d{1,2})\b/i), said = t.match(/(\d{1,2})\s*(?:steps?|moves?)\b/i);
+      const rows = (t.match(/^\s*(?:[🟫⬜🟩🟨⬛🟧]️?\s?){4}\s*$/gmu) || []).length;
+      const v = m ? +m[1] : said ? +said[1] : rows ? rows - 1 : 0; if (!v) return null;
+      const par = m ? +m[2] : +((t.match(/\bpar\s*:?\s*(\d{1,2})\b/i) || [])[1] || 0), h = +((t.match(/(\d{1,2})\s*hints?\b/i) || [])[1] || 0);
       const base = par ? Math.min(100, 100 - (v - par) * 15) : 100 - Math.max(0, v - 4) * 15, p = clamp(Math.round(base - h * 10), 10, 100);
       return { points:p, detail:`${v} step${v === 1 ? '' : 's'}${par ? ` (par ${par})` : ''}${h ? `, ${h} hint${h === 1 ? '' : 's'}` : ''}`,
-        work:`${par ? `par ${par} or better = 100, each step over par −15` : '4 steps or fewer = 100, each step more −15'}${h ? `, each hint −10` : ''} = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-(v + h), kind:'read:poople' }; },
-    how:'steps against par: at or under par = 100, each extra step costs 15, each hint 10 (minimum 10)' },
+        work:`${par ? `${v} steps against par ${par}: par or better = 100, each step over par −15` : '4 steps or fewer = 100, each step more −15'}${h ? `, each hint −10` : ''} = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-(v + h), kind:'read:poople' }; },
+    how:'your steps against the day\'s par: at or under par = 100, each extra step costs 15, each hint 10 (minimum 10)' },
+  { id:'site:dailyorbs.com', color:'#2563eb', name:'Daily Orbs', url:'https://dailyorbs.com/', tags:'trivia orbs hearts', scoring:{ type:'done' }, detect:/\bDaily\s*Orbs\b/i,
+    // 4 trivia puzzles a day, each worth 3 orbs with 3 hearts (wrong answers). 6 orbs wins the day (🏆). Share: one symbol
+    // per answer, coloured by puzzle: a circle = right (an orb), a heart = wrong (a heart lost).
+    // Win: 100 minus 8 a heart lost (at least 50). No win: up to 40 for the orbs you got (always below any win).
+    read:t => { if (!/\bDaily\s*Orbs\b/i.test(t)) return null;
+      const body = t.replace(/https?:\/\/\S+/g, ''), orbs = (body.match(/[🔵🟢🟡🟣🔴🟠🟤⚪⚫]/gu) || []).length, hearts = (body.match(/[💙💚💛💜🧡🤎🖤🤍]|❤️?/gu) || []).length;
+      if (!orbs && !hearts) return null; const win = /🏆/u.test(body);
+      const p = win ? Math.max(50, 100 - hearts * 8) : Math.round(40 * Math.min(6, orbs) / 6);
+      return { points:p, detail:win ? `won, ${hearts} heart${hearts === 1 ? '' : 's'} lost` : `${orbs}/6 orbs`, work:win ? `Won: 100 − ${hearts} × 8 = ${p}${p === 50 && 100 - hearts * 8 < 50 ? ' (a win is at least 50)' : ''}` : `Not won: ${Math.min(6, orbs)} of 6 orbs × 40 = ${p} (a win always scores at least 50)`, cmp:win ? 1 - hearts / 100 : orbs / 100, kind:'read:dailyorbs' }; },
+    how:'won (6 orbs, 🏆) = 100 minus 8 for each heart lost, at least 50; not won = up to 40 for the orbs you got' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };
