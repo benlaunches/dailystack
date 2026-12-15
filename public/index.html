@@ -406,10 +406,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:stretch}
   .todayrow:has(.hero.mini) > #featTop:not([hidden]){display:flex;padding-top:56px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) > #today{display:flex;flex-direction:column}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini{flex:1;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;padding:18px 20px;align-content:center}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .dring{width:92px;height:92px}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .dring .rt b{font-size:24px}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .hstat b{font-size:var(--t5)}
+  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini{flex:1;grid-template-columns:auto minmax(0,1fr);gap:8px 26px;padding:22px 26px;align-content:center}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta{min-width:0;min-height:48px;font-size:var(--t2);padding:0 18px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta .kb{display:none}
 }
@@ -427,32 +424,35 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .featsm .have{font-size:13px}
 .featsm:not(:has(.adpic)){grid-template-columns:1fr;padding:24px}
 /* Today card: a ring of game-coloured arcs, two big numbers, what's next, and Log a result. */
-.hero.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;padding:24px 28px;align-items:center}
-.dring{position:relative;width:112px;height:112px;flex:none}
-.dring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.dring circle{fill:none;stroke-width:8;stroke-linecap:butt}
-.dring circle.trk{stroke:var(--line)}
-.dring circle.on{stroke:color-mix(in srgb,var(--c) var(--sat),#fff)}
-.dring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.dring .rt b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.dring .rt b small{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0}
-.dring .rt span{font-size:var(--t1);font-weight:600;color:var(--mut);margin-top:4px}
-.hero.full .dring .rt b{color:var(--hiT)}
-.hm{min-width:0;display:flex;flex-direction:column;gap:12px}
-.hstat{align-self:flex-start;background:none;padding:0;min-height:0;display:flex;align-items:baseline;gap:8px;border-radius:8px;text-align:left;color:var(--ink)}
-.hstat:hover{background:none}.hstat:hover span{color:var(--ink)}
-.hstat b{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
-.hstat>span{font-size:var(--t2);font-weight:600;color:var(--mut)}
-.hrow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-width:0}
-.hpill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--hiBg);color:var(--hiT);font-size:var(--t1);font-weight:700;white-space:nowrap}
-.hpill:hover{background:var(--hiBg);filter:brightness(1.05)}
-.hero.mini .msg{margin:0;font-size:var(--t2);color:var(--mut);font-weight:500}
-.nextp{font-size:var(--t2);font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.nextp:hover{color:var(--ink);text-decoration:underline}
-.hero.mini .cta{margin:0;align-self:center!important}
+.hero.mini{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;padding:28px 32px;align-items:center}
+.hm{min-width:0;display:flex;flex-direction:column;gap:18px;grid-column:1/-1}
+.hstat{background:none;padding:0;min-height:0;display:flex;align-items:center;gap:8px;border-radius:12px;color:var(--ink)}
+.hstat:hover{background:none}
+.hstat b{font-size:48px;font-weight:850;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hstar{width:26px;height:26px;fill:#ffc83d}
+.hrow{display:flex;align-items:center;gap:10px;min-width:0}
+.hrow.sp{justify-content:space-between}
+.hcount{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hcount small{font-size:15px;color:var(--mut);font-weight:700}
+.hpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border-radius:999px;background:var(--surf2);color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.hpill:hover{background:var(--ghost)}
+.hnext{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surf2);color:var(--ink);text-decoration:none}
+.hnext:hover{background:var(--ghost)}
+.hnext .badge{width:30px;height:30px;font-size:15px;border-radius:999px}
+.hnext svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:900}
+.hero.mini .msg{display:none}
+.hero.mini{background:var(--surf)!important;color:var(--ink);border:0;grid-template-columns:1fr!important}
+.hero.mini .cta{margin:0!important}
+.hbar{display:flex;gap:3px;height:18px}
+.hbar i{flex:1;border-radius:4px;background:var(--surf2)}
+.hbar i:first-child{border-radius:8px 4px 4px 8px}.hbar i:last-child{border-radius:4px 8px 8px 4px}
+.hbar i.on{background:color-mix(in srgb,var(--c) var(--sat),#fff);animation:hbarIn .4s ease-out both}
+@keyframes hbarIn{from{transform:scaleY(.4);opacity:.4}}
+@media (prefers-reduced-motion: reduce){.hbar i.on{animation:none}}
+.hero.mini .cta{margin:4px 0 0;align-self:flex-start!important}
 @media(min-width:1024px){.hero.mini .cta{min-height:52px;font-size:var(--t3);min-width:200px}}
-@media(max-width:759px){.hero.mini{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:8px 16px}.hero.mini .cta{display:none}.dring{width:84px;height:84px}.dring .rt b{font-size:22px}.dring .rt b small{font-size:13px}.dring .rt span{font-size:11px;margin-top:2px}.hstats{gap:20px}.hstat b{font-size:var(--t5)}.hm{gap:6px}}
-@media (prefers-reduced-motion: reduce){.dring circle{transition:none}}
+@media(max-width:759px){.hero.mini{padding:20px}.hero.mini .cta{display:none}.hero.mini .hstat b{font-size:42px!important}.hstar{width:24px;height:24px}.hm{gap:14px}.hbar{height:16px;gap:2px}}
 /* friends page */
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rec{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r)}
@@ -765,6 +765,17 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .toast{width:max-content;display:flex;align-items:center;gap:4px;text-align:left;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:650;font-size:var(--t2);z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2);animation:toast .35s cubic-bezier(.2,1.3,.5,1)}
 @keyframes toast{from{transform:translate(-50%,20px);opacity:0}}
 /* look overrides */
+/* Brand glow: every box gets a faint blue outline + soft glow, and each page's lead box a coloured top edge (like the group page). */
+:root{--glow:#2f6fed}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glow:#4f86ff}}
+:root[data-theme=dark]{--glow:#4f86ff}
+:root:not([data-look=night]):not([data-look=pastel]) .page .card{box-shadow:var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 24%,transparent),0 12px 32px -18px color-mix(in srgb,var(--glow) 55%,transparent)}
+:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.card:first-of-type:not(.hero),
+:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.sech+.card,
+:root:not([data-look=night]):not([data-look=pastel]) #pgGroups .gcards,
+:root:not([data-look=night]):not([data-look=pastel]) #lbcard{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)}
+:root:not([data-look=night]):not([data-look=pastel]) #pgGroup #lbcard{box-shadow:inset 0 4px 0 var(--gc,var(--glow)),var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--glow)) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--gc,var(--glow)) 60%,transparent)}
+:root:not([data-look=night]):not([data-look=pastel]) .hero.mini{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)!important}
 [data-look=night] .stack{display:none}[data-look=night] .ring{display:block}[data-look=night] .hero .bignum{display:none}
 [data-look=night] .hero{background:linear-gradient(160deg,#1a1d25,#121419)}
 [data-look=night] .brand,[data-look=night] h2{text-transform:uppercase;letter-spacing:.01em}
@@ -841,6 +852,9 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .gpgames .gpic{width:44px;height:44px}
 .gpinv .code{font-size:20px;display:block;margin:4px 0 12px}
 .gpleave{margin-top:4px}
+.leavebtn{min-height:44px;padding:0 22px;border-radius:999px;background:color-mix(in srgb,var(--red) 10%,var(--surf));color:var(--red);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);font-weight:700}
+.leavebtn:hover{background:color-mix(in srgb,var(--red) 18%,var(--surf))}
+.gpleave .note{margin-top:8px}
 .gpempty{padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 /* New group / edit profile */
 .gpicrow{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
@@ -1611,16 +1625,19 @@ function renderHero(){
   const msg = !done.length ? (si.streak && !si.today ? `Keep your ${si.streak}-day streak alive. Start with ${left[0].d.name}.` : `Your stack is ready. Play ${left[0].d.name}, then log it here.`)
     : left.length ? `${left.length} to go. Next up: ${left[0].d.name}.` : `Stack complete. Best today: ${best.d.name}, score ${best.x.points}.`;
   h.classList.toggle('full', !left.length); h.classList.add('mini');
-  // Progress ring: a plain track, with one arc per game you've logged today in that game's colour.
-  const N = rows.length, R = 44, C = 2 * Math.PI * R, step = C / N, gap = done.length > 1 ? Math.min(3, step * .18) : 0;
-  const ring = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="${R}"/>${done.map((r, i) => `<circle cx="50" cy="50" r="${R}" class="on" style="--c:${r.d.shade}" stroke-dasharray="${(step - gap).toFixed(2)} ${(C - step + gap).toFixed(2)}" stroke-dashoffset="${(-(i * step)).toFixed(2)}"/>`).join('')}</svg>`;
-  const next = left[0]?.d;
-  h.innerHTML = `<div class="dring" role="img" aria-label="${done.length} of ${N} games played today">${ring}<div class="rt"><b id="sPlayed">${done.length}<small>/${N}</small></b><span>played</span></div></div>
-    <div class="hm">
-      <button type="button" class="hstat" data-ex="today"><b id="sToday">${total}</b><span>points today</span></button>
-      <div class="hrow"><button type="button" class="hpill" data-ex="streak"><span aria-hidden="true">🔥</span><span><span id="sStreak">${si.streak || 0}</span>-day streak</span>${si.freezes ? `<span class="sr">, ${si.freezes} freezes</span>` : ''}</button>${next && done.length && left.length ? `<a class="nextp" href="${esc(next.url || '#')}" ${next.url ? 'target="_blank" rel="noopener noreferrer"' : ''} data-play="${esc(next.id)}">Next: ${esc(next.name)}<span class="sr">, opens in a new tab</span> <span aria-hidden="true">↗</span></a>` : `<span class="msg" id="heroMsg">${esc(msg)}</span>`}</div>
-    </div>
-    <button type="button" class="pri big cta" id="logHero">Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
+  const N = rows.length, next = left[0]?.d;
+  const star = `<svg class="hstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>`;
+  const score = `<button type="button" class="hstat" data-ex="today" aria-label="Score today: ${total}. How it's worked out">${star}<b id="sToday">${total}</b></button>`;
+  const streak = `<button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span aria-hidden="true">🔥</span><span id="sStreak">${si.streak || 0}</span></button>`;
+  const count = `<span class="hcount" id="sPlayed" aria-label="${done.length} of ${N} games played today">${done.length}<small>/${N}</small></span>`;
+  const play = d => d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}"` : `href="#games"`;
+  const nextChip = next ? `<a class="hnext" ${play(next)} title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg"><span aria-hidden="true">✓</span><span class="sr">${esc(msg)}</span></span>`;
+  const log = `<button type="button" class="pri big cta" id="logHero"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
+  // One bar segment per game, in the game's colour once it's logged today.
+  const bar = [...done, ...left].map(r => `<i class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" title="${esc(r.d.name)}${r.x ? `: ${r.x.points}` : ''}"></i>`).join('');
+  h.innerHTML = `<div class="hm"><div class="hrow sp">${score}${streak}</div>
+      <div class="hbar" role="img" aria-label="${done.length} of ${N} games played today">${bar}</div>
+      <div class="hrow sp">${count}<span class="hrow">${nextChip}${log}</span></div></div>`;
   const el = $('#sToday');
   if (S.fresh && shownTotal != null && total !== shownTotal && !reduced()) {
     const from = shownTotal, t0 = performance.now(); el.textContent = from; el.parentElement.classList.add('pop');
@@ -3363,7 +3380,7 @@ function renderGroupPage(){
   main.innerHTML = hero; $('#gpGames').innerHTML = gl; $('#gpBoardSec').style.setProperty('--gc', gColor(g));
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
-    <div class="gpleave"><button type="button" class="link danger" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
+    <div class="gpleave"><button type="button" class="leavebtn" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
 }
 document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
