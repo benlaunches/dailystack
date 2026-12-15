@@ -235,6 +235,16 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--font);flex:none;background:var(--gc,#6b7280);letter-spacing:.02em}
 .avbtn{padding:0;width:44px;height:44px;border-radius:50%;background:none}
 .avbtn:hover{background:none}.avbtn .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}
+/* Profile pictures: a player's own photo fills the circle; otherwise their initials on their colour. */
+.av{position:relative;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avedit{position:relative;padding:0;min-height:0;border-radius:50%;background:none;flex:none;display:block}
+.avedit:hover{background:none}.avedit:focus-visible{outline-offset:4px}
+.avedit .cam{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--surf)}
+.avedit .cam svg{width:15px;height:15px}
+.avedit.busy .av{opacity:.45}.avedit.busy .cam{animation:pulse 1s ease-in-out infinite alternate}
+.meacts{display:flex;flex-wrap:wrap;column-gap:16px}
+.rpic{display:block;margin:16px auto 0;color:var(--mut);font-size:var(--t1)}
 /* pages: Games (home, only your games), Leaderboard, Friends, Me. One page shows at a time on every screen size */
 main{padding:8px 0 48px}
 .page{display:none;flex-direction:column;gap:40px}
@@ -858,6 +868,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <div class="col">
       <section class="sec" id="me" aria-label="Your profile">
         <div class="card mecard" id="meCard"></div>
+        <input type="file" id="mePicIn" accept="image/*" hidden>
       </section>
       <section class="sec" id="cardSec" aria-labelledby="wkH">
         <div class="sech"><h2 id="wkH">This week <span class="wk" id="sWeek"></span></h2><button type="button" class="info" data-ex="week" aria-label="How the week adds up"><span aria-hidden="true">i</span></button></div>
@@ -1126,7 +1137,11 @@ const httpsImg = u => /^https:\/\/[^\s"'<>]{4,492}$/i.test(String(u || '')) ? St
 // Game badges: one size and shape everywhere, the game's color and its first letter (or the site icon if icons:'favicons').
 const icon = (name, url, color, cls='', img='') => { const f = httpsImg(img) || favicon(url); return `<span class="badge ${cls}" aria-hidden="true" style="--gc:${okColor(color) || autoColor(name)}">${esc([...(name || '?')][0].toUpperCase())}${f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`; };
 const initials = n => String(n || '?').replace(/\(you\)/,'').trim().split(/\s+/).slice(0,2).map(w => [...w][0] || '').join('').toUpperCase() || '?';
-const avatar = (name, cls='') => `<span class="av ${cls}" aria-hidden="true" style="--gc:${autoColor(name)}">${esc(initials(name))}</span>`;
+// Profile pictures: a small square JPEG made in the browser (128 px), kept as a data: URL on the player's profile.
+const okPic = u => { u = String(u || ''); return u.length <= 40000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; };
+const picOf = id => id ? okPic(S.pics?.[id]) : '';
+const avIn = (name, id) => { const im = picOf(id); return im ? `<img src="${im}" alt="">` : esc(initials(name)); };
+const avatar = (name, cls='', id) => `<span class="av ${cls}" aria-hidden="true" style="--gc:${autoColor(name)}">${avIn(name, id)}</span>`;
 // Group pictures: the group's own photo (a small square made in the browser, kept as a data: URL), else its initials on its colour.
 const okGImg = u => { u = String(u || ''); return u.length <= 80000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; };
 const gColor = g => okColor(g?.color) || autoColor(g?.name || '?');
@@ -1176,7 +1191,7 @@ const lockRules = gs => { gs.forEach(g => { if (presetById(g.game_id) && g.scori
 // ---------- Data: Supabase when configured, otherwise this browser only ----------
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 let sb = null;
-const S = { me:null, games:[], fgames:[], groups:[], members:{}, people:{}, scores:[], myDates:new Set(), group:null, game:'', period:7, ready:!LIVE, failed:false };
+const S = { me:null, pics:{}, games:[], fgames:[], groups:[], members:{}, people:{}, scores:[], myDates:new Set(), group:null, game:'', period:7, ready:!LIVE, failed:false };
 
 // Demo only: a few sample entries standing in for the shared library, which the live site fills by itself.
 const DEMO_LIB = {
@@ -1253,10 +1268,11 @@ const Demo = {
 
 const API = {
   async loadMe(){
-    S.me = null; S.games = [];
+    S.me = null; S.games = []; S.pics = {};
     const { data } = await sb.auth.getSession(); const user = data.session?.user; if (!user) return;
     const { data:p, error:pe } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); if (pe) throw pe;
     S.me = p || { id:user.id, display_name:(user.email || 'Player').split('@')[0] };
+    S.pics = { [user.id]:okPic(p?.avatar) };
     const { data:g, error:ge } = await sb.from('user_games').select('*').eq('user_id', user.id).order('position'); if (ge) throw ge;
     S.games = lockRules(g || []);
   },
@@ -1293,7 +1309,7 @@ const API = {
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
       const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }] = await Promise.all([
-        sb.from('profiles').select('id,display_name,username').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
+        sb.from('profiles').select('id,display_name,username,avatar').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name,username').in('id', ids) : r).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
         fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] }),
         (gs || []).length ? sb.from('group_games').select('group_id,game_id,name,status,suggested_by,added_at').order('added_at') : Promise.resolve({ data:[] })]);
@@ -1302,6 +1318,7 @@ const API = {
       S.fgames = fg || [];
       S.people = Object.fromEntries((pr || []).map(p => [p.id, p.display_name]));
       S.unames = Object.fromEntries((pr || []).filter(p => p.username).map(p => [p.id, p.username]));
+      S.pics = Object.fromEntries((pr || []).filter(p => okPic(p.avatar)).map(p => [p.id, p.avatar]));
       [...S.reqIn, ...S.reqOut].forEach(r => { S.people[r.id] ||= r.name; if (r.username) S.unames[r.id] ||= r.username; });
       S.scores = sc || [];
     }
@@ -1429,7 +1446,7 @@ const listNames = ids => { const a = ids.map(who); return a.length <= 2 ? a.join
 function renderWho(){
   const w = $('#who');
   if (LIVE && !S.me) w.innerHTML = S.ready ? `<button type="button" class="ghost" id="inBtn">Sign in</button>` : '';
-  else if (S.me) w.innerHTML = `<button type="button" class="avbtn" id="acctBtn" aria-label="Your account: ${esc(S.me.display_name)}">${avatar(S.me.display_name)}<span class="whoname" aria-hidden="true">${esc(S.me.display_name)}</span></button>`;
+  else if (S.me) w.innerHTML = `<button type="button" class="avbtn" id="acctBtn" aria-label="Your account: ${esc(S.me.display_name)}">${avatar(S.me.display_name, '', S.me.id)}<span class="whoname" aria-hidden="true">${esc(S.me.display_name)}</span></button>`;
   else w.innerHTML = '';
   $('#inBtn')?.addEventListener('click', () => openAuth());
   $('#acctBtn')?.addEventListener('click', openAcct);
@@ -1644,8 +1661,8 @@ function renderBoard(){
   const sub = r => `${r.n} of ${C} played · ${pl(r.wins, 'win')}`;
   const ORD = ['1st','2nd','3rd'], MED = ['#f5c542','#cfd5dd','#e0a36a'];
   const podium = ranked.length >= 3 ? ranked.slice(0,3) : [];
-  const pod = (r, i) => `<button type="button" class="pod p${i+1}${me(r) ? ' me' : ''}" data-player="${esc(r.id)}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.person)}">${esc(initials(r.person))}<span class="medal" style="background:${MED[i]}">${i+1}</span></span><span class="nm"><span class="sr">${ORD[i]}: </span>${esc(r.name)}</span><span class="step">${fmtP(r.tot)}<small class="u"> of ${M}</small></span></button>`;
-  const row = (r, rank) => `<button type="button" class="row${me(r) ? ' me' : ''}" data-player="${esc(r.id)}"><span class="rk">${rank || '–'}</span>${avatar(r.person)}<span><b>${esc(r.name)}</b><small>${r.n ? sub(r) : r.solo.length ? (r.solo.every(o => o.why === 'waiting') ? `${pl(r.solo.length, 'result')} today, waiting for others to play` : `${pl(r.solo.length, 'result')}, none shared yet`) : `No games ${S.period === 1 ? 'today' : 'yet'}`}</small></span><span class="pv">${r.n ? `${fmtP(r.tot)}<small>of ${M}</small>` : '<span class="note">–</span>'}</span></button>`;
+  const pod = (r, i) => `<button type="button" class="pod p${i+1}${me(r) ? ' me' : ''}" data-player="${esc(r.id)}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.person)}">${avIn(r.person, r.id)}<span class="medal" style="background:${MED[i]}">${i+1}</span></span><span class="nm"><span class="sr">${ORD[i]}: </span>${esc(r.name)}</span><span class="step">${fmtP(r.tot)}<small class="u"> of ${M}</small></span></button>`;
+  const row = (r, rank) => `<button type="button" class="row${me(r) ? ' me' : ''}" data-player="${esc(r.id)}"><span class="rk">${rank || '–'}</span>${avatar(r.person, '', r.id)}<span><b>${esc(r.name)}</b><small>${r.n ? sub(r) : r.solo.length ? (r.solo.every(o => o.why === 'waiting') ? `${pl(r.solo.length, 'result')} today, waiting for others to play` : `${pl(r.solo.length, 'result')}, none shared yet`) : `No games ${S.period === 1 ? 'today' : 'yet'}`}</small></span><span class="pv">${r.n ? `${fmtP(r.tot)}<small>of ${M}</small>` : '<span class="note">–</span>'}</span></button>`;
   lb.innerHTML = (podium.length ? `<div class="podium">${podium.map(pod).join('')}</div>` : '')
     + (ranked.length > podium.length ? `<div class="rows">${ranked.slice(podium.length).map((r,i) => row(r, i + 1 + podium.length)).join('')}</div>` : '')
     + (unranked.length && ranked.length ? `<p class="lbhead">No shared games ${S.period === 1 ? 'today' : 'in this period'}</p>` : '') + (unranked.length ? `<div class="rows">${unranked.map(r => row(r, '')).join('')}</div>` : '')
@@ -1722,8 +1739,8 @@ function renderGlobal(){
   rankNote(C ? `${gg ? `${esc(gn)} only. ` : ''}Up to ${M} points from ${pl(C, gg ? 'counted day' : 'counted game')}.` : '');
   const rows = G.rows || [], nm = r => r.name + (r.me ? ' (you)' : ''), ORD = ['1st','2nd','3rd'], MED = ['#f5c542','#cfd5dd','#e0a36a'];
   const top = rows.slice(0, 50), mine = rows.find(r => r.me), podium = top.length >= 3 ? top.slice(0,3) : [];
-  const pod = (r, i) => `<div class="pod p${i+1}${r.me ? ' me' : ''}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.name)}">${esc(initials(r.name))}<span class="medal" style="background:${MED[i]}">${r.rank}</span></span><span class="nm"><span class="sr">${r.rank === i + 1 ? ORD[i] : `Tied ${r.rank}`}: </span>${esc(nm(r))}</span><span class="step">${fmtP(r.total)}<small class="u"> of ${M}</small></span></div>`;
-  const row = r => `<div class="row${r.me ? ' me' : ''}"><span class="rk">${r.rank}</span>${avatar(r.name)}<span><b>${esc(nm(r))}</b><small>${r.played} of ${C} played · ${pl(r.wins, 'win')}</small></span><span class="pv">${fmtP(r.total)}<small>of ${M}</small></span></div>`;
+  const pod = (r, i) => `<div class="pod p${i+1}${r.me ? ' me' : ''}" style="order:${[2,1,3][i]}"><span class="av" aria-hidden="true" style="--gc:${autoColor(r.name)}">${avIn(r.name, r.me ? S.me?.id : null)}<span class="medal" style="background:${MED[i]}">${r.rank}</span></span><span class="nm"><span class="sr">${r.rank === i + 1 ? ORD[i] : `Tied ${r.rank}`}: </span>${esc(nm(r))}</span><span class="step">${fmtP(r.total)}<small class="u"> of ${M}</small></span></div>`;
+  const row = r => `<div class="row${r.me ? ' me' : ''}"><span class="rk">${r.rank}</span>${avatar(r.name, '', r.me ? S.me?.id : null)}<span><b>${esc(nm(r))}</b><small>${r.played} of ${C} played · ${pl(r.wins, 'win')}</small></span><span class="pv">${fmtP(r.total)}<small>of ${M}</small></span></div>`;
   const rest = top.slice(podium.length), far = mine && !top.includes(mine) ? mine : null;
   const masked = mine && /^Player [0-9A-F]{4}$/.test(mine.name);
   lb.innerHTML = !rows.length ? `<div class="empty-lb"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>${C ? 'Nobody to show yet.' : gg ? `Nobody has played ${esc(gn)} on the same day as another player ${per} yet.` : `No popular game has 2 or more players ${per} yet.`} ${gg ? `Paste your ${esc(gn)} result to get on its board.` : 'Paste today\'s results from popular games to get on the board.'}</div>`
@@ -1757,7 +1774,7 @@ function memberRows(g){
   const ids = S.members[g.id] || [], mine = isCreator(g), mn = S.me.display_name || 'Me';
   const order = [S.me.id, ...(g.owner && g.owner !== S.me.id && ids.includes(g.owner) ? [g.owner] : []), ...ids.filter(id => id !== S.me.id && id !== g.owner)].filter(id => ids.includes(id));
   return order.map(id => { const you = id === S.me.id, nm = you ? mn : who(id), fr = you || (S.direct || []).includes(id);
-    return `<div class="lr">${avatar(nm)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" data-gid="${esc(g.id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; }).join('');
+    return `<div class="lr">${avatar(nm, '', id)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" data-gid="${esc(g.id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; }).join('');
 }
 const memberNote = g => `Everyone in a group sees each other's scores and pasted results, even if you aren't friends. Anyone in the group can invite people. ${isCreator(g) ? 'Only you, as its creator, can remove members, and removed members can\'t rejoin with the code.' : `Only ${g.owner ? esc(who(g.owner)) + ', who started it,' : 'the person who started it'} can remove members.`}`;
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
@@ -1815,7 +1832,8 @@ function detailHtml(r){
 function openPlayer(id){
   const r = lbRows[id]; if (!r) return;
   $('#exTitle').textContent = r.name;
-  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel .gch.on')?.textContent || '') + ' only' : ''}: <b>${fmtP(r.tot)} of ${r.max} points</b>. Played ${r.n} of ${r.count} counted game${r.count === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'} (best of everyone on the day).</p>` + detailHtml(r);
+  $('#exBody').innerHTML = `<p class="note" style="margin-top:0">${S.period === 1 ? 'Today' : `Last ${S.period} days`}${S.game ? ' · ' + esc($('#gameSel .gch.on')?.textContent || '') + ' only' : ''}: <b>${fmtP(r.tot)} of ${r.max} points</b>. Played ${r.n} of ${r.count} counted game${r.count === 1 ? '' : 's'}, ${r.wins} win${r.wins === 1 ? '' : 's'} (best of everyone on the day).</p>` + detailHtml(r)
+    + (id !== S.me?.id && picOf(id) ? `<button type="button" class="link rpic" data-rpic="profile|${esc(id)}">Report ${esc(r.name)}'s picture</button>` : '');
   if ($('#dExplain').open) $('#dExplain').close(); $('#dExplain').showModal();
 }
 $('#lb').addEventListener('click', e => { const b = e.target.closest('[data-player]'); if (b) openPlayer(b.dataset.player); });
@@ -1861,7 +1879,7 @@ function renderFriends(){
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
     const un = id => S.unames?.[id] ? `@${esc(S.unames[id])} · ` : '';
     const row = id => { const n = S.scores.filter(x => x.user_id === id && x.puzzle_date === t).length;
-      return `<div class="lr">${avatar(who(id))}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends">Remove</button></div>`; };
+      return `<div class="lr">${avatar(who(id), '', id)}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends">Remove</button></div>`; };
     const req = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}wants to be friends</small></div><div class="acts2"><button type="button" class="link" data-fdecline="${esc(r.id)}" aria-label="Decline ${esc(r.name || 'this')} request">Decline</button><button type="button" class="pri" data-faccept="${esc(r.id)}" aria-label="Accept ${esc(r.name || 'this')} request">Accept</button></div></div>`;
     const sent = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}request sent</small></div><button type="button" class="link" data-fcancel="${esc(r.id)}" aria-label="Cancel your request to ${esc(r.name || 'them')}">Cancel</button></div>`;
     $('#fgroup').innerHTML = (inc.length ? `<p class="lsub">Friend request${inc.length === 1 ? '' : 's'}</p>` + inc.map(req).join('') : '')
@@ -1881,7 +1899,7 @@ function renderFriends(){
     html += `<p class="note" style="grid-column:1/-1;margin:0">${fids.length ? 'You already play everything your friends play. Nice.' : 'Invite friends and we\'ll recommend the games they play.'}</p>`;
   }
   $('#recs').innerHTML = html;
-  $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?')).join('')}</div>${mine.has(m.id) ? '<span class="have">✓ You play it</span>' : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
+  $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?', '', id)).join('')}</div>${mine.has(m.id) ? '<span class="have">✓ You play it</span>' : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
     : `<div class="empty-lb"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No friends here yet. Invite a few and you'll see what they play.</div>`;
   const sharedN = active().filter(g => fg.some(m => m.id === g.game_id)).length;
   $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0 0 16px">Only shared games count on the leaderboard. Each one is worth up to 100 points a day, and skipping a counted game scores 0.</p><button type="button" class="wide inv" data-friends style="margin-top:0">+ Invite a friend</button>`;
@@ -2071,17 +2089,22 @@ function renderShell(){
   $('#tabbar').hidden = out; $('#logAny').hidden = first; document.body.classList.toggle('out', out); document.body.classList.toggle('first', first);
   if (out && document.body.dataset.page !== 'games') setPage('games', false);
   const nm = S.me?.display_name || 'Me', si = streakInfo();
+  const pic = picOf(S.me?.id);
   const un = S.me ? myUsername() : '', ng = active().length;
   const ico = d => `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
   const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const stat = (cls, n, label, d, line) => `<div class="mestat ${n ? cls : cls + ' off'}"><b><svg viewBox="0 0 24 24" ${line ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">${d}</svg>${n}</b><span>${label}</span></div>`;
-  $('#meCard').innerHTML = S.me ? `<div class="mehead">${avatar(nm)}<div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
+  $('#meCard').innerHTML = S.me ? `<div class="mehead"><button type="button" class="avedit" id="mePic" aria-label="${pic ? 'Change your profile picture' : 'Add a profile picture'}">${avatar(nm, '', S.me.id)}<span class="cam" aria-hidden="true">${CAM}</span></button><div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
     <div class="mestats">${stat('fire', si.streak, 'Day streak', '<path d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/>')}${stat('ice', si.freezes, si.freezes === 1 ? 'Freeze' : 'Freezes', '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 11l3.6-.9-1-3.6M20.4 13l-3.6.9 1 3.6M3.6 13l3.6.9-1 3.6M20.4 11l-3.6-.9 1-3.6"/>', 1)}${stat('games', ng, ng === 1 ? 'Game' : 'Games', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>')}</div>` : '';
   $('#meList').innerHTML = S.me ? `${globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
+    <button type="button" id="mePicB"><span class="ic" aria-hidden="true">${CAM}</span><span class="lbl">Profile picture<small>${pic ? 'Change your photo' : 'Add a photo so friends recognise you'}</small></span>${chev}</button>
+    ${pic ? `<button type="button" id="mePicDel">${ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span class="lbl">Remove profile picture</span></button>` : ''}
     <button type="button" id="meAcct">${ico('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}<span class="lbl">${LIVE ? 'Account and data' : 'Demo data'}<small>${LIVE ? 'Name, password, download or delete' : 'Reset or download'}</small></span>${chev}</button>
     <button type="button" data-report>${ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>')}<span class="lbl">Report a problem</span>${chev}</button>
     ${LIVE ? `<button type="button" id="meOut" class="out">${ico('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>')}<span class="lbl">Sign out</span></button>` : ''}` : '';
   $('#meAcct')?.addEventListener('click', openAcct);
+  $('#mePic')?.addEventListener('click', () => $('#mePicIn').click()); $('#mePicB')?.addEventListener('click', () => $('#mePicIn').click());
+  $('#mePicDel')?.addEventListener('click', async () => { try { await Pics.setMine(''); render(); toast('Picture removed'); } catch(e) { toast(oops(e, 'Couldn\'t remove your picture. Please try again.')); } });
   $('#meGlob')?.addEventListener('change', setGlobal);
   $('#meName')?.addEventListener('click', () => { openAcct(); setTimeout(() => $('#acName')?.focus(), 50); });
   $('#meOut')?.addEventListener('click', () => sb.auth.signOut());
@@ -2978,22 +3001,74 @@ const Groups = {
     return API.rpc('join_group', { code });
   }
 };
-// A square picture from a photo: centre-cropped, 256 px, JPEG, small enough to keep with the group (under 80,000 characters).
-async function groupPic(file){
+// Picture screening (Ben, Dec 15: "free check now, AI later"). Before any profile or group picture is saved, the
+// browser checks it with NSFWJS, a free model that runs on the device, and refuses explicit pictures. The model
+// (about 3 MB) loads only when someone picks a picture, from jsDelivr, pinned to one version with integrity hashes.
+// Players can also report a picture they see; 3 reports take it down (db/pictures-v15.sql).
+const SCREEN_CDN = 'https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/';
+const SCREEN_FILES = [
+  ['models/mobilenet_v2/model.min.js', 'sha384-VsoJuRePCgpUmSlvPwW/IXzJGJk8PP0RQuAAGfhwKz2sGb7NroFRHBqD/EySC0vU'],
+  ['models/mobilenet_v2/group1-shard1of1.min.js', 'sha384-5F6gcz+dyppqYc8BDH0IbKZcRbVl2c+nUSShQMb1AFhdQES+d3bG5hHNOOIE5Yha'],
+  ['browser/nsfwjs.min.js', 'sha384-AgEYUP1dk2mGxhfUGZ4muudxnzuhFD4HFvGAOgeRu1a/78Ls+Jmx/TWEF4qU3aOF']];
+let screenModel = null;
+function loadScreen(){
+  return screenModel ||= (async () => {
+    for (const [f, sri] of SCREEN_FILES) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = SCREEN_CDN + f; el.integrity = sri; el.crossOrigin = 'anonymous'; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+    return window.nsfwjs.load();
+  })().catch(e => { screenModel = null; throw e; });
+}
+// Blocks pornographic or sexually explicit pictures (photos or drawings). Ordinary photos, selfies, pets and
+// cartoons pass. Returns nothing if the picture is fine, throws a message for the player if it isn't.
+async function screenPic(canvas){
+  let p;
+  try { const m = await loadScreen(); p = Object.fromEntries((await m.classify(canvas)).map(x => [x.className, x.probability])); }
+  catch(e) { throw userErr('Couldn\'t check that picture. Check your connection and try again.'); }
+  const sexual = (p.Porn || 0) + (p.Hentai || 0);
+  if (sexual >= .4 || sexual + (p.Sexy || 0) >= .85) throw userErr('That picture can\'t be used here. Please pick a different one.');
+}
+// A square picture from a photo: centre-cropped, checked, then made small enough to keep in the database.
+async function makePic(file, steps, ok){
   const url = URL.createObjectURL(file);
   try {
-    const im = new Image(); im.src = url; await im.decode();
-    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h); if (!s) throw 0;
-    for (const [px, q] of [[256, .86], [256, .72], [192, .7], [160, .6]]) {
-      const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = 'high';
-      x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, px, px);
-      const d = c.toDataURL('image/jpeg', q); if (okGImg(d)) return d;
-    }
-    throw 0;
-  } catch(e) { throw userErr('That picture didn\'t work. Try a different photo.'); }
-  finally { URL.revokeObjectURL(url); }
+    const im = new Image(); im.src = url;
+    try { await im.decode(); } catch(e) { throw userErr('That picture didn\'t work. Try a different photo.'); }
+    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h); if (!s) throw userErr('That picture didn\'t work. Try a different photo.');
+    const draw = px => { const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, px, px); return c; };
+    await screenPic(draw(224));
+    for (const [px, q] of steps) { const d = draw(px).toDataURL('image/jpeg', q); if (ok(d)) return d; }
+    throw userErr('That picture didn\'t work. Try a different photo.');
+  } finally { URL.revokeObjectURL(url); }
 }
+const groupPic = f => makePic(f, [[256, .86], [256, .72], [192, .7], [160, .6]], okGImg);
+const profilePic = f => makePic(f, [[160, .85], [128, .8], [128, .66], [96, .6]], okPic);
+const Pics = {
+  async setMine(d){
+    if (!LIVE) store.set('dgd_avatar', d || '');
+    else await API.rpc('set_avatar', { img:d || '' });
+    S.pics[S.me.id] = d || '';
+  },
+  async report(kind, id){
+    if (!LIVE) throw userErr('This is the demo, so reporting is off. It works on the live site.');
+    return API.rpc('report_picture', { p_kind:kind, p_target:id });
+  }
+};
+const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+async function pickMyPic(f){
+  const b = $('#mePic'); b?.classList.add('busy'); b?.setAttribute('aria-busy', 'true');
+  toast('Checking your picture…');
+  try { const d = await profilePic(f); await Pics.setMine(d); render(); toast('Profile picture saved'); }
+  catch(e) { toast(oops(e, 'Couldn\'t save your picture. Please try again.')); }
+  finally { $('#mePic')?.classList.remove('busy'); $('#mePic')?.removeAttribute('aria-busy'); }
+}
+$('#mePicIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pickMyPic(f); });
+// Report a picture: the first tap asks, the second sends.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-rpic]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.dataset.was = b.textContent; b.textContent = 'Report it as inappropriate? Tap again'; setTimeout(() => { if (b.isConnected && b.dataset.sure) { delete b.dataset.sure; b.textContent = b.dataset.was; } }, 5000); return; }
+  const [kind, id] = b.dataset.rpic.split('|'); b.disabled = true;
+  try { const gone = await Pics.report(kind, id); b.textContent = 'Reported. Thanks!'; toast(gone ? 'Thanks. That picture has been taken down.' : 'Thanks. We\'ll take a look.'); if (gone) { await API.loadBoard(); render(); } }
+  catch(err) { b.disabled = false; delete b.dataset.sure; b.textContent = b.dataset.was; toast(oops(err, 'Couldn\'t send that. Please try again.')); }
+});
 let gForm = { mode:'new', g:null, image:'', color:'' };
 function openNewGroup(mode = 'new', g = null){
   if (LIVE && !S.me) return openAuth(mode === 'join' ? 'Sign in to join a group.' : 'Sign in to start a group.');
@@ -3023,7 +3098,9 @@ $('#gPicBtn').addEventListener('click', () => $('#gPicIn').click());
 $('#gPicDel').addEventListener('click', () => { gForm.image = ''; drawGForm(); });
 $('#gPicIn').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return; $('#gErr').textContent = '';
-  try { gForm.image = await groupPic(f); drawGForm(); } catch(err) { $('#gErr').textContent = oops(err, 'That picture didn\'t work. Try a different photo.'); }
+  const btn = $('#gPicBtn'); btn.disabled = $('#gSave').disabled = true; btn.textContent = 'Checking picture…';
+  try { gForm.image = await groupPic(f); } catch(err) { $('#gErr').textContent = oops(err, 'That picture didn\'t work. Try a different photo.'); }
+  btn.disabled = $('#gSave').disabled = false; drawGForm();
   e.target.value = '';
 });
 async function saveGroup(){
@@ -3144,7 +3221,7 @@ function renderGroupPage(){
   main.innerHTML = hero; $('#gpGames').innerHTML = gl;
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
-    <div class="gpleave"><button type="button" class="link danger" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p></div>`;
+    <div class="gpleave"><button type="button" class="link danger" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
 }
 document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
@@ -3217,7 +3294,7 @@ async function boot(){
   if (busy) { again = true; return; }
   busy = true;
   try {
-    if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; }
+    if (LIVE) await API.loadMe(); else { const d = Demo.load(); S.me = d.me; S.games = d.games; S.pics = { me:okPic(store.get('dgd_avatar', '')) }; }
     await Promise.all([API.loadBoard(), API.loadMyDates()]); S.ready = true; S.failed = false; render(); logVisit(); await handleInvite(); checkReturn(); takeShared(); fetchIcons(); followLibrary().catch(() => {}).then(rescoreUnread);
   } catch(e) { if (!S.ready) S.failed = true; toast(navigator.onLine === false ? "You're offline." : oops(e, "Couldn't load your games. Please try again.")); render(); }
   busy = false; if (again) { again = false; boot(); }
