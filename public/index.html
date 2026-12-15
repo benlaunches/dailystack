@@ -196,6 +196,8 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
   .featad:not(:has(.adpic)) .adblurb{margin:10px 0 0;max-width:60ch}}
 /* Friends page: lists in one card each, quiet row actions. */
 #recs.lst{display:block}
+#fstats{padding:24px}
+#fplay .wo,#fplay .avs{display:none}
 #recs .lr .t small.gain{color:var(--good);font-weight:700}
 #recs .lr.feat{background:var(--hiBg);margin:0 -20px;padding-left:20px;padding-right:20px}
 #fgroup [data-unfriend],#fgroup [data-fcancel],#fgroup [data-fdecline]{color:var(--mut);text-decoration:none;font-weight:600}
@@ -392,19 +394,32 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .addtile:hover{background:var(--surf);color:var(--ink)}
 .banner{background:var(--hiBg);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:var(--t2)}
 /* today strip on the Games page */
-.hero.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;padding:20px 24px;align-items:center}
-.hero.mini .prog{grid-column:1/-1;display:flex;gap:6px}
-.prog i{flex:1;height:10px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) var(--eB,45%),transparent)}
-.prog i.on{background:color-mix(in srgb,var(--c) var(--sat),#fff);box-shadow:none}
-.sline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
-.bigs{font-size:var(--t5);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.bigs small{font-size:var(--t3);font-weight:600;color:var(--mut);letter-spacing:0}
-.sline .link{min-height:44px;font-weight:650;font-size:var(--t2);color:var(--ink);padding:0}
-.hero.mini .msg{grid-column:1;grid-row:3;margin:0;font-size:var(--t2);color:var(--mut);font-weight:500}
-.hero.mini .hm{grid-column:1;grid-row:2}
-.hero.mini .cta{grid-column:2;grid-row:2/span 2;margin:0;align-self:center!important}
+/* Today card: a ring of game-coloured arcs, two big numbers, what's next, and Log a result. */
+.hero.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;padding:24px 28px;align-items:center}
+.dring{position:relative;width:112px;height:112px;flex:none}
+.dring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.dring circle{fill:none;stroke-width:9;stroke-linecap:butt;stroke:color-mix(in srgb,var(--c) 22%,var(--line));transition:stroke .3s}
+.dring circle.on{stroke:color-mix(in srgb,var(--c) var(--sat),#fff)}
+.dring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dring .rt b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dring .rt b small{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0}
+.dring .rt span{font-size:var(--t1);font-weight:600;color:var(--mut);margin-top:4px}
+.hero.full .dring .rt b{color:var(--hiT)}
+.hm{min-width:0;display:flex;flex-direction:column;gap:10px}
+.hstats{display:flex;gap:28px;flex-wrap:wrap}
+.hstat{background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:8px;text-align:left}
+.hstat:hover{background:none}.hstat:hover span{color:var(--ink)}
+.hstat b{display:flex;align-items:center;gap:6px;font-size:var(--t6);font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.hstat b span{font-size:.7em}
+.hstat>span{font-size:var(--t1);font-weight:600;color:var(--mut);text-decoration:underline dotted;text-underline-offset:3px}
+.hstat.flame b{color:var(--hiT)}
+.hero.mini .msg{margin:0;font-size:var(--t2);color:var(--mut);font-weight:500}
+.hero.mini .msg b{color:var(--ink);font-weight:700}
+.nextp{font-weight:700;color:var(--ink);white-space:nowrap;margin-left:4px}
+.hero.mini .cta{margin:0;align-self:center!important}
 @media(min-width:1024px){.hero.mini .cta{min-height:52px;font-size:var(--t3);min-width:200px}}
-@media(max-width:759px){.hero.mini{grid-template-columns:minmax(0,1fr);padding:16px 18px;gap:10px}.hero.mini .cta{display:none}.bigs{font-size:var(--t4)}}
+@media(max-width:759px){.hero.mini{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:8px 16px}.hero.mini .cta{display:none}.dring{width:84px;height:84px}.dring .rt b{font-size:22px}.dring .rt b small{font-size:13px}.dring .rt span{font-size:11px;margin-top:2px}.hstats{gap:20px}.hstat b{font-size:var(--t5)}.hm{gap:6px}}
+@media (prefers-reduced-motion: reduce){.dring circle{transition:none}}
 /* friends page */
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rec{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r)}
@@ -496,7 +511,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
   .page:has(>.col>.sec:first-child:not([hidden])>.sech:first-child)>.side:not(:has(>:first-child>.sech:first-child)){padding-top:56px}
   #pgGroup>#gpHero{grid-column:1/-1}
 }
-@media(max-width:1023px){#pgBoard>.col,#pgBoard>.side{display:contents}#rulesSec{order:9}#pgBoard>.side>#adSlot{order:10}}
+
 .big3{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .vs{margin:0;color:var(--mut);font-size:var(--t1)}
 .h2p{font:800 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
@@ -756,16 +771,17 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .gav.lg{width:108px;height:108px;border-radius:32px;font-size:38px;box-shadow:0 0 0 5px var(--surf),0 8px 24px rgba(0,0,0,.16)}
 .gav.plus{background:var(--surf2);color:var(--mut);font-size:26px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line)}
 /* Your groups (Friends page): one card per group, then New group */
-.gcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.gcard{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;justify-content:flex-start;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);color:var(--ink);min-height:88px;width:100%;font:400 var(--t3)/1.35 var(--font)}
-.gcard:hover{background:var(--surf);box-shadow:var(--sh),inset 0 0 0 1.5px var(--line)}
+.gcards{display:flex;flex-direction:column;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.gcard{display:flex;align-items:center;gap:14px;padding:14px 20px;text-align:left;justify-content:flex-start;background:none;border-radius:0;box-shadow:none;color:var(--ink);min-height:84px;width:100%;font:400 var(--t3)/1.35 var(--font)}
+.gcard:hover{background:var(--surf2)}
+.gcard + .gcard{border-top:1px solid var(--line)}
 .gcard .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gcard b{font-size:var(--t3);font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard small{color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard .ab{color:var(--ink);opacity:.8;font-size:var(--t2)}
 .gcard .pend{color:var(--hiT);font-weight:700}
 .gcard .chev{color:var(--mut);font-size:24px;line-height:1;flex:none}
-.gcard.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.gcard.new{background:none;min-height:68px}.gcard.new b{font-weight:650}.gcard.new .gav{width:44px;height:44px;margin:0 6px;border-radius:14px}
 .gcard.new:hover{background:var(--surf2)}
 .gjoin{margin-top:8px;display:flex;justify-content:center}
 /* Group profile page */
@@ -801,7 +817,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 #dGroup .seg{margin:4px 0 8px}
 #dGroup .big{margin-top:24px}
 #gpBoard #inviteBtn,#gpBoard #chalBtn,#gpBoard .rnote [data-rules]{display:none}
-.gphow h2{font-size:var(--t4);margin:0 0 12px}.gphow ul{margin:0 0 16px;padding-left:18px;display:grid;gap:8px;color:var(--mut);font-size:var(--t2)}.gphow b{color:var(--ink);font-weight:650}
+.gphow h2{font-size:var(--t3);margin:0 0 12px}.gphow ul{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--mut);font-size:var(--t2)}.gphow b{color:var(--ink);font-weight:650}
 .grpick .gch .gav{margin-right:0}
 .gch.addg{color:var(--mut);background:transparent;border:1.5px dashed var(--ghost)}
 .ggrow .ggchk{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ghost);font:800 14px/1 var(--font);color:var(--on)}
@@ -878,12 +894,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
         <div class="lbact"><button type="button" id="chalBtn" class="pri" data-challenge hidden>Challenge friends</button><button type="button" id="inviteBtn" class="inv">+ Invite a friend</button></div>
       </div>
     </section>
-      <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
-        <div class="card pad24 rules" id="rules"></div></section>
     </div>
     <div class="side">
       <div id="recap"></div>
       <section class="sec" id="countSec" aria-labelledby="cntH"><div class="sech"><h2 id="cntH">Games that count</h2></div><div class="card lst" id="counts"></div></section>
+      <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
+        <div class="card pad24 rules" id="rules"></div></section>
       <div class="card ad" id="adSlot" hidden></div>
     </div>
   </div>
@@ -891,10 +907,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <h2 class="pageh" aria-hidden="true">Friends</h2>
     <div class="col">
       <section class="sec" id="grpSec" aria-labelledby="grpH"><div class="sech"><h2 id="grpH">Your friends</h2><button type="button" class="pill" data-friends>+ Add a friend</button></div><div class="card lst" id="fgroup"></div></section>
+      <section class="card pad24" id="fstats" aria-label="Shared games"></section>
+    </div>
+    <div class="side">
       <section class="sec" id="recSec" aria-labelledby="recH"><div class="sech"><h2 id="recH">Recommended for you</h2></div><div class="card lst" id="recs"></div></section>
       <section class="sec" id="fpSec" aria-labelledby="fpH"><div class="sech"><h2 id="fpH">What your friends play</h2></div><div class="card lst" id="fplay"></div></section>
     </div>
-    <div class="side"><section class="card pad24" id="fstats" aria-label="Shared games"></section></div>
   </div>
   <div class="page" id="pgGroups">
     <h2 class="pageh" aria-hidden="true">Groups</h2>
@@ -1557,9 +1575,17 @@ function renderHero(){
   const msg = !done.length ? (si.streak && !si.today ? `Keep your ${si.streak}-day streak alive. Start with ${left[0].d.name}.` : `Your stack is ready. Play ${left[0].d.name}, then log it here.`)
     : left.length ? `${left.length} to go. Next up: ${left[0].d.name}.` : `Stack complete. Best today: ${best.d.name}, score ${best.x.points}.`;
   h.classList.toggle('full', !left.length); h.classList.add('mini');
-  h.innerHTML = `<div class="prog" aria-hidden="true">${rows.map(r => `<i class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}"></i>`).join('')}</div>
-    <div class="hm sline"><span class="bigs"><span id="sPlayed">${done.length}/${rows.length}</span> <small>played</small></span><button type="button" class="link" data-ex="today">Score <span id="sToday">${total}</span></button><button type="button" class="pill flame" data-ex="streak"><span aria-hidden="true">🔥</span>${si.streak ? `<span id="sStreak">${si.streak}</span> day streak` : '<span id="sStreak" hidden>0</span>Start a streak'}${si.freezes ? `<span aria-hidden="true"> · ❄️ </span>${si.freezes} streak freeze${si.freezes===1?'':'s'}` : ''}</button></div>
-    <p class="msg" id="heroMsg">${esc(msg)}</p>
+  // Progress ring: one arc per game in the game's colour, filled once it's logged today.
+  const N = rows.length, R = 44, C = 2 * Math.PI * R, gap = N > 1 ? Math.min(5, Math.max(1.6, C / N * .22)) : 0, seg = C / N - gap;
+  const order = [...done, ...left];
+  const ring = `<svg viewBox="0 0 100 100" aria-hidden="true">${order.map((r, i) => `<circle cx="50" cy="50" r="${R}" class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" stroke-dasharray="${seg.toFixed(2)} ${(C - seg).toFixed(2)}" stroke-dashoffset="${(-(i * C / N) - gap / 2).toFixed(2)}"/>`).join('')}</svg>`;
+  const next = left[0]?.d;
+  h.innerHTML = `<div class="dring" role="img" aria-label="${done.length} of ${N} games played today">${ring}<div class="rt"><b id="sPlayed">${done.length}<small>/${N}</small></b><span>played</span></div></div>
+    <div class="hm">
+      <div class="hstats"><button type="button" class="hstat" data-ex="today"><b id="sToday">${total}</b><span>Score today</span></button>
+      <button type="button" class="hstat flame" data-ex="streak"><b><span aria-hidden="true">🔥</span>${si.streak ? `<span id="sStreak">${si.streak}</span>` : '<span id="sStreak">0</span>'}</b><span>Day streak${si.freezes ? ` · ❄️ ${si.freezes}` : ''}</span></button></div>
+      <p class="msg" id="heroMsg">${!done.length || !left.length ? esc(msg) : `${left.length} to go. Next up: <b>${esc(next.name)}</b>`}${next && next.url ? ` <a class="nextp" href="${esc(next.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(next.id)}">Play<span class="sr"> ${esc(next.name)}, opens in a new tab</span> <span aria-hidden="true">↗</span></a>` : ''}</p>
+    </div>
     <button type="button" class="pri big cta" id="logHero">Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
   const el = $('#sToday');
   if (S.fresh && shownTotal != null && total !== shownTotal && !reduced()) {
