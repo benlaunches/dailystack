@@ -185,6 +185,22 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 .fab{display:none;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .phoneonly{display:none}
 .addbar{margin-top:16px;background:var(--surf);box-shadow:var(--sh);min-height:52px;border-radius:999px}
+/* Games page: on wider screens "Add a game" is a dashed tile in the grid, and Featured is one row. */
+.addtile .kb{display:none}
+@media(min-width:600px){#tiles .addtile{grid-column:auto;flex-direction:column;min-height:220px;gap:6px;font-size:var(--t3)}.addtile b{font-size:32px}}
+@media(min-width:1024px){.addtile .kb{display:inline-grid}
+  .featad:not(:has(.adpic)){display:block}
+  .featad:not(:has(.adpic)) .adbody{display:grid;width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(200px,auto);justify-items:start;column-gap:32px;align-items:center}
+  .featad:not(:has(.adpic)) .adbody>*{grid-column:1}
+  .featad:not(:has(.adpic)) .adbtns{grid-column:2;grid-row:1/span 3;flex-direction:column;align-items:stretch;justify-self:end;width:220px}
+  .featad:not(:has(.adpic)) .adblurb{margin:10px 0 0;max-width:60ch}}
+/* Friends page: lists in one card each, quiet row actions. */
+#recs.lst{display:block}
+#recs .lr .t small.gain{color:var(--good);font-weight:700}
+#recs .lr.feat{background:var(--hiBg);margin:0 -20px;padding-left:20px;padding-right:20px}
+#fgroup [data-unfriend],#fgroup [data-fcancel],#fgroup [data-fdecline]{color:var(--mut);text-decoration:none;font-weight:600}
+#fgroup [data-unfriend]:hover,#fgroup [data-fcancel]:hover,#fgroup [data-fdecline]:hover{color:var(--ink);text-decoration:underline}
+.sech .pill{min-height:36px;border-radius:999px;padding:0 14px;font-size:var(--t2)}
 /* This week on Me: folded into one row until tapped. */
 #wkBox{padding:0;overflow:hidden}
 .wkbox>summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 20px;cursor:pointer}
@@ -202,7 +218,7 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 @media (prefers-reduced-motion: reduce){.wkbox .chev{transition:none}}
 /* Me page: profile card (picture, name, three stats), then a plain settings list. */
 .mecard{padding:24px}
-#me{scroll-margin-top:100vh}
+#me,#games{scroll-margin-top:100vh}
 .mehead{display:flex;align-items:center;gap:16px}
 .mehead .av,.mehead img.av{width:72px;height:72px;font-size:24px}
 .mehead .t{flex:1;min-width:0}
@@ -817,7 +833,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   </section>
   <section class="sec" id="games" aria-labelledby="gamesHead">
     <div id="banner"></div>
-    <div class="sech"><h2 id="gamesHead">Your games</h2><button type="button" id="addBtn" class="ghost">+ Add game<kbd class="kb" aria-hidden="true">A</kbd></button></div>
+    <div class="sech"><h2 id="gamesHead">Your games</h2><button type="button" id="addBtn" class="ghost" hidden>+ Add game</button></div>
     <div class="tiles" id="tiles"></div>
   </section>
   <section class="sec" id="featSec" aria-label="Featured game" hidden><div class="card ad featad" id="featSlot"></div></section>
@@ -865,8 +881,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="page" id="pgFriends">
     <h2 class="pageh" aria-hidden="true">Friends</h2>
     <div class="col">
-      <section class="sec" id="grpSec" aria-labelledby="grpH"><div class="sech"><h2 id="grpH">Your friends</h2></div><div class="card lst" id="fgroup"></div></section>
-      <section class="sec" id="recSec" aria-labelledby="recH"><div class="sech"><h2 id="recH">Recommended for you</h2></div><div class="recs" id="recs"></div></section>
+      <section class="sec" id="grpSec" aria-labelledby="grpH"><div class="sech"><h2 id="grpH">Your friends</h2><button type="button" class="pill" data-friends>+ Add a friend</button></div><div class="card lst" id="fgroup"></div></section>
+      <section class="sec" id="recSec" aria-labelledby="recH"><div class="sech"><h2 id="recH">Recommended for you</h2></div><div class="card lst" id="recs"></div></section>
       <section class="sec" id="fpSec" aria-labelledby="fpH"><div class="sech"><h2 id="fpH">What your friends play</h2></div><div class="card lst" id="fplay"></div></section>
     </div>
     <div class="side"><section class="card pad24" id="fstats" aria-label="Shared games"></section></div>
@@ -1593,7 +1609,7 @@ function renderTiles(){
       <div class="tb"><div><h3>${esc(d.name)}</h3><small>${esc(hostOf(d.url) || 'no website')}</small></div>
       ${sc ? `<button type="button" class="sc" data-why="${esc(d.id)}|${esc(t)}|me"><b>${sc.points}</b><span>${esc(sc.detail || '')}</span><span class="sr"> score today. See how it was scored</span></button>` : `<div class="sc none"><span>Not played yet</span></div>`}
       <div class="ta">${d.url ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : '<span></span>'}<button type="button" data-log="${esc(d.id)}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div></div></div>`;
-  }).join('') + `<button type="button" class="addtile" id="addTile"><b aria-hidden="true">+</b>Add a game</button>`;
+  }).join('') + `<button type="button" class="addtile" id="addTile"><b aria-hidden="true">+</b><span>Add a game</span><kbd class="kb" aria-hidden="true">A</kbd></button>`;
 }
 
 // ---------- Old or doctored results ----------
@@ -1918,23 +1934,24 @@ function renderFriends(){
       + (ids.length ? `<p class="lsub">${ids.length} friend${ids.length === 1 ? '' : 's'}</p>` + ids.map(row).join('')
         : `<p class="note" style="margin:16px 0">No friends yet. Find people by username or name, or send your friend link. You're friends once they accept.</p>`)
       + (out.length ? `<p class="lsub">Waiting for them to accept</p>` + out.map(sent).join('') : '')
-      + `<div class="lr"><button type="button" class="wide" data-friends>+ Add a friend</button></div>`; }
+      + (ids.length || inc.length || out.length ? '' : `<div class="lr"><button type="button" class="wide pri" data-friends>+ Add a friend</button></div>`); }
   const fg = friendGames(), mine = new Set(active().map(g => g.game_id)), fids = friendIds();
   const names = set => esc(listNames([...set].slice(0, 3))) + (set.size > 3 ? ` and ${set.size - 3} more` : '');
   const recs = fg.filter(m => !mine.has(m.id) && !(featOn && (m.id === featId || catKey(m.d.url || '') === catKey(FEAT.url)))).slice(0, 6), feat = featOn && !mine.has(featId) && !active().some(g => hostOf(gameDef(g).url) === hostOf(FEAT.url)) ? defFor(featId) : null;
   const featImg = safeUrl(FEAT.image);
-  let html = feat ? `<div class="card rec feat" style="--gc:${feat.shade}">${featImg ? `<span class="gpic" aria-hidden="true" style="--gc:${feat.shade}"><img class="ok" src="${esc(featImg)}" alt="" onerror="this.remove()"></span>` : gpic(feat)}<div class="t"><span><span class="tag">${esc(FEAT.label || 'Featured')}</span></span><b>${esc(feat.name)}</b><span class="note">${esc(FEAT.blurb || '')} · Sponsored</span></div><button type="button" class="pri" data-fadd="${esc(featId)}">Add<span class="sr"> ${esc(feat.name)}</span></button></div>` : '';
-  html += recs.map(m => `<div class="card rec" style="--gc:${m.d.shade}">${gpic(m.d)}<div class="t"><b>${esc(m.d.name)}</b><span class="note">${names(m.players)} play${m.players.size === 1 && !m.players.has(S.me?.id) ? 's' : ''} this</span><span class="gain">Counts on your leaderboard</span></div><button type="button" class="pri" data-fadd="${esc(m.id)}">Add<span class="sr"> ${esc(m.d.name)}</span></button></div>`).join('');
+  const addB = (id, nm, pri) => `<button type="button"${pri ? ' class="pri"' : ''} data-fadd="${esc(id)}">+ Add<span class="sr"> ${esc(nm)}</span></button>`;
+  let html = feat ? `<div class="lr feat">${featImg ? `<span class="gpic sm" aria-hidden="true" style="--gc:${feat.shade}"><img class="ok" src="${esc(featImg)}" alt="" onerror="this.remove()"></span>` : gpic(feat, 'sm')}<div class="t"><span><span class="tag">${esc(FEAT.label || 'Featured')}</span></span><b>${esc(feat.name)}</b><small>${esc(FEAT.blurb || '')} · Sponsored</small></div>${addB(featId, feat.name, true)}</div>` : '';
+  html += recs.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${names(m.players)} play${m.players.size === 1 && !m.players.has(S.me?.id) ? 's' : ''} this</small><small class="gain">Counts on your leaderboard</small></div>${addB(m.id, m.d.name)}</div>`).join('');
   if (!recs.length) {
     const pops = PRESETS.filter(p => !mine.has(p.id) && p.id !== featId).slice(0, fids.length ? 0 : 4).map(p => defFor(p.id));
-    html += pops.map(d => `<div class="card rec" style="--gc:${d.shade}">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><span class="note">Popular daily game</span></div><button type="button" data-fadd="${esc(d.id)}">Add<span class="sr"> ${esc(d.name)}</span></button></div>`).join('');
-    html += `<p class="note" style="grid-column:1/-1;margin:0">${fids.length ? 'You already play everything your friends play. Nice.' : 'Invite friends and we\'ll recommend the games they play.'}</p>`;
+    html += pops.map(d => `<div class="lr">${gpic(d, 'sm')}<div class="t"><b>${esc(d.name)}</b><small>Popular daily game</small></div>${addB(d.id, d.name)}</div>`).join('');
+    html += `<p class="note" style="margin:16px 0">${fids.length ? 'You already play everything your friends play. Nice.' : 'Invite friends and we\'ll recommend the games they play.'}</p>`;
   }
   $('#recs').innerHTML = html;
   $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?', '', id)).join('')}</div>${mine.has(m.id) ? '<span class="have">✓ You play it</span>' : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
     : `<div class="empty-lb"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No friends here yet. Invite a few and you'll see what they play.</div>`;
   const sharedN = active().filter(g => fg.some(m => m.id === g.game_id)).length;
-  $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0 0 16px">Only shared games count on the leaderboard. Each one is worth up to 100 points a day, and skipping a counted game scores 0.</p><button type="button" class="wide inv" data-friends style="margin-top:0">+ Invite a friend</button>`;
+  $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0">Only games you share count on the leaderboard. Each is worth up to 100 points a day, and skipping one scores 0.</p>`;
 }
 async function addFriendGame(gid){
   if (LIVE && !S.me) return openAuth();
