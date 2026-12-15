@@ -217,17 +217,17 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 /* pages: Games (home, only your games), Leaderboard, Friends, Me. One page shows at a time on every screen size */
 main{padding:8px 0 48px}
 .page{display:none;flex-direction:column;gap:40px}
-body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe{display:flex}
+body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe,body[data-page=group] #pgGroup{display:flex}
 .col,.side{display:flex;flex-direction:column;gap:32px;min-width:0}
 .pageh{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;margin:0 0 -16px}
 @media(max-width:1023px){.pageh{display:none}}
 @media(min-width:1024px){
   .pad{padding-left:40px;padding-right:40px}.wrap{max-width:1240px}
   main{padding-top:36px}
-  body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:32px;row-gap:40px;align-items:start}
-  .pageh{grid-column:1/-1;margin:0 0 -24px}
+  body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe,body[data-page=group] #pgGroup{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:32px;row-gap:40px;align-items:start}
+  .pageh,.gpback{grid-column:1/-1;margin:0 0 -24px}
 }
-@media(min-width:1400px){body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe{grid-template-columns:minmax(0,1fr) 400px;column-gap:40px}}
+@media(min-width:1400px){body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=me] #pgMe,body[data-page=group] #pgGroup{grid-template-columns:minmax(0,1fr) 400px;column-gap:40px}}
 @media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(60,40,10,.06),0 16px 36px rgba(60,40,10,.12)}.lbc .row:hover,.pod:hover{cursor:pointer}}
 .card{background:var(--surf);border-radius:var(--r);box-shadow:var(--sh)}
 .sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;min-height:44px}
@@ -666,6 +666,63 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .about .links a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--surf);box-shadow:var(--sh);text-decoration:none;font-weight:600;font-size:var(--t2)}
 .about p{margin:0 0 12px;max-width:680px}
 .foot a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ghost)}
+/* Groups: a group's picture is a rounded square (people are circles). Its own photo, or its initials on its colour. */
+.gav{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;color:#fff;font:800 15px/1 var(--font);letter-spacing:.02em;background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 72%,#fff),var(--gc));box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.gav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gav.sm{width:32px;height:32px;border-radius:10px;font-size:12px}
+.gav.md{width:56px;height:56px;border-radius:18px;font-size:19px}
+.gav.lg{width:108px;height:108px;border-radius:32px;font-size:38px;box-shadow:0 0 0 5px var(--surf),0 8px 24px rgba(0,0,0,.16)}
+.gav.plus{background:var(--surf2);color:var(--mut);font-size:26px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* Your groups (Friends page): one card per group, then New group */
+.gcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.gcard{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;justify-content:flex-start;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);color:var(--ink);min-height:88px;width:100%;font:400 var(--t3)/1.35 var(--font)}
+.gcard:hover{background:var(--surf);box-shadow:var(--sh),inset 0 0 0 1.5px var(--line)}
+.gcard .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gcard b{font-size:var(--t3);font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard small{color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard .ab{color:var(--ink);opacity:.8;font-size:var(--t2)}
+.gcard .chev{color:var(--mut);font-size:24px;line-height:1;flex:none}
+.gcard.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.gcard.new:hover{background:var(--surf2)}
+.gjoin{margin-top:8px;display:flex;justify-content:center}
+/* Group profile page */
+.gpback{align-self:flex-start;justify-self:start;background:none;color:var(--mut);padding:0 8px 0 0;margin:-8px 0 -24px;font-size:var(--t2)}
+.gpback:hover{background:none;color:var(--ink)}
+.gphero{overflow:hidden;padding:0;text-align:center}
+.gpban{height:112px;background:radial-gradient(120% 140% at 15% 0%,color-mix(in srgb,var(--gc) 55%,#fff) 0,transparent 60%),linear-gradient(135deg,var(--gc),color-mix(in srgb,var(--gc) 70%,#000))}
+.gpbody{padding:0 24px 24px;display:flex;flex-direction:column;align-items:center}
+.gpbody .gav.lg{margin-top:-56px}
+.gpname{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;margin:16px 0 0;overflow-wrap:anywhere}
+.gpabout{margin:8px 0 0;max-width:46ch;font-size:var(--t3);overflow-wrap:anywhere}
+.gpmeta{margin:8px 0 0}
+.gpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:480px;margin:20px 0 0}
+.gpstats div{background:var(--surf2);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center}
+.gpstats b{font-size:var(--t5);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.gpstats span{font-size:var(--t1);color:var(--mut);font-weight:600}
+.gpbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px;width:100%;max-width:480px}
+.gpbtns button{flex:1 1 0;min-width:120px}
+.gpbtns .pri{flex-basis:100%}
+@media(min-width:600px){.gpbtns .pri{flex-basis:0}}
+.gplb .lr .rk{width:20px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.gplb .lr .pts{text-align:right;flex:none}.gplb .lr .pts b{display:block;font-size:var(--t4);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.gplb .lr.me{background:var(--hiBg);margin:0 -20px;padding-left:20px;padding-right:20px}
+.gplb .lr .gold{color:var(--hiT)}
+.gpgames .gpic{width:44px;height:44px}
+.gpinv .code{font-size:20px;display:block;margin:4px 0 12px}
+.gpleave{margin-top:4px}
+.gpempty{padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+/* New group / edit profile */
+.gpicrow{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.gpicrow .gpb{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.gpicrow .note{margin:0}
+.opt{font-weight:500;color:var(--mut)}
+#dGroup .seg{margin:4px 0 8px}
+#dGroup .big{margin-top:24px}
+.grpick{margin-bottom:12px}
+.grpick .gch .gav{margin-right:0}
+.gch.addg{color:var(--mut);background:transparent;border:1.5px dashed var(--ghost)}
+.joinhero .gav.lg{box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.grpcard .gav{flex:none}
 </style>
 
 <div id="offline" class="offline" role="status" hidden>You're offline. Reconnect to log scores.</div>
@@ -718,13 +775,13 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <div class="sech"><h2 id="lbH">Standings</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div>
       <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="groups" aria-pressed="false">Groups</button><button type="button" data-s="global" aria-pressed="false">Global</button></div>
       <div class="card lbc" id="lbcard">
-        <div class="filters" id="filters"><select id="grpSel" aria-label="Leaderboard group"></select></div>
+        <div class="gpick grpick" id="filters"><div class="gstrip" id="grpStrip" role="group" aria-label="Your groups"></div></div>
         <div class="gpick" id="gameSel" hidden></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
         <div id="lb"></div>
         <p class="note rnote" id="rankNote"></p>
         <button type="button" id="inviteBtn" class="wide inv">+ Invite a friend</button>
-        <button type="button" id="membersBtn" class="wide" style="margin-top:8px" hidden>Members</button>
+        <button type="button" id="membersBtn" class="wide" style="margin-top:8px" hidden>Group page and members</button>
       </div>
     </section>
     </div>
@@ -741,11 +798,16 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <h2 class="pageh" aria-hidden="true">Friends</h2>
     <div class="col">
       <section class="sec" id="grpSec" aria-labelledby="grpH"><div class="sech"><h2 id="grpH">Your friends</h2></div><div class="card lst" id="fgroup"></div></section>
-      <section class="sec" id="fgSec" aria-labelledby="fgH"><div class="sech"><h2 id="fgH">Your groups</h2></div><div class="card lst" id="fgroups"></div></section>
+      <section class="sec" id="fgSec" aria-labelledby="fgH"><div class="sech"><h2 id="fgH">Your groups</h2><button type="button" class="ghost" data-joingrp>Join with a code</button></div><div id="fgroups"></div></section>
       <section class="sec" id="recSec" aria-labelledby="recH"><div class="sech"><h2 id="recH">Recommended for you</h2></div><div class="recs" id="recs"></div></section>
       <section class="sec" id="fpSec" aria-labelledby="fpH"><div class="sech"><h2 id="fpH">What your friends play</h2></div><div class="card lst" id="fplay"></div></section>
     </div>
     <div class="side"><section class="card pad24" id="fstats" aria-label="Shared games"></section></div>
+  </div>
+  <div class="page" id="pgGroup">
+    <button type="button" class="gpback" data-tofg>‹ Your groups</button>
+    <div class="col" id="gpMain"></div>
+    <div class="side" id="gpSide"></div>
   </div>
   <div class="page" id="pgMe">
     <h2 class="pageh" aria-hidden="true">Me</h2>
@@ -880,20 +942,31 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <dialog id="dInvite" aria-labelledby="invH"><form id="fInv">
   <div class="dh"><h2 id="invH">Invite friends</h2><button type="button" class="x" id="invClose" aria-label="Close">✕</button></div>
   <div id="invHave">
-    <div class="grpcard"><div class="avs" id="invAvs"></div><div class="t"><b id="invGrp"></b><span class="note" id="invMeta"></span></div></div>
+    <div class="grpcard"><span id="invAvs"></span><div class="t"><b id="invGrp"></b><span class="note" id="invMeta"></span></div></div>
     <button type="button" class="pri big wide" id="invShare">Share invite link</button>
     <div class="linkrow"><label for="invLink" class="sr">Invite link</label><input id="invLink" readonly><button type="button" id="invCopy">Copy</button></div>
     <p class="note" style="margin:12px 0 0">Anyone with the link can join, even without an account. Or give them the code <b class="code" id="invCode"></b>.</p>
   </div>
-  <details class="how invmore" id="invMore"><summary>Start another group or join with a code</summary>
-    <label for="newGrp">Start a new group</label>
-    <div class="inline"><input id="newGrp" placeholder="Group name, e.g. Family" maxlength="60"><button type="button" id="newBtn">Create</button></div>
-    <label for="joinCode">Join a friend's group</label>
-    <div class="inline"><input id="joinCode" placeholder="10-letter code" autocomplete="off" autocapitalize="characters"><button type="button" id="joinBtn">Join</button></div>
-  </details>
   <div class="err" id="invErr"></div>
-  <div id="invLeaveWrap"><button type="button" class="link danger" id="invLeave">Leave this group</button>
-  <p class="note" id="leaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept. Tap again to leave.</p></div>
+</form></dialog>
+
+<dialog id="dGroup" aria-labelledby="gH"><form id="fGroup">
+  <div class="dh"><h2 id="gH">New group</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="seg" id="gMode" role="group" aria-label="Start or join a group"><button type="button" data-m="new" class="on" aria-pressed="true">Start a group</button><button type="button" data-m="join" aria-pressed="false">Join with a code</button></div>
+  <div id="gNew">
+    <div class="gpicrow"><span id="gPicPrev"></span><div class="gpb"><button type="button" id="gPicBtn">Add a picture</button><button type="button" class="link" id="gPicDel" hidden>Remove picture</button></div></div>
+    <input type="file" id="gPicIn" accept="image/*" hidden>
+    <label for="gName">Group name</label><input id="gName" maxlength="60" placeholder="Family, Work crew, Wordle Wednesdays…" autocomplete="off">
+    <label for="gAbout">About <span class="opt">(optional)</span></label><input id="gAbout" maxlength="160" placeholder="Who's in it, or what's at stake" autocomplete="off">
+    <label>Color</label><div class="sw" id="gColors"></div>
+    <button type="button" class="pri big wide" id="gSave">Create group</button>
+  </div>
+  <div id="gJoin" hidden>
+    <p class="note" style="margin:8px 0 0">Ask anyone in the group for its invite link or 10-letter code.</p>
+    <label for="gCode">Invite code</label><input id="gCode" placeholder="10-letter code" autocomplete="off" autocapitalize="characters" maxlength="40" spellcheck="false">
+    <button type="button" class="pri big wide" id="gJoinBtn">Join group</button>
+  </div>
+  <div class="err" id="gErr" role="alert"></div>
 </form></dialog>
 
 <dialog id="dFriend" aria-labelledby="frH"><form id="fFriend">
@@ -999,6 +1072,10 @@ const httpsImg = u => /^https:\/\/[^\s"'<>]{4,492}$/i.test(String(u || '')) ? St
 const icon = (name, url, color, cls='', img='') => { const f = httpsImg(img) || favicon(url); return `<span class="badge ${cls}" aria-hidden="true" style="--gc:${okColor(color) || autoColor(name)}">${esc([...(name || '?')][0].toUpperCase())}${f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`; };
 const initials = n => String(n || '?').replace(/\(you\)/,'').trim().split(/\s+/).slice(0,2).map(w => [...w][0] || '').join('').toUpperCase() || '?';
 const avatar = (name, cls='') => `<span class="av ${cls}" aria-hidden="true" style="--gc:${autoColor(name)}">${esc(initials(name))}</span>`;
+// Group pictures: the group's own photo (a small square made in the browser, kept as a data: URL), else its initials on its colour.
+const okGImg = u => { u = String(u || ''); return u.length <= 80000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; };
+const gColor = g => okColor(g?.color) || autoColor(g?.name || '?');
+const gav = (g, cls='') => { const im = okGImg(g?.image); return `<span class="gav ${cls}" aria-hidden="true" style="--gc:${gColor(g)}">${im ? `<img src="${im}" alt="">` : esc(initials(g?.name))}</span>`; };
 // Game pictures: the game's own icon when we have one, otherwise a colored app-style picture with its first letter.
 const gpic = (d, cls='') => `<span class="gpic ${cls}" aria-hidden="true" style="--gc:${d.shade}"><span>${esc([...(d.name || '?')][0].toUpperCase())}</span>${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1139,15 +1216,17 @@ const API = {
     const since = daysAgo(29); S.glob = {};
     if (!LIVE) {
       const fx = FR.st(), pr = id => ({ id, name:DEMO_PEOPLE[id][0], username:DEMO_PEOPLE[id][1] });
-      S.groups = [FRIENDS, { id:'demo', name:'Sample group', invite_code:'DEMO234XYZ', owner:'me' }]; S.direct = fx.friends.slice();
-      S.members = { friends:['me', ...S.direct], demo:['me','f0','f1','f2'] };
+      // Demo groups live in this browser: the sample group (with the sample friends) plus any you start.
+      const dg = Demo.d.groups ||= [{ id:'demo', name:'Sample group', invite_code:'DEMO234XYZ', owner:'me', created_at:new Date(Date.now() - 20*864e5).toISOString() }];
+      S.groups = [FRIENDS, ...dg.map(g => ({ ...g }))]; S.direct = fx.friends.slice();
+      S.members = { friends:['me', ...S.direct], ...Object.fromEntries(dg.map(g => [g.id, g.id === 'demo' ? ['me','f0','f1','f2'] : ['me']])) };
       S.people = { me:'Me', ...Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [n]]) => [id, n])) };
       S.unames = Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [, u]]) => [id, u]));
       S.reqIn = fx.in.map(pr); S.reqOut = fx.out.map(pr);
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
     } else if (!S.me) { S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
     else {
-      const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner').order('created_at'), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
+      const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner,created_at,about,image,color').order('created_at').then(r => r.error ? sb.from('groups').select('id,name,invite_code,owner,created_at').order('created_at') : r), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
       // Friend requests: received ones wait for your answer, sent ones for theirs (none if the database is older).
       S.reqIn = (rq || []).filter(r => r.incoming); S.reqOut = (rq || []).filter(r => !r.incoming);
       if (e1 || e2) throw e1 || e2;
@@ -1476,28 +1555,28 @@ function defFor(gid, name){
 }
 function renderBoard(){
   renderRules();
-  const sel = $('#grpSel'), grp = S.scope === 'groups', real = S.groups.filter(g => !g.virtual);
+  const grp = S.scope === 'groups', real = S.groups.filter(g => !g.virtual);
   document.querySelectorAll('#scope button').forEach(x => { const on = x.dataset.s === (S.scope || 'friends'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   $('#pgBoard').classList.toggle('glob', S.scope === 'global');
   if (S.scope === 'global') return renderGlobal();
   // Groups tab: pick one of your groups. Friends tab: always All friends (no picker).
-  sel.innerHTML = grp ? real.map(g => `<option value="${esc(g.id)}" ${g.id === S.group ? 'selected' : ''}>${esc(g.name)}</option>`).join('') : '';
-  sel.hidden = !grp || !real.length;
+  const noPick = !grp || !real.length || !S.ready || (LIVE && !S.me);
+  renderGrpPick(noPick ? [] : real);
   renderMembers();
-  const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; renderPicker([], ''); $('#filters').hidden = sel.hidden; rankNote(''); renderCounts(null, []); };
+  const lb = $('#lb'), empty = html => { lb.innerHTML = `<div class="empty-lb">${html}</div>`; renderPicker([], ''); $('#filters').hidden = noPick; rankNote(''); renderCounts(null, []); };
   $('#recap').innerHTML = '';
-  { const rg = S.scope === 'groups' && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null; $('#membersBtn').hidden = !rg; if (rg) $('#membersBtn').textContent = isCreator(rg) ? 'Members: remove someone' : `Members (${(S.members[rg.id] || []).length})`; }
+  { const rg = S.scope === 'groups' && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null; $('#membersBtn').hidden = !rg; if (rg) $('#membersBtn').innerHTML = `${gav(rg, 'sm')}Open group page`; }
   $('#inviteBtn').textContent = S.group === 'friends' ? '+ Add a friend' : S.group ? '+ Invite to this group' : '+ Start or join a group'; $('#inviteBtn').hidden = !S.ready || (LIVE && !S.me);
   if (!S.ready) return empty(S.failed ? 'Your leaderboard will show here once you are connected.' : 'Loading…');
   if (LIVE && !S.me) return empty(grp ? 'Sign in to see your groups.' : 'Sign in to see your friends.');
-  if (grp && !S.group) return empty(`<div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div><b>No group yet</b><br>A group is a leaderboard for everyone in it, friends or not. Start one and share the link, or join one with a code.`);
+  if (grp && !S.group) return empty(`<div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div><b>No group yet</b><br>A group is a leaderboard for everyone in it, friends or not. Start one and share the link, or join one with a code.<div class="gjoin"><button type="button" class="link" data-joingrp>Join with a code</button></div>`);
   if (!S.group) return empty(`<div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No group yet. Start one and send the link to friends, or join theirs with a code.`);
   const ids = S.members[S.group] || [], since = daysAgo(S.period - 1);
   // Per-game view: only games that counted at least once in the last 30 days.
   const fr = S.group === 'friends', half = fr ? halfGames(ids) : null, allow = half?.allow || null;
   const month = headToHead(ids, daysAgo(29), '', null, allow), shared = Object.values(month.games).filter(g => g.days).sort((a,b) => b.days - a.days);
   if (S.game && !shared.some(g => g.id === S.game)) S.game = '';
-  $('#filters').hidden = sel.hidden;
+  $('#filters').hidden = noPick;
   renderPicker(shared.map(g => ({ id:g.id, name:g.name })), S.game, 'Which games to compare');
   const H = headToHead(ids, since, S.game, null, allow);
   rankNote(H.slots.length ? `Up to ${H.max} points from ${H.slots.length} counted game${H.slots.length === 1 ? '' : 's'}. Tap a name for details.` : '');
@@ -1612,13 +1691,23 @@ function pickGroup(id){ S.scope = 'groups'; S.group = S.ggroup = id; store.set('
 function renderMembers(){
   const g = S.scope === 'groups' && S.ready && S.me ? S.groups.find(x => x.id === S.group && !x.virtual) : null;
   $('#memSec').hidden = !g; if (!g) { $('#members').innerHTML = ''; return; }
+  const ids = S.members[g.id] || [], mine = isCreator(g);
+  $('#members').innerHTML = `<p class="note" style="margin:12px 0 4px">${esc(g.name)} · ${ids.length} ${ids.length === 1 ? 'member' : 'members'}${g.owner && !mine ? ` · started by ${esc(who(g.owner))}` : ''}</p>` + memberRows(g)
+    + `<p class="note" style="margin:12px 0">${memberNote(g)}</p>`
+    + `<div class="lr"><button type="button" class="wide" id="memMore">+ Invite to this group</button></div>`;
+}
+function memberRows(g){
   const ids = S.members[g.id] || [], mine = isCreator(g), mn = S.me.display_name || 'Me';
   const order = [S.me.id, ...(g.owner && g.owner !== S.me.id && ids.includes(g.owner) ? [g.owner] : []), ...ids.filter(id => id !== S.me.id && id !== g.owner)].filter(id => ids.includes(id));
-  const row = id => { const you = id === S.me.id, nm = you ? mn : who(id), fr = you || (S.direct || []).includes(id);
-    return `<div class="lr">${avatar(nm)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; };
-  $('#members').innerHTML = `<p class="note" style="margin:12px 0 4px">${esc(g.name)} · ${ids.length} ${ids.length === 1 ? 'member' : 'members'}${g.owner && !mine ? ` · started by ${esc(who(g.owner))}` : ''}</p>` + order.map(row).join('')
-    + `<p class="note" style="margin:12px 0">Everyone in a group sees each other's scores and pasted results, even if you aren't friends. Anyone in the group can invite people. ${mine ? 'Only you, as its creator, can remove members, and removed members can\'t rejoin with the code.' : `Only ${g.owner ? esc(who(g.owner)) + ', who started it,' : 'the person who started it'} can remove members.`}</p>`
-    + `<div class="lr"><button type="button" class="wide" id="memMore">+ Invite to this group</button></div>`;
+  return order.map(id => { const you = id === S.me.id, nm = you ? mn : who(id), fr = you || (S.direct || []).includes(id);
+    return `<div class="lr">${avatar(nm)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" data-gid="${esc(g.id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; }).join('');
+}
+const memberNote = g => `Everyone in a group sees each other's scores and pasted results, even if you aren't friends. Anyone in the group can invite people. ${isCreator(g) ? 'Only you, as its creator, can remove members, and removed members can\'t rejoin with the code.' : `Only ${g.owner ? esc(who(g.owner)) + ', who started it,' : 'the person who started it'} can remove members.`}`;
+// Groups tab: one chip per group (its picture and name), then + New group.
+function renderGrpPick(real){
+  const el = $('#grpStrip'), sig = real.map(g => g.id + g.name + (g.image || '').length + (g.color || '')).join('|') + '#' + S.group; if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = real.length ? real.map(g => `<button type="button" class="gch${g.id === S.group ? ' on' : ''}" data-grp="${esc(g.id)}" aria-pressed="${g.id === S.group}">${gav(g, 'sm')}${esc(g.name)}</button>`).join('') + `<button type="button" class="gch all addg" data-newgrp>+ New group</button>` : '';
+  const on = el.querySelector('.on'); if (on && (on.offsetLeft < el.scrollLeft || on.offsetLeft + on.offsetWidth > el.scrollLeft + el.clientWidth)) el.scrollLeft = on.offsetLeft - 20;
 }
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
 // The full rules, always on the Leaderboard page (written from the settings, so they never go out of date).
@@ -1711,11 +1800,12 @@ function renderFriends(){
   document.querySelectorAll('[data-reqn]').forEach(b => { b.textContent = nreq; b.hidden = !nreq; b.title = `${nreq} friend request${nreq === 1 ? '' : 's'}`; });
   if (out) { $('#recs').innerHTML = $('#fplay').innerHTML = $('#fstats').innerHTML = $('#fgroup').innerHTML = $('#fgroups').innerHTML = ''; return; }
   // Your groups: separate from friends. Tap one to open its leaderboard.
+  // Your groups: separate from friends. Each card opens the group's own page.
   { const gs = S.groups.filter(x => !x.virtual), pl = n => `${n} member${n === 1 ? '' : 's'}`;
-    $('#fgroups').innerHTML = (gs.length ? gs.map(x => { const n = (S.members[x.id] || []).length, by = x.owner ? (x.owner === S.me?.id ? 'you started it' : `started by ${esc(who(x.owner))}`) : '';
-        return `<div class="lr gr">${avatar(x.name)}<div class="t"><b>${esc(x.name)}</b><small>${pl(n)}${by ? ' · ' + by : ''}</small></div><div class="gb"><button type="button" data-opengrp="${esc(x.id)}" data-mem="1" aria-label="${esc(x.name)} members">Members</button><button type="button" data-opengrp="${esc(x.id)}" aria-label="See the ${esc(x.name)} leaderboard">Board</button></div></div>`; }).join('')
-      : `<p class="note" style="margin:16px 0">No groups yet. A group is its own leaderboard: everyone in it sees each other's scores, friends or not.</p>`)
-      + `<div class="lr"><button type="button" class="wide" data-groups>${gs.length ? 'Start or join another group' : 'Start or join a group'}</button></div>`; }
+    $('#fgroups').innerHTML = (gs.length ? '' : `<p class="note" style="margin:0 0 12px">A group is its own leaderboard: everyone in it sees each other's scores, friends or not. Make one for your family, your office or your group chat. You can be in as many as you like.</p>`)
+      + `<div class="gcards">${gs.map(x => { const n = (S.members[x.id] || []).length, by = x.owner ? (x.owner === S.me?.id ? 'you started it' : `started by ${esc(who(x.owner))}`) : '';
+        return `<button type="button" class="gcard" data-gpage="${esc(x.id)}" aria-label="Open ${esc(x.name)}">${gav(x, 'md')}<span class="t"><b>${esc(x.name)}</b>${x.about ? `<small class="ab">${esc(x.about)}</small>` : ''}<small>${pl(n)}${by ? ' · ' + by : ''}</small></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}`
+      + `<button type="button" class="gcard new" data-newgrp>${gav({ name:'+' }, 'md plus')}<span class="t"><b>${gs.length ? 'New group' : 'Start a group'}</b><small>Name it, add a picture, invite people</small></span></button></div>`; }
   // Your friends: requests waiting for you first, then your friends, then requests you sent.
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
     const un = id => S.unames?.[id] ? `@${esc(S.unames[id])} · ` : '';
@@ -1759,7 +1849,10 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-fadd]'); if (a) return addFriendGame(a.dataset.fadd);
   if (e.target.closest('[data-invite]')) return S.group === 'friends' ? openFriends() : openGroups();
   if (e.target.closest('[data-friends]')) return openFriends();
-  if (e.target.closest('[data-groups]')) { openGroups(); if ($('#dInvite').open) $('#invMore').open = true; return; }
+  if (e.target.closest('[data-groups]') || e.target.closest('[data-tofg]')) { setPage('friends'); requestAnimationFrame(() => $('#fgSec').scrollIntoView({ block:'start' })); return; }
+  if (e.target.closest('[data-newgrp]')) return openNewGroup('new');
+  if (e.target.closest('[data-joingrp]')) return openNewGroup('join');
+  const gp = e.target.closest('[data-gpage]'); if (gp) return openGroupPage(gp.dataset.gpage);
   const og = e.target.closest('[data-opengrp]'); if (og) { pickGroup(og.dataset.opengrp); $('#scope [data-s=groups]').click(); setPage('board'); if (og.dataset.mem) showMembers(); return; }
   const g = e.target.closest('[data-goto]'); if (g) { if ($('#dExplain').open) $('#dExplain').close(); setPage(g.dataset.goto); }
 });
@@ -1893,15 +1986,18 @@ function renderAd(){
 
 // ---------- Pages: Games (home), Leaderboard, Friends, Me. Phone and tablet: bottom tabs (plus a floating Log button
 // on phones). Computer: left rail, keyboard shortcuts L, A, / and 1-4. Each page has its own address (#leaderboard…).
-const PAGES = { games:['#games','Games'], board:['#leaderboard','Leaderboard'], friends:['#friends','Friends'], me:['#me','Me'] };
-const pageFromHash = () => Object.keys(PAGES).find(k => PAGES[k][0] === location.hash) || 'games';
+// A group's own page is #group/<id> (reached from Friends > Your groups or the leaderboard; the Friends tab stays lit).
+const PAGES = { games:['#games','Games'], board:['#leaderboard','Leaderboard'], friends:['#friends','Friends'], me:['#me','Me'], group:['#group','Group'] };
+const pageFromHash = () => { const m = location.hash.match(/^#group\/([\w-]{1,64})$/); if (m) { S.gview = m[1]; return 'group'; } return Object.keys(PAGES).find(k => k !== 'group' && PAGES[k][0] === location.hash) || 'games'; };
 function setPage(p, push){
-  if (!PAGES[p]) p = 'games';
-  const changed = document.body.dataset.page !== p; document.body.dataset.page = p;
-  document.querySelectorAll('#tabbar [data-tab]').forEach(b => { const on = b.dataset.tab === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-  document.querySelectorAll('.railnav a').forEach(a => { const on = a.dataset.nav === p; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  if (push !== false && location.hash !== PAGES[p][0]) { try { history.pushState(null, '', PAGES[p][0]); } catch(e) {} }
-  document.title = p === 'games' ? (LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack')) : `${PAGES[p][1]} · ${CFG.siteName || 'Daily Game Stack'}`;
+  if (!PAGES[p] || (p === 'group' && !S.gview)) p = 'games';
+  const hash = p === 'group' ? `#group/${S.gview}` : PAGES[p][0], nav = p === 'group' ? 'friends' : p;
+  const changed = document.body.dataset.page !== p || (p === 'group' && location.hash !== hash); document.body.dataset.page = p;
+  document.querySelectorAll('#tabbar [data-tab]').forEach(b => { const on = b.dataset.tab === nav; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.railnav a').forEach(a => { const on = a.dataset.nav === nav; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if (push !== false && location.hash !== hash) { try { history.pushState(null, '', hash); } catch(e) {} }
+  document.title = p === 'games' ? (LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack')) : `${p === 'group' ? (S.groups.find(g => g.id === S.gview)?.name || 'Group') : PAGES[p][1]} · ${CFG.siteName || 'Daily Game Stack'}`;
+  if (p === 'group') renderGroupPage();
   if (changed) scrollTo(0, 0);
 }
 setPage(pageFromHash(), false);
@@ -1937,7 +2033,7 @@ async function setGlobal(e){
     S.glob = {}; renderShell(); renderBoard(); toast(on ? 'You\'re on the Global leaderboard' : 'You\'re hidden from the Global leaderboard'); }
   catch(err) { e.target.checked = !on; e.target.disabled = false; toast(oops(err, "Couldn't change that. Please try again.")); }
 }
-function render(){ renderShell(); renderWho(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderCard(); renderHabit(); renderShare(); renderAd(); }
+function render(){ renderShell(); renderWho(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); }
 let rz, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ((innerWidth < 600) !== (lastW < 600)) { renderHero(); renderCard(); } lastW = innerWidth; }, 150); });
 
 // ---------- Share to Daily Game Stack ----------
@@ -2508,13 +2604,13 @@ $('#gameSel').addEventListener('scroll', pickerEdges, true);
 addEventListener('resize', pickerEdges);
 document.addEventListener('click', e => { if (!e.target.closest('[data-rules]')) return; const r = $('#rulesSec'); r.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }); });
 $('#counts').addEventListener('click', e => { if (e.target.closest('#globTotal')) pickGlob(''); });
-$('#grpSel').addEventListener('change', e => { pickGroup(e.target.value); S.game = ''; renderBoard(); });
-$('#members').addEventListener('click', async e => {
-  if (e.target.closest('#memMore')) return openGroups();
+$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-grp]'); if (!b) return; pickGroup(b.dataset.grp); S.game = ''; renderBoard(); $(`#grpStrip [data-grp="${CSS.escape(b.dataset.grp)}"]`)?.focus({ preventScroll:true }); });
+$('#members').addEventListener('click', e => { if (e.target.closest('#memMore')) openGroups(); });
+document.addEventListener('click', async e => {
   const b = e.target.closest('[data-rm]'); if (!b) return;
-  const g = S.groups.find(x => x.id === S.group && !x.virtual), id = b.dataset.rm; if (!g || !isCreator(g)) return;
-  if (!b.classList.contains('sure')) { document.querySelectorAll('#members .rm.sure').forEach(x => { x.classList.remove('sure'); x.textContent = 'Remove'; }); b.classList.add('sure'); b.textContent = 'Yes, remove'; return; }
-  if (!LIVE) { toast('This is the demo, so groups are off. They work on the live site.'); b.classList.remove('sure'); b.textContent = 'Remove'; return; }
+  const g = S.groups.find(x => x.id === b.dataset.gid && !x.virtual), id = b.dataset.rm; if (!g || !isCreator(g)) return;
+  if (!b.classList.contains('sure')) { document.querySelectorAll('.rm.sure').forEach(x => { x.classList.remove('sure'); x.textContent = 'Remove'; }); b.classList.add('sure'); b.textContent = 'Yes, remove'; return; }
+  if (!LIVE) { toast('This is the demo, so removing members is off. It works on the live site.'); b.classList.remove('sure'); b.textContent = 'Remove'; return; }
   b.disabled = true;
   try { await API.rpc('remove_group_member', { gid:g.id, member:id }); const nm = who(id); await API.loadBoard(); render(); toast(`${nm} was removed from ${g.name}`); }
   catch(err) { b.disabled = false; toast(oops(err, "Couldn't remove them. Please try again.")); }
@@ -2757,23 +2853,21 @@ $('#frShare').addEventListener('click', async () => {
   if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
   copyFriendLink();
 });
-$('#frGroups').addEventListener('click', () => { $('#dFriend').close(); openGroups(); });
+$('#frGroups').addEventListener('click', () => { $('#dFriend').close(); openNewGroup('new'); });
 
 // ---------- Groups, invites, join page ----------
 const inviteLink = code => `${location.origin}${location.pathname}?join=${encodeURIComponent(code)}`;
-function openGroups(){
+// Invite to one group (its link and code). With no group yet, this opens New group instead.
+function openGroups(g){
   if (LIVE && !S.me) return openAuth();
-  const g = realGroup(), ids = g ? (S.members[g.id] || []) : [];
-  $('#invHave').hidden = !g; $('#invLeaveWrap').hidden = !g; $('#invMore').open = !g;
-  $('#invH').textContent = g ? `Invite to ${g.name}` : 'Start or join a group';
-  $('#leaveNote').hidden = true; $('#invLeave').textContent = 'Leave this group';
-  $('#invErr').className = LIVE ? 'err' : 'note'; $('#invErr').textContent = LIVE ? '' : 'This is the demo, so groups are off. They work on the live site.';
-  if (g) { $('#invGrp').textContent = g.name; $('#invMeta').textContent = `${ids.length} member${ids.length === 1 ? '' : 's'}`; $('#invAvs').innerHTML = ids.slice(0,4).map(id => avatar(S.people[id] || '?')).join(''); $('#invCode').textContent = g.invite_code; $('#invLink').value = inviteLink(g.invite_code); }
-  $('#joinCode').value = ''; $('#newGrp').value = '';
+  g = (g && !g.virtual ? g : null) || realGroup(); if (!g) return openNewGroup('new');
+  const ids = S.members[g.id] || []; S.invG = g;
+  $('#invH').textContent = `Invite to ${g.name}`;
+  $('#invErr').className = LIVE ? 'err' : 'note'; $('#invErr').textContent = LIVE ? '' : 'This is the demo, so invite links don\'t work. They do on the live site.';
+  $('#invGrp').textContent = g.name; $('#invMeta').textContent = `${ids.length} member${ids.length === 1 ? '' : 's'}`; $('#invAvs').innerHTML = gav(g, 'md'); $('#invCode').textContent = g.invite_code; $('#invLink').value = inviteLink(g.invite_code);
   if (!$('#dInvite').open) $('#dInvite').showModal();
 }
 $('#inviteBtn').addEventListener('click', () => S.group === 'friends' ? openFriends() : openGroups());
-$('#membersBtn').addEventListener('click', showMembers);
 $('#invClose').addEventListener('click', () => $('#dInvite').close());
 async function copyLink(){
   try { await navigator.clipboard.writeText($('#invLink').value); toast('Link copied. Paste it to your friends.'); }
@@ -2781,24 +2875,154 @@ async function copyLink(){
 }
 $('#invCopy').addEventListener('click', copyLink);
 $('#invShare').addEventListener('click', async () => {
-  const g = realGroup(); if (!g) return;
+  const g = S.invG; if (!g) return;
   const data = { title:`Join ${g.name}`, text:`Join my group "${g.name}" on ${CFG.siteName || 'Daily Game Stack'} and let's compare our daily game scores. Code: ${g.invite_code}`, url:$('#invLink').value };
   if (navigator.share) { try { await navigator.share(data); return; } catch(e) { if (e.name === 'AbortError') return; } }
   copyLink();
 });
-async function groupAction(fn, args, msg){
-  $('#invErr').className = 'err';
-  if (!LIVE) { $('#invErr').className = 'note'; $('#invErr').textContent = 'This is the demo, so groups are off. They work on the live site.'; return; }
-  $('#invErr').textContent = '';
-  try { const g = await API.rpc(fn, args); if (g?.id) pickGroup(g.id); await API.loadBoard(); render(); toast(msg(g)); openGroups(); }
-  catch(e) { $('#invErr').textContent = oops(e, "That didn't work. Please try again."); }
+
+// Groups: start as many as you like, join others with a code, and each has its own page with an optional picture,
+// an about line and a colour. Only the creator changes the profile or removes members. The demo keeps groups in this browser.
+const Groups = {
+  async create(f){
+    if (!LIVE) { const g = { id:'d' + Date.now().toString(36), name:f.name, invite_code:'DEMO' + Math.random().toString(36).slice(2, 8).toUpperCase(), owner:'me', created_at:new Date().toISOString(), about:f.about || null, image:f.image || null, color:f.color || null };
+      Demo.d.groups.push(g); Demo.save(); return g; }
+    const g = await API.rpc('create_group', { gname:f.name });
+    if (!f.about && !f.image && !f.color) return g;
+    try { return await API.rpc('update_group', { gid:g.id, gname:g.name, gabout:f.about || '', gimage:f.image || '', gcolor:f.color || '' }); }
+    catch(e) { console.error('Daily Game Stack:', e); toast('Your group is ready, but its picture and details didn\'t save. Try again with Edit profile.'); return g; }
+  },
+  async update(g, f){
+    if (!LIVE) { const d = Demo.d.groups.find(x => x.id === g.id); Object.assign(d, { name:f.name, about:f.about || null, image:f.image || null, color:f.color || null }); Demo.save(); return d; }
+    return API.rpc('update_group', { gid:g.id, gname:f.name, gabout:f.about || '', gimage:f.image || '', gcolor:f.color || '' });
+  },
+  async leave(g){
+    if (!LIVE) { Demo.d.groups = Demo.d.groups.filter(x => x.id !== g.id); Demo.save(); return; }
+    await API.rpc('leave_group', { gid:g.id });
+  },
+  async join(code){
+    if (!LIVE) throw userErr('This is the demo, so joining with a code is off. It works on the live site.');
+    return API.rpc('join_group', { code });
+  }
+};
+// A square picture from a photo: centre-cropped, 256 px, JPEG, small enough to keep with the group (under 80,000 characters).
+async function groupPic(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h); if (!s) throw 0;
+    for (const [px, q] of [[256, .86], [256, .72], [192, .7], [160, .6]]) {
+      const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = 'high';
+      x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, px, px);
+      const d = c.toDataURL('image/jpeg', q); if (okGImg(d)) return d;
+    }
+    throw 0;
+  } catch(e) { throw userErr('That picture didn\'t work. Try a different photo.'); }
+  finally { URL.revokeObjectURL(url); }
 }
-$('#joinBtn').addEventListener('click', () => { const c = $('#joinCode').value.trim(); if (c) groupAction('join_group', { code:c }, g => `You joined ${g.name}`); });
-$('#newBtn').addEventListener('click', () => groupAction('create_group', { gname:$('#newGrp').value.trim() }, g => `${g.name} created. Share the invite with friends.`));
-$('#invLeave').addEventListener('click', () => {
-  const g = realGroup(); if (!g) return;
-  if ($('#leaveNote').hidden) { $('#leaveNote').hidden = false; $('#invLeave').textContent = 'Yes, leave this group'; return; }
-  groupAction('leave_group', { gid:g.id }, () => `You left ${g.name}`);
+let gForm = { mode:'new', g:null, image:'', color:'' };
+function openNewGroup(mode = 'new', g = null){
+  if (LIVE && !S.me) return openAuth(mode === 'join' ? 'Sign in to join a group.' : 'Sign in to start a group.');
+  if (mode === 'edit' && !isCreator(g)) return;
+  gForm = { mode, g, image:g ? okGImg(g.image) : '', color:g ? okColor(g.color) : '' };
+  $('#gMode').hidden = mode === 'edit'; $('#gH').textContent = mode === 'edit' ? 'Edit group profile' : 'New group';
+  $('#gName').value = g?.name || ''; $('#gAbout').value = g?.about || ''; $('#gCode').value = ''; $('#gErr').textContent = ''; $('#gPicIn').value = '';
+  $('#gSave').textContent = mode === 'edit' ? 'Save' : 'Create group'; $('#gSave').disabled = $('#gJoinBtn').disabled = false;
+  setGMode(mode === 'join' ? 'join' : 'new'); drawGForm();
+  if (!$('#dGroup').open) $('#dGroup').showModal();
+  requestAnimationFrame(() => (mode === 'join' ? $('#gCode') : mode === 'new' ? $('#gName') : null)?.focus());
+}
+function setGMode(m){
+  document.querySelectorAll('#gMode button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#gNew').hidden = m === 'join'; $('#gJoin').hidden = m !== 'join'; $('#gErr').textContent = '';
+}
+function drawGForm(){
+  const fake = { name:$('#gName').value.trim() || gForm.g?.name || 'New group', image:gForm.image, color:gForm.color }, auto = autoColor(fake.name);
+  $('#gPicPrev').innerHTML = gav(fake, 'md');
+  $('#gPicBtn').textContent = gForm.image ? 'Change picture' : 'Add a picture'; $('#gPicDel').hidden = !gForm.image;
+  $('#gColors').innerHTML = `<button type="button" data-c="" class="${!gForm.color ? 'on' : ''}" aria-pressed="${!gForm.color}" style="background:${auto}" aria-label="Automatic color"></button>` + PALETTE.map((c, i) => `<button type="button" data-c="${c}" class="${gForm.color === c ? 'on' : ''}" aria-pressed="${gForm.color === c}" style="background:${c}" aria-label="${PALETTE_NAMES[i]}"></button>`).join('');
+}
+$('#gMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { setGMode(b.dataset.m); (b.dataset.m === 'join' ? $('#gCode') : $('#gName')).focus(); } });
+$('#gName').addEventListener('input', drawGForm);
+$('#gColors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; gForm.color = b.dataset.c || ''; drawGForm(); $(`#gColors [data-c="${b.dataset.c}"]`)?.focus(); });
+$('#gPicBtn').addEventListener('click', () => $('#gPicIn').click());
+$('#gPicDel').addEventListener('click', () => { gForm.image = ''; drawGForm(); });
+$('#gPicIn').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return; $('#gErr').textContent = '';
+  try { gForm.image = await groupPic(f); drawGForm(); } catch(err) { $('#gErr').textContent = oops(err, 'That picture didn\'t work. Try a different photo.'); }
+  e.target.value = '';
+});
+async function saveGroup(){
+  const name = $('#gName').value.trim(), f = { name, about:$('#gAbout').value.trim(), image:gForm.image, color:gForm.color };
+  if (!name) { $('#gErr').textContent = 'Give your group a name.'; $('#gName').focus(); return; }
+  const btn = $('#gSave'); btn.disabled = true; $('#gErr').textContent = '';
+  try {
+    if (gForm.mode === 'edit') { await Groups.update(gForm.g, f); await API.loadBoard(); render(); $('#dGroup').close(); toast('Group profile saved'); return; }
+    const g = await Groups.create(f); pickGroup(g.id); await API.loadBoard(); render(); $('#dGroup').close();
+    openGroupPage(g.id); toast(`${g.name} is ready. Invite people to join.`);
+    if (LIVE) openGroups(S.groups.find(x => x.id === g.id));
+  } catch(e) { $('#gErr').textContent = oops(e, gForm.mode === 'edit' ? 'Couldn\'t save the profile. Please try again.' : 'Couldn\'t start the group. Please try again.'); }
+  finally { btn.disabled = false; }
+}
+$('#gSave').addEventListener('click', saveGroup);
+$('#gName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveGroup(); } });
+$('#gAbout').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveGroup(); } });
+async function joinFromCode(){
+  const c = $('#gCode').value.trim(); if (!c) { $('#gErr').textContent = 'Type the code from your invite.'; $('#gCode').focus(); return; }
+  const btn = $('#gJoinBtn'); btn.disabled = true; $('#gErr').textContent = '';
+  try { const g = await Groups.join(c); pickGroup(g.id); await API.loadBoard(); render(); $('#dGroup').close(); openGroupPage(g.id); toast(`You joined ${g.name}`); }
+  catch(e) { $('#gErr').textContent = oops(e, 'Couldn\'t join that group. Check the code and try again.'); }
+  finally { btn.disabled = false; }
+}
+$('#gJoinBtn').addEventListener('click', joinFromCode);
+$('#gCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); joinFromCode(); } });
+
+// The group's own page: picture, name, about line, quick stats, this week's top players, what the group plays, members.
+function openGroupPage(id){ S.gview = id; setPage('group'); }
+function renderGroupPage(){
+  if (document.body.dataset.page !== 'group') return;
+  const main = $('#gpMain'), side = $('#gpSide'), g = S.groups.find(x => x.id === S.gview && !x.virtual);
+  if (!S.ready || (LIVE && !S.me)) { main.innerHTML = `<div class="card gpempty"><p class="note">${S.ready ? 'Sign in to see your groups.' : 'Loading…'}</p></div>`; side.innerHTML = ''; return; }
+  if (!g) { main.innerHTML = `<div class="card gpempty"><b>This group isn't in your list</b><p class="note" style="margin:0">You may have left it, or the link is from someone else's account.</p><button type="button" data-tofg>See your groups</button></div>`; side.innerHTML = ''; return; }
+  document.title = `${g.name} · ${CFG.siteName || 'Daily Game Stack'}`;
+  const ids = S.members[g.id] || [], mine = isCreator(g), n = ids.length, wk = daysAgo(6), mo = daysAgo(29), inG = new Set(ids);
+  const since = g.created_at ? new Date(g.created_at).toLocaleDateString(undefined, { month:'short', year:'numeric' }) : '';
+  const played = S.scores.filter(x => inG.has(x.user_id) && x.puzzle_date >= wk).length;
+  const gm = {}; S.scores.forEach(x => { if (!inG.has(x.user_id) || x.puzzle_date < mo) return; const m = gm[x.game_id] ||= { id:x.game_id, name:x.game_name, who:new Set(), n:0 }; m.who.add(x.user_id); m.n++; });
+  const games = Object.values(gm).sort((a, b) => b.who.size - a.who.size || b.n - a.n), common = games.filter(m => m.who.size >= 2).length;
+  const by = g.owner ? (g.owner === S.me.id ? 'Started by you' : `Started by ${esc(who(g.owner))}`) : '';
+  const hero = `<section class="card gphero" style="--gc:${gColor(g)}" aria-labelledby="gpName"><div class="gpban"></div><div class="gpbody">${gav(g, 'lg')}
+    <h2 class="gpname" id="gpName">${esc(g.name)}</h2>
+    ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
+    <p class="note gpmeta">${[by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p>
+    <div class="gpstats"><div><b>${n}</b><span>member${n === 1 ? '' : 's'}</span></div><div><b>${played}</b><span>result${played === 1 ? '' : 's'} this week</span></div><div><b>${common}</b><span>shared game${common === 1 ? '' : 's'}</span></div></div>
+    <div class="gpbtns"><button type="button" class="pri" data-gboard>Leaderboard</button><button type="button" data-ginvite>+ Invite</button>${mine ? '<button type="button" data-gedit>Edit profile</button>' : ''}</div>
+  </div></section>`;
+  // This week: same scoring as the Groups leaderboard (points out of the counted games), top 5.
+  const H = headToHead(ids, wk), rows = ids.map(id => H.per[id]).filter(Boolean).sort((a, b) => b.tot - a.tot || b.wins - a.wins);
+  const lbRows = H.max ? rows.slice(0, 5).map((p, i) => { const nm = p.id === S.me.id ? (S.me.display_name || 'Me') : who(p.id);
+      return `<div class="lr${p.id === S.me.id ? ' me' : ''}"><span class="rk${i === 0 ? ' gold' : ''}">${i + 1}</span>${avatar(nm)}<div class="t"><b>${esc(nm)}${p.id === S.me.id ? ' (you)' : ''}</b><small>${p.n} of ${H.slots.length} played${p.wins ? ` · ${p.wins} win${p.wins === 1 ? '' : 's'}` : ''}</small></div><div class="pts"><b>${fmtP(p.tot)}</b><small>of ${H.max}</small></div></div>`; }).join('')
+    : `<p class="note" style="margin:16px 0">No game has counted yet this week. A game counts on a day when ${n < 2 ? 'more people join and ' : ''}2 or more of you play it.</p>`;
+  const lb = `<section class="sec" aria-labelledby="gpLbH"><div class="sech"><h2 id="gpLbH">This week</h2><button type="button" class="ghost" data-gboard>Full leaderboard ›</button></div><div class="card lst gplb">${lbRows}</div></section>`;
+  const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">What the group plays</h2></div><div class="card lst gpgames">${games.length ? games.slice(0, 8).map(m => { const d = defFor(m.id, m.name);
+      return `<div class="lr">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${m.who.size} of ${n} member${n === 1 ? '' : 's'} · ${m.n} result${m.n === 1 ? '' : 's'} this month</small></div></div>`; }).join('') : '<p class="note" style="margin:16px 0">Nothing logged yet. Results show here once members paste them.</p>'}</div></section>`;
+  main.innerHTML = hero + lb + gl;
+  side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
+    <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
+    <div class="gpleave"><button type="button" class="link danger" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p></div>`;
+}
+document.addEventListener('click', async e => {
+  if (document.body.dataset.page !== 'group') return;
+  const g = S.groups.find(x => x.id === S.gview && !x.virtual); if (!g) return;
+  if (e.target.closest('[data-gboard]')) { pickGroup(g.id); S.game = ''; setPage('board'); renderBoard(); return; }
+  if (e.target.closest('[data-ginvite]')) return openGroups(g);
+  if (e.target.closest('[data-gedit]')) return openNewGroup('edit', g);
+  const lv = e.target.closest('#gpLeave'); if (!lv) return;
+  if ($('#gpLeaveNote').hidden) { $('#gpLeaveNote').hidden = false; lv.textContent = 'Yes, leave this group'; return; }
+  lv.disabled = true;
+  try { await Groups.leave(g); if (S.ggroup === g.id) { store.set('dgd_ggroup', null); store.set('dgd_group', null); } await API.loadBoard(); render(); setPage('friends'); toast(`You left ${g.name}`); }
+  catch(err) { lv.disabled = false; toast(oops(err, 'Couldn\'t leave the group. Please try again.')); }
 });
 
 let joinCode = null, joinKind = 'group';
@@ -2830,9 +3054,9 @@ async function handleInvite(){
   let info = null;
   try { const rows = await API.rpc('group_preview', { code:joinCode }); info = rows && rows[0]; } catch(e) {}
   if (!info) { store.set('dgd_join', null); toast('That invite link is not valid any more.'); return; }
-  $('#jAvs').innerHTML = avatar(info.owner_name || 'Friend') + (info.members > 1 ? `<span class="av" style="--gc:var(--surf2);color:var(--ink)">+${Math.min(99, info.members - 1)}</span>` : '');
+  $('#jAvs').innerHTML = gav({ name:info.name, image:info.image, color:info.color }, 'lg');
   $('#jTitle').textContent = `Join ${info.name}`;
-  $('#jText').textContent = `${info.owner_name || 'A friend'} invited you to compare daily game scores (${info.members} member${info.members === 1 ? '' : 's'} so far). Members see each other's scores, pasted results and game lists.`;
+  $('#jText').textContent = `${info.about ? `"${info.about}" ` : ''}${info.owner_name || 'A friend'} invited you to compare daily game scores (${info.members} member${info.members === 1 ? '' : 's'} so far). Members see each other's scores, pasted results and game lists.`;
   $('#jYes').textContent = S.me ? 'Join group' : 'Join with a free account'; $('#jYes').hidden = false; $('#jErr').textContent = '';
   $('#dJoin').showModal();
 }
@@ -2842,7 +3066,7 @@ async function doFriend(quiet){
   catch(e) { store.set('dgd_friend', null); const m = oops(e, "Couldn't add your friend. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
 async function doJoin(quiet){
-  try { const g = await API.rpc('join_group', { code:joinCode }); pickGroup(g.id); store.set('dgd_join', null); await API.loadBoard(); render(); toast(`You joined ${g.name}`); $('#dJoin').open && $('#dJoin').close(); }
+  try { const g = await API.rpc('join_group', { code:joinCode }); pickGroup(g.id); store.set('dgd_join', null); await API.loadBoard(); render(); $('#dJoin').open && $('#dJoin').close(); openGroupPage(g.id); toast(`You joined ${g.name}`); }
   catch(e) { const m = oops(e, "Couldn't join the group. Please try again."); if (quiet) toast(m); else $('#jErr').textContent = m; }
 }
 $('#jYes').addEventListener('click', () => { if (S.me) (joinKind === 'friend' ? doFriend : doJoin)(false); else { $('#dJoin').close(); openAuth(joinKind === 'friend' ? 'Make an account (or sign in) and we\'ll send your friend request straight away.' : 'Make an account (or sign in) and you\'ll join the group straight away.', 'up'); } });
