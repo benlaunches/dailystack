@@ -489,7 +489,14 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .rnote .link{min-height:32px;font-size:var(--t2);color:var(--ink);font-weight:600}
 .side .recap{margin-top:0}
 @media(max-width:599px){.wo{display:none}}
-@media(min-width:1024px){#pgFriends .side{padding-top:56px}}
+/* Page structure on computer: both columns use the same spacing, and their first boxes start on the same line.
+   When the main column opens with a section title and the side column doesn't, the side drops by one title height. */
+@media(min-width:1024px){
+  .page>.col,.page>.side{gap:32px}
+  .page:has(>.col>.sec:first-child:not([hidden])>.sech:first-child)>.side:not(:has(>:first-child>.sech:first-child)){padding-top:56px}
+  #pgGroup>#gpHero{grid-column:1/-1}
+}
+@media(max-width:1023px){#pgBoard>.col,#pgBoard>.side{display:contents}#rulesSec{order:9}#pgBoard>.side>#adSlot{order:10}}
 .big3{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .vs{margin:0;color:var(--mut);font-size:var(--t1)}
 .h2p{font:800 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
@@ -764,19 +771,20 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 /* Group profile page */
 .gpback{align-self:flex-start;justify-self:start;background:none;color:var(--mut);padding:0 8px 0 0;margin:-8px 0 -24px;font-size:var(--t2)}
 .gpback:hover{background:none;color:var(--ink)}
-.gphero{overflow:hidden;padding:0;text-align:center}
-.gpban{height:112px;background:radial-gradient(120% 140% at 15% 0%,color-mix(in srgb,var(--gc) 55%,#fff) 0,transparent 60%),linear-gradient(135deg,var(--gc),color-mix(in srgb,var(--gc) 70%,#000))}
-.gpbody{padding:0 24px 24px;display:flex;flex-direction:column;align-items:center}
-.gpbody .gav.lg{margin-top:-56px}
-.gpname{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;margin:16px 0 0;overflow-wrap:anywhere}
-.gpabout{margin:8px 0 0;max-width:46ch;font-size:var(--t3);overflow-wrap:anywhere}
-.gpmeta{margin:8px 0 0}
-.gpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:480px;margin:20px 0 0}
-.gpstats div{background:var(--surf2);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center}
-.gpstats b{font-size:var(--t5);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-.gpstats span{font-size:var(--t1);color:var(--mut);font-weight:600}
-.gpbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px;width:100%;max-width:480px}
-.gpbtns button{flex:1 1 0;min-width:120px}
+/* Group page: a slim header strip across the page, then the leaderboard as the main box. */
+#gpHero{min-width:0}
+.gphero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px 24px;border-top:6px solid var(--gc)}
+.gphero .gav{grid-row:1}
+.gpt{min-width:0}
+.gpname{font-size:var(--t5);font-weight:800;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
+.gpabout{margin:2px 0 0;font-size:var(--t2);overflow-wrap:anywhere}
+.gpabout .link{min-height:0}
+.gpmeta{margin:4px 0 0;font-size:var(--t1)}
+.gpbtns{display:flex;gap:8px}
+.gpbtns button{min-width:96px;white-space:nowrap}
+@media(max-width:759px){.gphero{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:12px 14px}.gpbtns{grid-column:1/-1}.gpbtns button{flex:1 1 0;min-width:0;padding:0 10px}}
+#gpBoardSec .card{box-shadow:var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--ink)) 35%,transparent)}
+#gpBoardSec .sech h2{font-size:var(--t5)}
 .gplb .lr .rk{width:20px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
 .gplb .lr .pts{text-align:right;flex:none}.gplb .lr .pts b{display:block;font-size:var(--t4);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
 .gplb .lr.me{background:var(--hiBg);margin:0 -20px;padding-left:20px;padding-right:20px}
@@ -870,12 +878,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
         <div class="lbact"><button type="button" id="chalBtn" class="pri" data-challenge hidden>Challenge friends</button><button type="button" id="inviteBtn" class="inv">+ Invite a friend</button></div>
       </div>
     </section>
+      <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
+        <div class="card pad24 rules" id="rules"></div></section>
     </div>
     <div class="side">
       <div id="recap"></div>
       <section class="sec" id="countSec" aria-labelledby="cntH"><div class="sech"><h2 id="cntH">Games that count</h2></div><div class="card lst" id="counts"></div></section>
-      <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
-        <div class="card pad24 rules" id="rules"></div></section>
       <div class="card ad" id="adSlot" hidden></div>
     </div>
   </div>
@@ -898,12 +906,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <li><b>Be in as many as you like</b>: family, work, your group chat.</li>
       <li><b>Anyone in a group can invite</b> with its link or code.</li>
       <li><b>Whoever started it</b> sets its picture and about line, and can remove members.</li>
-      <li><b>Friends are separate.</b> Sharing a group doesn't make you friends.</li></ul>
-      <button type="button" class="wide" data-joingrp>Join with a code</button></section></div>
+      <li><b>Friends are separate.</b> Sharing a group doesn't make you friends.</li></ul></section></div>
   </div>
   <div class="page" id="pgGroup">
     <button type="button" class="gpback" data-tofg>‹ Groups</button>
-    <div class="col"><div id="gpHero"></div>
+    <div id="gpHero"></div>
+    <div class="col">
       <section class="sec" id="gpBoardSec" aria-labelledby="gpLbH"><div class="sech"><h2 id="gpLbH">Leaderboard</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div><div id="gpBoard"></div></section>
       <div id="gpGames"></div></div>
     <div class="side" id="gpSide"></div>
@@ -3266,13 +3274,12 @@ function renderGroupPage(){
   const games = Object.values(gm).sort((a, b) => b.who.size - a.who.size || b.n - a.n), common = games.filter(m => m.who.size >= 2).length;
   const by = g.owner ? (g.owner === S.me.id ? 'Started by you' : `Started by ${esc(who(g.owner))}`) : '';
   const GL = gList(g.id), SG = gSug(g.id), off = !!S.ggOff, boss = g.owner ? esc(who(g.owner)) : 'the creator', pm = x => `${x} member${x === 1 ? '' : 's'}`;
-  const hero = `<section class="card gphero" style="--gc:${gColor(g)}" aria-labelledby="gpName"><div class="gpban"></div><div class="gpbody">${gav(g, 'lg')}
-    <h2 class="gpname" id="gpName">${esc(g.name)}</h2>
+  const hero = `<section class="card gphero" style="--gc:${gColor(g)}" aria-labelledby="gpName">${gav(g, 'md')}
+    <div class="gpt"><h2 class="gpname" id="gpName">${esc(g.name)}</h2>
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
-    <p class="note gpmeta">${[by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p>
-    <div class="gpstats"><div><b>${n}</b><span>member${n === 1 ? '' : 's'}</span></div><div><b>${played}</b><span>result${played === 1 ? '' : 's'} this week</span></div>${GL.length ? `<div><b>${GL.length}</b><span>group game${GL.length === 1 ? '' : 's'}</span></div>` : `<div><b>${common}</b><span>shared game${common === 1 ? '' : 's'}</span></div>`}</div>
-    <div class="gpbtns">${n > 1 ? '<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-ginvite>+ Invite people</button>' : '<button type="button" class="pri" data-ginvite>+ Invite people</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit profile</button>' : ''}</div>
-  </div></section>`;
+    <p class="note gpmeta">${[`${n} member${n === 1 ? '' : 's'}`, `${played} result${played === 1 ? '' : 's'} this week`, GL.length ? `${GL.length} group game${GL.length === 1 ? '' : 's'}` : `${common} shared game${common === 1 ? '' : 's'}`, by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p></div>
+    <div class="gpbtns">${n > 1 ? '<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-ginvite>+ Invite</button>' : '<button type="button" class="pri" data-ginvite>+ Invite</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit</button>' : ''}</div>
+  </section>`;
   // Group games: the creator's list (only these count, and every result counts), members' suggestions, and what's played.
   const stat = id => { const m = gm[id]; return m ? `${m.who.size} of ${pm(n)} · ${m.n} result${m.n === 1 ? '' : 's'} this month` : 'No results this month yet'; };
   const gRow = (id, name, small, extra = '') => { const d = defFor(id, name); return `<div class="lr">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${small}</small></div>${extra}</div>`; };
@@ -3284,7 +3291,7 @@ function renderGroupPage(){
       + (games.length ? `<p class="lsub">Played in this group this month</p>` + games.slice(0, 6).map(m => gRow(m.id, m.name, stat(m.id))).join('') : '');
   const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">Group games</h2>${GL.length ? `<span class="note">${GL.length} game${GL.length === 1 ? '' : 's'} count</span>` : ''}</div><div class="card lst gpgames">${listRows}${sugRows}`
     + (off ? '' : mine ? (GL.length ? '<div class="lr"><button type="button" class="wide" data-ggedit>Edit the list</button></div>' : '') : '<div class="lr"><button type="button" class="wide" data-ggsug>+ Suggest a game</button></div>') + `</div></section>`;
-  main.innerHTML = hero; $('#gpGames').innerHTML = gl;
+  main.innerHTML = hero; $('#gpGames').innerHTML = gl; $('#gpBoardSec').style.setProperty('--gc', gColor(g));
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
     <div class="gpleave"><button type="button" class="link danger" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
