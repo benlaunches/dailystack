@@ -2010,6 +2010,7 @@ function challengeCard(mine, none, need){
 }
 // The message for all games ('all') or one game id.
 function chalMsg(sel){
+  if (!chal) return null;
   const site = CFG.siteName || 'Daily Game Stack', url = location.origin + '/';
   if (sel !== 'all') {
     const o = chal.games.find(g => g.id === sel) || chal.all.find(g => g.id === sel); if (!o) return null; const n = o.d.name;
@@ -2018,6 +2019,9 @@ function chalMsg(sel){
     return { title:`${n} showdown`, text:text + (o.d.url ? `\nPlay it: ${o.d.url}` : ''), url };
   }
   const L = chal.all, names = L.map(o => o.d.name);
+  if (chal.group) { const mine = L.filter(o => o.played), sc = andList(mine.map(o => o.d.name + (o.det ? ` (${o.det})` : '')));
+    return { title:`${chal.group} challenge`, url,
+      text:`🏆 GAME DAY in ${chal.group}! ${names.length ? `Today's ${names.length === 1 ? 'game' : 'games'}: ${andList(names)}.` : "Play today's games."}${mine.length ? ` I've posted ${sc}. The bar is set.` : ''} Play ${names.length === 1 ? 'it' : 'every one'}, paste your ${names.length === 1 ? 'result' : 'results'} on ${site}, and let's crown today's champion. 🔥` }; }
   return { title:'Daily game challenge', url,
     text:chal.played ? `🏆 GAME DAY! I've posted my scores: ${andList(L.map(o => o.d.name + (o.det ? ` (${o.det})` : '')))}. The bar is set. Play ${L.length === 1 ? 'it' : 'them'}, paste your results on ${site}, and come take my crown. 🔥`
       : `🏆 GAME DAY! ${names.length ? `Today's challenge: ${andList(names)}. Play ${names.length === 1 ? 'it' : 'every one'}` : "Play today's games"}, paste your ${names.length === 1 ? 'result' : 'results'} on ${site}, and let's crown today's champion. 🔥` };
@@ -2027,10 +2031,21 @@ function challenge(btn){
   if (!chal) return;
   if (chal.games.length < 2 && chal.all.length < 2) return sendChallenge(chal.all[0]?.id || chal.games[0]?.id || 'all', btn);
   const allNames = chal.all.map(o => o.d.name), row = (sel, pic, b, small) => `<button type="button" data-chalpick="${esc(sel)}">${pic}<span class="t"><b>${esc(b)}</b><small>${esc(small)}</small></span><span class="go" aria-hidden="true">›</span></button>`;
-  $('#chalSub').textContent = `Send ${S.group === 'friends' ? 'your friends' : 'the group'} today's games, or pick one to go head to head.`;
-  $('#chalList').innerHTML = (chal.all.length > 1 ? row('all', `<span class="gps">${chal.all.slice(0, 3).map(o => gpic(o.d, 'sm')).join('')}</span>`, chal.played ? 'All my games today' : "All today's games", andList(allNames)) + `<p class="lsub">Or just one game</p>` : '')
+  $('#chalH').textContent = chal.group ? `Challenge ${chal.group}` : 'Challenge friends';
+  $('#chalSub').textContent = `Send ${chal.group || (S.group === 'friends' ? 'your friends' : 'the group')} today's games, or pick one to go head to head.`;
+  $('#chalList').innerHTML = (chal.all.length > 1 ? row('all', `<span class="gps">${chal.all.slice(0, 3).map(o => gpic(o.d, 'sm')).join('')}</span>`, chal.group ? (chal.list ? 'All the group\'s games' : "All today's games") : chal.played ? 'All my games today' : "All today's games", andList(allNames)) + `<p class="lsub">Or just one game</p>` : '')
     + chal.games.map(o => row(o.id, gpic(o.d, 'sm'), o.d.name, o.played ? (o.det ? `You got ${o.det} today` : 'You played it today') : 'Not played yet today')).join('');
   $('#dChal').showModal();
+}
+// Group page: challenge the whole group to today's games: the group's game list, or (with no list) the games you
+// played today and then your own games. Same picker and message style as Challenge friends.
+function groupChallenge(g, btn){
+  const mineToday = Object.create(null); S.scores.forEach(x => { if (x.user_id === S.me?.id && x.puzzle_date === today()) mineToday[x.game_id] = x; });
+  const L = gList(g.id), ids = L.length ? L.map(r => r.game_id) : [...new Set(Object.keys(mineToday).concat(active().map(x => x.game_id)))].slice(0, 6);
+  const item = gid => { const x = mineToday[gid], mg = S.games.find(y => y.game_id === gid); return { id:gid, d:mg ? gameDef(mg) : defFor(gid, L.find(r => r.game_id === gid)?.name || x?.game_name), det:x ? shortDet(x.detail) : '', played:!!x }; };
+  if (!ids.length) return toast('Add a game first, then challenge the group to it.');
+  chal = { all:ids.map(item), games:ids.map(item), group:g.name, list:!!L.length }; chal.played = chal.all.some(o => o.played);
+  challenge(btn);
 }
 // Phones get the share sheet (called straight from the tap, so Safari allows it); computers copy the message.
 async function sendChallenge(sel, btn){
@@ -3256,7 +3271,7 @@ function renderGroupPage(){
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
     <p class="note gpmeta">${[by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p>
     <div class="gpstats"><div><b>${n}</b><span>member${n === 1 ? '' : 's'}</span></div><div><b>${played}</b><span>result${played === 1 ? '' : 's'} this week</span></div>${GL.length ? `<div><b>${GL.length}</b><span>group game${GL.length === 1 ? '' : 's'}</span></div>` : `<div><b>${common}</b><span>shared game${common === 1 ? '' : 's'}</span></div>`}</div>
-    <div class="gpbtns"><button type="button" class="pri" data-ginvite>+ Invite people</button>${mine ? '<button type="button" data-gedit>Edit profile</button>' : ''}</div>
+    <div class="gpbtns">${n > 1 ? '<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-ginvite>+ Invite people</button>' : '<button type="button" class="pri" data-ginvite>+ Invite people</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit profile</button>' : ''}</div>
   </div></section>`;
   // Group games: the creator's list (only these count, and every result counts), members' suggestions, and what's played.
   const stat = id => { const m = gm[id]; return m ? `${m.who.size} of ${pm(n)} · ${m.n} result${m.n === 1 ? '' : 's'} this month` : 'No results this month yet'; };
@@ -3278,6 +3293,7 @@ document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
   const g = S.groups.find(x => x.id === S.gview && !x.virtual); if (!g) return;
   if (e.target.closest('[data-ginvite]')) return openGroups(g);
+  const gc = e.target.closest('[data-gchal]'); if (gc) return groupChallenge(g, gc);
   if (e.target.closest('[data-ggedit]')) return openGGames(g, 'edit');
   if (e.target.closest('[data-ggsug]')) return openGGames(g, 'suggest');
   const rv = e.target.closest('[data-ggok],[data-ggno]');
