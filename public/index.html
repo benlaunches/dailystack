@@ -1967,9 +1967,16 @@ function explainScore(gid, day, uid){
 // Players tell us about a wrong score, a bug, a game to add, or an idea. Sent with send_report; only the site owner can read them.
 const REP_HINT = { scoring:'Which result, and what score did you expect? e.g. "My 3/6 got 50, but 3/6 is a good day"', bug:'What did you tap, and what happened instead?', game:'Which game? Its address helps, e.g. example.com', idea:'What would make Daily Game Stack better for you?', other:'Tell us anything' };
 let repCtx = {};
+// "Scoring doesn't make sense?" under a pasted result's score: sends that result and its score for review.
+const FLAGS = {};
+const flagLink = (k, ctx) => { FLAGS[k] = ctx; return `<p class="reportln" style="margin:8px 0 0"><button type="button" class="link" data-flag="${k}">Scoring doesn't make sense? Flag it for review</button></p>`; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-flag]'); if (b && FLAGS[b.dataset.flag]) { e.preventDefault(); openReport(FLAGS[b.dataset.flag]); } });
 function openReport(arg){
   repCtx = {}; let kind = '';
-  if (arg && arg.includes('|')) {   // from a score's explanation: game|day|player
+  if (arg && typeof arg === 'object') {   // flagged from a paste screen, before or after saving
+    repCtx = { gid:arg.gid, name:arg.name, day:arg.day, result:String(arg.result || ''), points:arg.points, flagged:`${arg.detail || ''} → ${arg.points}: ${arg.work || ''}` };
+    kind = 'scoring';
+  } else if (arg && arg.includes('|')) {   // from a score's explanation: game|day|player
     const [gid, day, uid] = arg.split('|'), x = S.scores.find(s => s.user_id === uid && s.game_id === gid && s.puzzle_date === day);
     if (x) repCtx = { gid, name:x.game_name || gameDef(S.games.find(g => g.game_id === gid) || { game_id:gid }).name, day, result:x.raw || x.detail || '', points:x.points, theirs:S.me && uid !== S.me.id };
     kind = 'scoring';
@@ -1982,6 +1989,8 @@ function openReport(arg){
   $('#repAbout').hidden = !repCtx.day;
   if (repCtx.day) $('#repAbout').innerHTML = `<b>${esc(repCtx.theirs ? 'Their' : 'Your')} ${esc(repCtx.name)} result, ${esc(dayLabel(repCtx.day))}: score ${esc(repCtx.points)}</b>${repCtx.result ? `<pre>${esc(repCtx.result)}</pre>` : ''}<span class="note" style="display:block;margin-top:6px">We'll send this result with your report.</span>`;
   $('#repMsg').value = ''; $('#repErr').textContent = '';
+  if (repCtx.flagged) $('#repMsg').value = 'This score doesn\'t make sense to me.';
+  if (repCtx.flagged) $('#repAbout').insertAdjacentHTML('beforeend', `<span class="note" style="display:block;margin-top:4px">How it was scored: ${esc(repCtx.flagged)}</span>`);
   $('#repReply').innerHTML = !LIVE ? '' : S.me
     ? `<label class="gtog rtog"><span><b>Email me back</b><small>We'll reply to the email you signed in with.</small></span><input type="checkbox" role="switch" id="repOk" checked></label>`
     : `<label for="repEmail">Your email <span class="note">(optional, if you'd like a reply)</span></label><input id="repEmail" type="email" autocomplete="email" maxlength="200">`;
@@ -2095,7 +2104,7 @@ $('#pasteAny').addEventListener('input', () => {
   const r = d.score(t) || unreadResult(), adds = t !== t1;
   const bad = resultProblem(d.id, t, today()); if (bad) { out.innerHTML = `<span class="err" style="margin:0">${esc(bad)}</span>`; return; }
   pending = { ...m, d, r, t, learned }; const prevP = myScore(d.id, today()), same = prevP && (prevP.raw || '').trim() === t.trim() && !m.isNew;
-  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">${adds ? `Added to today's ${esc(d.name)} (was ${prevP.points}).` : `Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.`}</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP && !adds ? 'Replace score' : 'Save score'} (${r.points})</button>`}`;
+  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">${adds ? `Added to today's ${esc(d.name)} (was ${prevP.points}).` : `Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.`}</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP && !adds ? 'Replace score' : 'Save score'} (${r.points})</button>`}${flagLink('paste', { gid:d.id, name:d.name, day:today(), result:t, points:r.points, detail:r.detail, work:r.work })}`;
   $('#pasteSave')?.addEventListener('click', savePending); $('#pasteClip').classList.remove('pri');
 });
 async function savePending(){
@@ -2223,6 +2232,7 @@ function logPreview(){
     : r ? `<div class="got">${icon(logDef.name, logDef.url, logDef.shade, '', logDef.image)}<div class="t"><b>${esc(r.detail)}</b><span class="note">${esc(r.work)}${r.learned ? ` · learned: scored by ${esc(ruleText(r.learned))}` : ''}</span></div><span class="p">${r.points}</span></div>${prev && !r.wrong && !r.msg ? `<p class="note" style="margin:8px 0 0">${(prev.raw || '') === (r.raw ?? $('#logText').value) && !($('#logMan')?.value) ? 'Your saved score for that day. Paste a new result to change it.' : presetById(logDef.id)?.combine ? `Added to that day's ${esc(logDef.name)} (was ${prev.points}).` : `Replaces your ${esc(prev.detail || '')} (score ${prev.points}) for that day.`}</p>` : ''}`
     : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste a new result to change it.</span>`
     : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button.'}</span>`;
+  if (r && !r.msg && !r.wrong) $('#logPrev').insertAdjacentHTML('beforeend', flagLink('log', { gid:logDef.id, name:logDef.name, day:logDay(), result:r.raw ?? $('#logText').value, points:r.points, detail:r.detail, work:r.work }));
   if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
 }
 $('#logDay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLogDay(+b.dataset.d); });
