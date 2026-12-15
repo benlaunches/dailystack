@@ -24,9 +24,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.1";
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
 import { betaZodOutputFormat } from "npm:@anthropic-ai/sdk@1.17.0/helpers/beta/zod";
 import { z } from "npm:zod@4.6.7";
-// The site's own scoring code (public/scoring.js), the same file every browser runs, so the library reads results
-// exactly the way the site does. Taken from the live site when this function is deployed.
-import "https://dailygamestack.com/scoring.js?v=20261207";
+// The site's own scoring code: public/scoring.js, the same file every browser runs, so the library reads results
+// exactly the way the site does. Supabase only bundles imports from a few known hosts, so the file is deployed next
+// to this one: when deploying, add public/scoring.js to the function as scoring.js (dashboard: Add File; or
+// `supabase functions deploy` after copying it in). Redeploy whenever scoring.js changes.
+import "./scoring.js";
 // deno-lint-ignore no-explicit-any
 const DGS = (globalThis as any).DGS;
 
