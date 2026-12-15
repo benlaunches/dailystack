@@ -407,8 +407,6 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
   .todayrow:has(.hero.mini) > #featTop:not([hidden]){display:flex;padding-top:56px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) > #today{display:flex;flex-direction:column}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini{flex:1;grid-template-columns:auto minmax(0,1fr);gap:8px 26px;padding:22px 26px;align-content:center}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .dring{width:124px;height:124px}
-  .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .hlogo{width:100px;height:100px;right:22px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta{min-width:0;min-height:48px;font-size:var(--t2);padding:0 18px}
   .todayrow:has(.hero.mini):has(>#featTop:not([hidden])) .hero.mini .cta .kb{display:none}
 }
@@ -427,47 +425,34 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .featsm:not(:has(.adpic)){grid-template-columns:1fr;padding:24px}
 /* Today card: a ring of game-coloured arcs, two big numbers, what's next, and Log a result. */
 .hero.mini{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;padding:28px 32px;align-items:center}
-.hero.mini .dring{width:132px;height:132px}
-.dring{position:relative;width:112px;height:112px;flex:none}
-.dring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.dring circle{fill:none;stroke-width:8;stroke-linecap:butt}
-.dring circle.trk{stroke:var(--line)}
-.dring circle.on{stroke:color-mix(in srgb,var(--c) var(--sat),#fff)}
-.dring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.dring .rt b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.dring .rt b small{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0}
-.dring .rt span{font-size:var(--t1);font-weight:600;color:var(--mut);margin-top:4px}
-.hero.full .dring .rt b{color:var(--hiT)}
-.hm{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px;position:relative;z-index:1}
-.hstat{background:none;padding:0;min-height:0;display:flex;align-items:center;gap:10px;border-radius:12px;color:var(--ink)}
-.hstat:hover{background:none;filter:brightness(1.1)}
-.hstat b{font-size:52px;font-weight:850;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
-.hstar{width:28px;height:28px;fill:#ffc83d}
+.hm{min-width:0;display:flex;flex-direction:column;gap:18px;grid-column:1/-1}
+.hstat{background:none;padding:0;min-height:0;display:flex;align-items:center;gap:8px;border-radius:12px;color:var(--ink)}
+.hstat:hover{background:none}
+.hstat b{font-size:48px;font-weight:850;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hstar{width:26px;height:26px;fill:#ffc83d}
 .hrow{display:flex;align-items:center;gap:10px;min-width:0}
-.hpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border-radius:999px;background:var(--surf2);border:0;color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.hrow.sp{justify-content:space-between}
+.hcount{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hcount small{font-size:15px;color:var(--mut);font-weight:700}
+.hpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border-radius:999px;background:var(--surf2);color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 .hpill:hover{background:var(--ghost)}
-.hnext{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surf2);border:0;color:var(--ink);text-decoration:none}
+.hnext{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surf2);color:var(--ink);text-decoration:none}
 .hnext:hover{background:var(--ghost)}
 .hnext .badge{width:30px;height:30px;font-size:15px;border-radius:999px}
 .hnext svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:900}
 .hero.mini .msg{display:none}
-/* Today card: always the brand's ink panel, in light and dark. */
-.hero.mini{background:var(--surf)!important;color:var(--ink);border:0;isolation:isolate}
-.hero.mini .hglow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 80% at 100% 50%,color-mix(in srgb,var(--glow) 10%,transparent),transparent 70%)}
-.hero.mini .hlogo{position:absolute;right:28px;top:50%;width:120px;height:120px;transform:translateY(-50%);z-index:0;pointer-events:none;overflow:visible}
-.hlogo rect{fill:var(--surf2);transition:fill .5s}
-.hlogo rect.on{fill:var(--b)}
-.hero.mini .dring{z-index:1}
-.hero.mini .dring circle.trk{stroke:var(--surf2)}
-.hero.mini .dring .rt b{color:var(--ink);font-size:34px}
-.hero.mini .dring .rt b small{color:var(--mut)}
-.hero.mini .cta>span{font-size:1.25em;font-weight:800;margin-right:2px}
-.hero.mini.full .hglow{background:radial-gradient(45% 80% at 100% 50%,color-mix(in srgb,var(--hi) 16%,transparent),transparent 70%)}
+.hero.mini{background:var(--surf)!important;color:var(--ink);border:0;grid-template-columns:1fr!important}
+.hero.mini .cta{margin:0!important}
+.hbar{display:flex;gap:3px;height:18px}
+.hbar i{flex:1;border-radius:4px;background:var(--surf2)}
+.hbar i:first-child{border-radius:8px 4px 4px 8px}.hbar i:last-child{border-radius:4px 8px 8px 4px}
+.hbar i.on{background:color-mix(in srgb,var(--c) var(--sat),#fff);animation:hbarIn .4s ease-out both}
+@keyframes hbarIn{from{transform:scaleY(.4);opacity:.4}}
+@media (prefers-reduced-motion: reduce){.hbar i.on{animation:none}}
 .hero.mini .cta{margin:4px 0 0;align-self:flex-start!important}
 @media(min-width:1024px){.hero.mini .cta{min-height:52px;font-size:var(--t3);min-width:200px}}
-@media(max-width:759px){.hero.mini{grid-template-columns:auto minmax(0,1fr);padding:20px;gap:8px 20px}.hero.mini .cta{display:none}.hero.mini .dring{width:100px;height:100px}.hero.mini .dring .rt b{font-size:26px}.hero.mini .hstat b{font-size:44px!important}.hstar{width:24px;height:24px}.hero.mini .hlogo{width:64px;height:64px;right:16px;top:16px;transform:none}.dring .rt b{font-size:22px}.dring .rt b small{font-size:13px}.dring .rt span{font-size:11px;margin-top:2px}.hstats{gap:20px}.hstat b{font-size:var(--t5)}.hm{gap:6px}}
-@media (prefers-reduced-motion: reduce){.dring circle{transition:none}}
+@media(max-width:759px){.hero.mini{padding:20px}.hero.mini .cta{display:none}.hero.mini .hstat b{font-size:42px!important}.hstar{width:24px;height:24px}.hm{gap:14px}.hbar{height:16px;gap:2px}}
 /* friends page */
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rec{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r)}
@@ -1640,20 +1625,19 @@ function renderHero(){
   const msg = !done.length ? (si.streak && !si.today ? `Keep your ${si.streak}-day streak alive. Start with ${left[0].d.name}.` : `Your stack is ready. Play ${left[0].d.name}, then log it here.`)
     : left.length ? `${left.length} to go. Next up: ${left[0].d.name}.` : `Stack complete. Best today: ${best.d.name}, score ${best.x.points}.`;
   h.classList.toggle('full', !left.length); h.classList.add('mini');
-  // Progress ring: a plain track, with one arc per game you've logged today in that game's colour.
-  const N = rows.length, R = 44, C = 2 * Math.PI * R, step = C / N, gap = done.length > 1 ? Math.min(3, step * .18) : 0;
-  const ring = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="${R}"/>${done.map((r, i) => `<circle cx="50" cy="50" r="${R}" class="on" style="--c:${r.d.shade}" stroke-dasharray="${(step - gap).toFixed(2)} ${(C - step + gap).toFixed(2)}" stroke-dashoffset="${(-(i * step)).toFixed(2)}"/>`).join('')}</svg>`;
-  const next = left[0]?.d;
-  // The brand stack doubles as progress: each block lights up as you clear another third of today's games.
-  const lit = !N ? 0 : done.length >= N ? 3 : Math.floor(done.length / N * 3);
-  const art = `<svg class="hlogo" viewBox="0 0 32 32" aria-hidden="true"><rect class="${lit >= 1 ? 'on' : ''}" style="--b:#2f6fed" x="4" y="21.5" width="24" height="8" rx="3"/><rect class="${lit >= 2 ? 'on' : ''}" style="--b:#f26b4f" x="7" y="12.5" width="23" height="8" rx="3"/><rect class="${lit >= 3 ? 'on' : ''}" style="--b:#ffc83d" x="2" y="3.5" width="22" height="8" rx="3"/></svg>`;
-  h.innerHTML = `<div class="hglow" aria-hidden="true"></div>${art}
-    <div class="dring" role="img" aria-label="${done.length} of ${N} games played today">${ring}<div class="rt"><b id="sPlayed">${done.length}<small>/${N}</small></b></div></div>
-    <div class="hm">
-      <button type="button" class="hstat" data-ex="today" aria-label="Score today: ${total}. How it's worked out"><svg class="hstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg><b id="sToday">${total}</b></button>
-      <div class="hrow"><button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span aria-hidden="true">🔥</span><span id="sStreak">${si.streak || 0}</span></button>${next ? `<a class="hnext" href="${esc(next.url || '#')}" ${next.url ? 'target="_blank" rel="noopener noreferrer"' : ''} data-play="${esc(next.id)}" title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg"><span aria-hidden="true">✓</span><span class="sr">${esc(msg)}</span></span>`}</div>
-      <button type="button" class="pri big cta" id="logHero"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>
-    </div>`;
+  const N = rows.length, next = left[0]?.d;
+  const star = `<svg class="hstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>`;
+  const score = `<button type="button" class="hstat" data-ex="today" aria-label="Score today: ${total}. How it's worked out">${star}<b id="sToday">${total}</b></button>`;
+  const streak = `<button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span aria-hidden="true">🔥</span><span id="sStreak">${si.streak || 0}</span></button>`;
+  const count = `<span class="hcount" id="sPlayed" aria-label="${done.length} of ${N} games played today">${done.length}<small>/${N}</small></span>`;
+  const play = d => d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}"` : `href="#games"`;
+  const nextChip = next ? `<a class="hnext" ${play(next)} title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg"><span aria-hidden="true">✓</span><span class="sr">${esc(msg)}</span></span>`;
+  const log = `<button type="button" class="pri big cta" id="logHero"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
+  // One bar segment per game, in the game's colour once it's logged today.
+  const bar = [...done, ...left].map(r => `<i class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" title="${esc(r.d.name)}${r.x ? `: ${r.x.points}` : ''}"></i>`).join('');
+  h.innerHTML = `<div class="hm"><div class="hrow sp">${score}${streak}</div>
+      <div class="hbar" role="img" aria-label="${done.length} of ${N} games played today">${bar}</div>
+      <div class="hrow sp">${count}<span class="hrow">${nextChip}${log}</span></div></div>`;
   const el = $('#sToday');
   if (S.fresh && shownTotal != null && total !== shownTotal && !reduced()) {
     const from = shownTotal, t0 = performance.now(); el.textContent = from; el.parentElement.classList.add('pop');
