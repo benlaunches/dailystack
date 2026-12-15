@@ -303,9 +303,16 @@ const PRESETS = [
   { id:'site:daily-games.app/play/dead-on', color:'#15803d', name:'Dead On', url:'https://daily-games.app/play/dead-on', tags:'timing reflex stopwatch clock', scoring:{ type:'points', n:100 }, detect:/\bDead\s*On\s*#\s*\d+/i,
     read:deadOnRead,
     how:'within 0.010s of the target ("Dead On") = 100. Otherwise your best try\'s miss as a share of the target: each 1% off costs 5 points, so 5% off = 75, 10% = 50, 20% or more = 1' },
-  { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:14000 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
-    // The share shows metres climbed. A perfect climb is 700 points = 14 km (playdaily.org/noillirk), so metres out of 14,000.
-    how:'7 prompts, the climb in metres out of 14,000 (a perfect climb is 700 points = 14 km)' },
+  // Noillirk: 7 prompts, each worth Sky High 100 / Jet Stream 64 / Cloud Nine 32 / Kite 16 / Treetop 8 / Grounded 4 /
+  // no answer 0, so a perfect day is 700 points. The metres in the share are NOT points: the balloon climbs faster the
+  // higher it gets (375 m can be ~190 points, 9,606 m ~556). The game's own share code (playdaily.org) colours each
+  // prompt by its tier: 🟨 100, 🟥 64, 🟧 32, 🟩 16, 🟦 4 or 8 (counted as 6), ⬛ 0. Score = those points ÷ 700.
+  { id:'site:playdaily.org/noillirk', color:'#0ea5e9', name:'Noillirk', url:'https://playdaily.org/noillirk', tags:'words common answers survey climb', scoring:{ type:'points', n:700 }, detect:/\bNoillirk\b.*\bNo\.\s*\d+/i,
+    read:t => { const row = (t.match(/^[ \t]*((?:[🟨🟥🟧🟩🟦⬛]️?){3,})[ \t]*$/mu) || [])[1]; if (!row) return null;
+      const V = { '🟨':100, '🟥':64, '🟧':32, '🟩':16, '🟦':6, '⬛':0 }, sq = [...row].filter(c => c in V), pts = sq.reduce((a, c) => a + V[c], 0), n = Math.max(7, sq.length) * 100;
+      const p = clamp(Math.round(pts / n * 100), 0, 100), m = (t.match(/·\s*([\d,]+)\s*m\b/) || [])[1];
+      return { points:p, detail:`${pts}/${n} pts${m ? ` (${m} m)` : ''}`, work:`${sq.join('')} = ${pts} points (🟨100 🟥64 🟧32 🟩16 🟦6 ⬛0): ${pts} ÷ ${n} × 100 = ${p}`, cmp:pts / n, kind:'read:noillirk' }; },
+    how:'7 prompts scored by the game\'s own tiers, shown as the coloured squares: 🟨 Sky High 100, 🟥 Jet Stream 64, 🟧 Cloud Nine 32, 🟩 Kite 16, 🟦 4-8, ⬛ 0. Your points ÷ 700. (The metres aren\'t points: the climb speeds up as you go)' },
   { id:'site:jetish.com/play', color:'#f97316', name:'Jetish', url:'https://jetish.com/play', tags:'numbers size scale plain plane', scoring:{ type:'points', n:10000 }, detect:/\b(?:Jetish|Plain)\s+#\s*\d+\s*✈/iu,
     how:'7 rounds, the altitude in metres out of 10,000 (the ceiling)' },
   { id:'site:cliffle.net', color:'#78716c', name:'Cliffle', url:'https://cliffle.net/', tags:'lists top 10 trivia', scoring:{ type:'points', n:70 }, detect:/\bCliffle\s+#\s*\d+/i,
