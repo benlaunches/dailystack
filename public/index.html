@@ -241,6 +241,19 @@ main{padding:8px 0 48px}
 body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=groups] #pgGroups,body[data-page=me] #pgMe,body[data-page=group] #pgGroup{display:flex}
 .col,.side{display:flex;flex-direction:column;gap:32px;min-width:0}
 .pageh{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;margin:0 0 -16px}
+@media(min-width:1024px){#board>.sech{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;min-height:0}#pgBoard .side{padding-top:0}}
+#inviteBtn.inv{background:var(--surf2);color:var(--ink);font-weight:650}
+.lbc #seg{margin-bottom:12px;padding:3px}.lbc #seg button{min-height:38px;font-size:var(--t2)}
+.gme a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--ghost);text-underline-offset:3px}
+#inviteBtn.inv:hover{background:color-mix(in srgb,var(--surf2) 80%,var(--ghost))}
+.cnt-more{border-top:1px solid var(--line)}
+.cnt-more summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-weight:650;font-size:var(--t2);color:var(--mut)}
+.cnt-more summary::-webkit-details-marker{display:none}
+.cnt-more summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 0 auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.cnt-more[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.cnt-more .lsub{margin:4px 0 0}
+.cnt-go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;background:none;border-top:1px solid var(--line);border-radius:0;font-weight:650;font-size:var(--t2);color:var(--ink)}
+.cnt-go::after{content:'›';font-size:22px;line-height:1;color:var(--mut);margin-right:4px}
 @media(max-width:1023px){.pageh{display:none}}
 @media(min-width:1024px){
   .pad{padding-left:40px;padding-right:40px}.wrap{max-width:1240px}
@@ -805,10 +818,10 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     <h2 class="pageh" aria-hidden="true">Leaderboard</h2>
     <div class="col">
     <section class="sec" id="board" aria-labelledby="lbH">
-      <div class="sech"><h2 id="lbH">Standings</h2><button type="button" class="info" data-ex="rank" aria-label="How the leaderboard ranks"><span aria-hidden="true">i</span></button></div>
+      <div class="sech"><h2 id="lbH">Leaderboard</h2></div>
       <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="global" aria-pressed="false">Global</button></div>
       <div class="card lbc" id="lbcard">
-                <div class="gpick" id="gameSel" hidden></div>
+        <div class="gpick" id="gameSel" hidden></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
         <div id="lb"></div>
         <p class="note rnote" id="rankNote"></p>
@@ -817,8 +830,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
     </section>
     </div>
     <div class="side">
-      <section class="sec" id="countSec" aria-labelledby="cntH"><div class="sech"><h2 id="cntH">Games that count</h2></div><div class="card lst" id="counts"></div></section>
       <div id="recap"></div>
+      <section class="sec" id="countSec" aria-labelledby="cntH"><div class="sech"><h2 id="cntH">Games that count</h2></div><div class="card lst" id="counts"></div></section>
       <section class="sec" id="rulesSec" aria-labelledby="rulesH"><div class="sech"><h2 id="rulesH">How scoring works</h2></div>
         <div class="card pad24 rules" id="rules"></div></section>
       <div class="card ad" id="adSlot" hidden></div>
@@ -1792,11 +1805,14 @@ function renderCounts(H, ids, half){
   const yes = gs.filter(g => g.days).sort((a,b) => b.players.size - a.players.size || b.days - a.days), no = gs.filter(g => !g.days).sort((a,b) => b.players.size - a.players.size);
   const per = S.period === 1 ? 'today' : `in ${S.period} days`;
   const line = g => `<div class="lr">${gpic(g.d, 'sm')}<div class="t"><b>${esc(g.d.name)}</b><small>${g.days ? `${g.players.size} players · counted on ${g.days} day${g.days === 1 ? '' : 's'}` : g.players.size === 1 ? `Only ${esc(who([...g.players][0]))} played it ${per}` : `Not enough players on the same day`}</small></div></div>`;
+  const few = half ? Object.keys(half.count).filter(g => !half.allow.has(g) && half.count[g] >= 1).map(g => ({ g, n:half.count[g], d:defFor(g, half.names[g]) })).sort((a,b) => b.n - a.n).slice(0, 8) : [];
+  const more = no.length + few.length;
   el.innerHTML = (yes.length ? yes.map(line).join('') : `<p class="note" style="margin:16px 0">No shared games ${per} yet.</p>`)
-    + (no.length ? `<p class="lsub">Not counting</p>` + no.map(line).join('') : '')
-    + (half ? (() => { const few = Object.keys(half.count).filter(g => !half.allow.has(g) && half.count[g] >= 1).map(g => ({ g, n:half.count[g], d:defFor(g, half.names[g]) })).sort((a,b) => b.n - a.n).slice(0, 8);
-        return few.length ? `<p class="lsub">Fewer than half of you play</p>` + few.map(f => `<div class="lr">${gpic(f.d, 'sm')}<div class="t"><b>${esc(f.d.name)}</b><small>${f.n} of ${half.people} play it · needs ${half.need}</small></div></div>`).join('') : ''; })() : '')
-    + `<p class="note" style="margin:12px 0">The more of you play the same games, the more points are up for grabs.</p><button type="button" class="link" data-goto="friends" style="margin-top:-8px">See what friends play</button>`;
+    + (more ? `<details class="cnt-more"><summary>${more} more game${more === 1 ? '' : 's'} not counting</summary>`
+      + (no.length ? `<p class="lsub">Not enough players</p>` + no.map(line).join('') : '')
+      + (few.length ? `<p class="lsub">Fewer than half of you play</p>` + few.map(f => `<div class="lr">${gpic(f.d, 'sm')}<div class="t"><b>${esc(f.d.name)}</b><small>${f.n} of ${half.people} play it · needs ${half.need}</small></div></div>`).join('') : '')
+      + `</details>` : '')
+    + `<button type="button" class="cnt-go" data-goto="friends">See what friends play</button>`;
 }
 let lbRows = {};
 // A player's head-to-heads are only built when you open them, so big groups stay fast.
