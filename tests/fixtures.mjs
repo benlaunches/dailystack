@@ -71,6 +71,11 @@ export const RESULTS = [
   // Daily Orbs: real (Dec 15, a player's flag): 6 orbs won with 3 hearts lost.
   { game:'site:dailyorbs.com', src:'real', text:'DailyOrbs December 15 2026\nhttps://dailyorbs.com/2026-12-15?utm_source=share\n🔵🔵💙🔵🟢💚🟢💚🟢🏆', points:76, detail:'won, 3 hearts lost', detect:true },
   { game:'site:dailyorbs.com', src:'made', text:'DailyOrbs December 15 2026\n🔵💙🔵💙💙🟢💚💚💚', points:20, detail:'3/6 orbs', detect:true },
+  // Dec 16 review: no real shares found yet for these three; formats guessed from their rules pages.
+  { game:'site:spotle.io', src:'made', text:'Spotle #812🎧\n⬜⬜⬜🟩\n\nspotle.io', points:70, detail:'4/10', detect:true },
+  { game:'site:spotle.io', src:'made', text:'Spotle #812🎧\n⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜\n\nspotle.io', points:0, detail:'X/10', detect:true },
+  { game:'site:wonderhop.io', src:'made', text:'Wonderhop Abyss\n523 pts', points:75, detail:'523/700', detect:true },
+  { game:'site:doomscrillionguide.com', src:'made', text:'Doom Scroll Krillion\n612 pts', points:87, detail:'612/700', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },
