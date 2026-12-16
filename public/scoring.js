@@ -319,6 +319,22 @@ const PRESETS = [
     how:'7 lists, up to 10 metres each: your metres out of 70' },
   { id:'site:playseldom.com', color:'#a855f7', name:'Seldom', url:'https://playseldom.com/', tags:'words rare answers trivia', scoring:{ type:'points', n:500, low:1 }, detect:/\bSeldom\s+#\s*\d+/i,
     how:'5 answers, each 0-100 (how many of 100 people would say it). Lower is better: (500 − your total) ÷ 500 × 100' },
+  { id:'site:doomscrillionguide.com', color:'#7c3aed', name:'Doom Scroll Krillion', url:'https://doomscrillionguide.com/', tags:'words rare answers trivia internet', scoring:{ type:'points', n:700 }, detect:/\bDoom\s*Scroll\s*Krillion\b/i,
+    // Fan-made Krillion-style game: 7 prompts, 10-100 points each by rarity (streak and Clutch bonuses can push past 700; capped at 100).
+    how:'7 prompts, up to 100 points each (NPC 10 … Terminally Online 100): your points out of 700. Bonuses above 700 still count as 100' },
+  { id:'site:wonderhop.io', color:'#0284c7', name:'Wonderhop', url:'https://wonderhop.io/', tags:'words popular rare answers sky abyss', scoring:{ type:'points', n:700 }, detect:/\bWonderhop\b/i,
+    how:'7 questions, up to 100 points each: your points out of 700' },
+  { id:'site:spotle.io', color:'#16a34a', name:'Spotle', url:'https://spotle.io/', tags:'music artists spotify guess', scoring:{ type:'guesses', n:10 }, detect:/\bSpotle\b/i,
+    // Guess the artist in 10 tries. Reads "N/10", else the share's squares: one line = one square per guess (🟩 last = solved);
+    // several lines = one row per guess (an all-🟩 row = solved).
+    read:t => { if (/\b(?:\d{1,2}|X)\s*\/\s*10\b/i.test(t)) return null;
+      const rows = t.split('\n').map(l => l.replace(/[\s️]/g, '')).filter(l => l && /^[⬛⬜\u{1F7E5}-\u{1F7EB}]+$/u.test(l)).map(l => [...l]);
+      if (!rows.length) return null;
+      const one = rows.length === 1, k = one ? rows[0].length : rows.length;
+      const solved = one ? rows[0][k - 1] === '🟩' : rows[k - 1].every(c => c === '🟩');
+      if (k > 10) return null;
+      return makeScore(null, { type:'guesses', n:10 }, true)(`${solved ? k : 'X'}/10`); },
+    how:'guess the artist in 10 tries: fewer tries is better, like Wordle with 10 rows' },
   { id:'site:krillion.io', color:'#0e7490', name:'Krillion', url:'https://krillion.io/', tags:'words rare answers dive ocean', scoring:{ type:'points', n:700 }, detect:/\bKrillion\s+#\s*\d+/i,
     how:'7 prompts, up to 100 points each: your share of 700' },
   { id:'site:betweenle.com', color:'#0369a1', name:'Betweenle', url:'https://betweenle.com/', tags:'words dictionary between', scoring:{ type:'points', n:5 }, detect:/\bBetweenle\s+\d+\s*-\s*[0-5]\s*\/\s*5/i,
