@@ -3491,12 +3491,19 @@ render();
 const badKey = (() => { const k = String(CFG.supabaseAnonKey || ''); if (/^sb_secret_/i.test(k)) return true; try { return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role === 'service_role'; } catch(e) { return false; } })();
 if (LIVE && badKey) { console.error('Daily Game Stack: supabaseAnonKey is a SECRET key. Replace it with the publishable (or anon public) key, and rotate the secret key in Supabase.'); S.failed = true; render(); toast("Daily Game Stack isn't available right now. Please try again later."); }
 else if (LIVE) {
-  const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
-  s.integrity = 'sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2'; s.crossOrigin = 'anonymous'; // the exact file, checked by the browser
-  s.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); if (GOOGLE_RETURN) finishGoogleReturn(); let uidSeen; sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { $('#pwErr').textContent = ''; $('#dPw').showModal(); } const uid = session?.user?.id || null; if ((ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') && uid !== uidSeen) { uidSeen = uid; setTimeout(boot, 0); } }); };
-  s.onerror = () => { S.failed = true; render(); };
-  document.head.appendChild(s);
+  // The database library is served from our own site (school, work and some phone networks block cdn.jsdelivr.net,
+  // which left those players stuck). The CDN is only a fallback. Same exact file either way, checked by the browser.
+  const SB_SRC = ['/vendor/supabase-2.119.1.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js'];
+  let sbTry = 0, sbDone = false;
+  const sbFail = () => { if (sbDone) return; sbDone = true; S.failed = true; render(); };
+  const sbTimer = setTimeout(sbFail, 20000); // never leave anyone on "Loading…" forever
+  const sbLoad = () => { const s = document.createElement('script');
+  s.src = SB_SRC[sbTry];
+  s.integrity = 'sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2'; s.crossOrigin = 'anonymous';
+  s.onload = () => { if (sbDone && !S.failed) return; clearTimeout(sbTimer); sbDone = true; S.failed = false; sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); if (GOOGLE_RETURN) finishGoogleReturn(); let uidSeen; sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { $('#pwErr').textContent = ''; $('#dPw').showModal(); } const uid = session?.user?.id || null; if ((ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') && uid !== uidSeen) { uidSeen = uid; setTimeout(boot, 0); } }); };
+  s.onerror = () => { s.remove(); if (++sbTry < SB_SRC.length && !sbDone) sbLoad(); else { clearTimeout(sbTimer); sbFail(); } };
+  document.head.appendChild(s); };
+  sbLoad();
 } else boot();
 })();
 </script>
