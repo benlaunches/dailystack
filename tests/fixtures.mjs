@@ -69,6 +69,11 @@ export const RESULTS = [
   { game:'site:poople.io', src:'made', text:'Poople #487 7/5\n⬜⬜⬜⬜\n🟫🟫🟫🟫\nhttps://poople.io/', points:70, detail:'7 steps (par 5)', detect:true },
   { game:'site:poople.io', src:'made', text:'Poople #12 💩 5 steps (par 4)\n⬜⬜⬜⬜\n🟫🟫🟫🟫', points:85, detail:'5 steps (par 4)', detect:true },
   // Daily Orbs: real (Dec 15, a player's flag): 6 orbs won with 3 hearts lost.
+  // Weddle: 8 tries, 6-column grid (real, Dec 16). A fail gets 2 a green in the last row, below 8/8 = 13.
+  { game:'site:weddlegame.com', src:'real', text:'Weddle Classic 2026-12-16 5/8\n⬛⬛⬛🟨⬛⬛\n⬛⬛🟩🟩⬛⬛\n⬛🟨🟩🟨⬛🟨\n⬛🟨🟩⬛🟨🟩\n🟩🟩🟩🟩🟩🟩\n\nhttps://www.weddlegame.com/', points:50, detail:'5/8', detect:true },
+  { game:'site:weddlegame.com', src:'made', text:'Weddle Classic 2026-12-17 8/8\n⬛⬛⬛🟨⬛⬛\n⬛🟩🟩🟩🟩🟩\n🟩🟩🟩🟩🟩🟩\nhttps://www.weddlegame.com/', points:13, detail:'8/8', detect:true },
+  { game:'site:weddlegame.com', src:'made', text:'Weddle Classic 2026-12-17 X/8\n⬛⬛⬛🟨⬛⬛\n⬛⬛🟩🟩⬛⬛\n⬛🟨🟩🟨⬛🟨\n⬛🟨🟩⬛🟨🟩\n🟩⬛🟩🟩⬛🟩\n🟩⬛🟩🟩⬛🟩\n🟩🟨🟩🟩⬛🟩\n🟩⬛🟩🟩🟩🟩\nhttps://www.weddlegame.com/', points:10, detail:'X/8', detect:true },
+  { game:'site:weddlegame.com', src:'made', text:'Weddle Classic 2026-12-17 X/8\nhttps://www.weddlegame.com/', points:0, detail:'X/8', detect:true },
   { game:'site:dailyorbs.com', src:'real', text:'DailyOrbs December 15 2026\nhttps://dailyorbs.com/2026-12-15?utm_source=share\n🔵🔵💙🔵🟢💚🟢💚🟢🏆', points:76, detail:'won, 3 hearts lost', detect:true },
   { game:'site:dailyorbs.com', src:'made', text:'DailyOrbs December 15 2026\n🔵💙🔵💙💙🟢💚💚💚', points:20, detail:'3/6 orbs', detect:true },
   // Dec 16 review: no real shares found yet for these three; formats guessed from their rules pages.

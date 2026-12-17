@@ -396,6 +396,14 @@ const PRESETS = [
       const p = win ? Math.max(50, 100 - hearts * 8) : Math.round(40 * Math.min(6, orbs) / 6);
       return { points:p, detail:win ? `won, ${hearts} heart${hearts === 1 ? '' : 's'} lost` : `${orbs}/6 orbs`, work:win ? `Won: 100 − ${hearts} × 8 = ${p}${p === 50 && 100 - hearts * 8 < 50 ? ' (a win is at least 50)' : ''}` : `Not won: ${Math.min(6, orbs)} of 6 orbs × 40 = ${p} (a win always scores at least 50)`, cmp:win ? 1 - hearts / 100 : orbs / 100, kind:'read:dailyorbs' }; },
     how:'won (6 orbs, 🏆) = 100 minus 8 for each heart lost, at least 50; not won = up to 40 for the orbs you got' },
+  // Weddle (NFL player guesser, 8 tries): "Weddle Classic 2026-12-16 5/8" and a 6-column grid. Solves score like any
+  // 8-try game (8/8 = 13). Not solved: 2 for each green in the last row (5 greens = 10), still below the worst solve.
+  { id:'site:weddlegame.com', color:'#b45309', name:'Weddle', url:'https://www.weddlegame.com/', tags:'nfl football sports players', scoring:{ type:'guesses', n:8 }, detect:/\bWeddle\b[^\n]*\b[1-8X]\/8\b/i,
+    read:t => { const m = t.match(/\bWeddle\b[^\n]*?\b([1-8X])\/8\b/i); if (!m) return null;
+      if (m[1].toUpperCase() !== 'X') { const v = +m[1], p = guessPts(v, 8); return { points:p, detail:`${v}/8`, work:RULES.guesses.work(v, 8, p), cmp:-v, kind:'guesses' }; }
+      const rows = t.match(/^(?:[⬛⬜🟨🟩]\uFE0F?){6}$/gmu) || [], g = rows.length ? (rows[rows.length - 1].match(/🟩/gu) || []).length : 0, p = Math.min(12, g * 2);
+      return { points:p, detail:'X/8', work:p ? `Not solved: ${g} green${g === 1 ? '' : 's'} in the last row × 2 = ${p} (a solve always scores at least 13)` : 'Not solved = 0', cmp:-99 + g / 10, kind:'guesses' }; },
+    how:'1/8 = 100, each extra try takes off 12.5, so 8/8 = 13; not solved = 2 for each green in the last row (up to 12)' },
   { id:'contexto', color:'#0891b2', name:'Contexto', url:'https://contexto.me/', tags:'words meaning', scoring:{ type:'done' }, detect:/\bcontexto\b/i,
     typed:v => `${v} guesses`,
     read:t => { const m = t.match(/(\d{1,4})\s*guess/i); if (!m) return null; if (/gave up|give up|desisti/i.test(t)) return { points:0, detail:'gave up', work:'Gave up = 0', cmp:-99999, kind:'guesses' };
