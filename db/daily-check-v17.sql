@@ -98,8 +98,7 @@ begin
   return new;
 end $$;
 -- Named to run after scores_verify and before scores_zcurve (Postgres runs triggers in name order).
-drop trigger if exists scores_verify_day on public.scores;
-create trigger scores_verify_day before insert or update on public.scores
+create or replace trigger scores_verify_day before insert or update on public.scores
   for each row execute function public.verify_score_day();
 
 -- Fill in puzzle numbers for the last 30 days so the numbering is known from day one. Only puzzle_no changes:

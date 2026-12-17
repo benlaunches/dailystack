@@ -1716,6 +1716,30 @@ function resultProblem(gid, raw, day, quiet){
   return '';
 }
 
+// Practice, unlimited and old puzzles (db/daily-check-v17.sql decides for real, and also checks puzzle numbers against
+// the numbering everyone's results follow). Here we only spot the obvious cases, to warn before saving.
+const PRACTICE_RE = /\b(unlimited|practice|endless|free\s?play|archived?|random\s+(puzzle|game|mode))\b/i;
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function shareDates(t, day){
+  const out = [], near = Date.parse(day), add = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); if (x.getUTCMonth() === m - 1 && x.getUTCDate() === d) out.push(x.getTime()); };
+  for (const m of t.matchAll(/(20\d\d)-(\d\d)-(\d\d)/g)) add(+m[1], +m[2], +m[3]);
+  for (const m of t.matchAll(/(?<![\d.])(\d{1,2})[/.](\d{1,2})[/.](20\d\d)(?!\d)/g)) { add(+m[3], +m[1], +m[2]); add(+m[3], +m[2], +m[1]); }
+  for (const m of t.matchAll(/\b(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d))?|(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(20\d\d))?)/gi)) {
+    const mo = MONTHS.indexOf((m[1] || m[5]).toLowerCase()) + 1, d = +(m[2] || m[4]), y = +(m[3] || m[6]) || 0, y0 = new Date(near).getUTCFullYear();
+    if (y) add(y, mo, d); else { const c = [y0 - 1, y0, y0 + 1].map(yy => Date.UTC(yy, mo - 1, d)).sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0]; add(new Date(c).getUTCFullYear(), mo, d); }
+  }
+  return out;
+}
+function dayFlag(raw, day){
+  const t = String(raw || ''); if (!t.trim()) return '';
+  if (PRACTICE_RE.test(t)) return 'practice';
+  const ds = shareDates(t, day);
+  return ds.length && !ds.some(d => Math.abs(d - Date.parse(day)) <= 864e5 * 1.01) ? 'date' : '';
+}
+const DAY_FLAG_NOTE = { practice:'This looks like a practice or unlimited game. It shows on your tile but won\'t count against friends: only the daily puzzle counts.',
+  date:'This result is from a different day\'s puzzle. It shows on your tile but won\'t count against friends: only that day\'s puzzle counts.',
+  number:'That puzzle number isn\'t the daily one for that day (practice, unlimited or an older puzzle). It shows on your tile but won\'t count against friends.' };
+
 // ---------- Friends ranking ----------
 // Total points out of the counted games: a game counts on a day when enough of the group played it (so a game only
 // you play can't earn points). Each counted game is worth up to 100, and your total is the sum of your 0-100 scores
@@ -1740,7 +1764,7 @@ function headToHead(ids, since, only, until, allow, needOver){
     const gs = games[gid] ||= { id:gid, name:b[0].game_name || 'Game', players:new Set(), days:0 };
     b.forEach(x => gs.players.add(x.user_id));
     b.filter(x => x.detail === 'played').forEach(x => per[x.user_id].solo.push({ x, why:'played' }));
-    b.filter(x => x.detail !== 'played' && !official(x)).forEach(x => per[x.user_id].solo.push({ x, why:'typed' }));
+    b.filter(x => x.detail !== 'played' && !official(x)).forEach(x => per[x.user_id].solo.push({ x, why:x.day_flag ? 'day' : 'typed' }));
     // Today's result nobody else has matched yet isn't lost: it counts the moment enough others play it today.
     if (real.length < need) { real.forEach(x => per[x.user_id].solo.push({ x, why:x.puzzle_date === today() ? 'waiting' : real.length < 2 ? 'alone' : 'few', left:need - real.length })); return; }
     gs.days++; slots.push({ gid, day:b[0].puzzle_date, name:b[0].game_name || 'Game', who:new Set(real.map(x => x.user_id)) });
@@ -1958,7 +1982,7 @@ function detailHtml(r){
   const flags = x => `${isLate(x) ? '<span class="flag">logged late</span>' : ''}${x.edited_at ? '<span class="flag">edited</span>' : ''}`;
   const grpWord = S.group === 'friends' ? 'your friends' : 'the group';
   const waitWhy = s => `counts as soon as ${allMode() ? `everyone in ${grpWord} plays` : s.left > 1 ? `${s.left} more of ${grpWord} play` : real1(s) ? `someone else in ${grpWord} plays` : `one more of ${grpWord} plays`} it today`, real1 = s => s.left === needPlayers([]) - 1;
-  const why = { alone:`nobody else in ${grpWord} played it that day`, few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count' };
+  const why = { alone:`nobody else in ${grpWord} played it that day`, few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count', day:'looks like a practice, unlimited or older puzzle: only that day\'s daily puzzle counts' };
   const waiting = (r.solo.some(o => o.why === 'waiting') ? `<p class="lbhead" style="margin-left:0">Today, waiting for others</p>` + r.solo.filter(o => o.why === 'waiting').map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(waitWhy(s))}</p></div>`).join('')
     + (r.id === S.me?.id && chal ? `<button type="button" class="pri big wide" data-challenge style="margin:12px 0 4px">${esc(chalLabel())}</button>` : '') : '');
   return waiting + (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(e.x.puzzle_date))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!+e.x.points ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(+e.x.points || 0)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
@@ -2514,7 +2538,7 @@ $('#pasteAny').addEventListener('input', () => {
   const r = d.score(t) || unreadResult(), adds = t !== t1;
   const bad = resultProblem(d.id, t, today()); if (bad) { out.innerHTML = `<span class="err" style="margin:0">${esc(bad)}</span>`; return; }
   pending = { ...m, d, r, t, learned }; const prevP = myScore(d.id, today()), same = prevP && (prevP.raw || '').trim() === t.trim() && !m.isNew;
-  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">${adds ? `Added to today's ${esc(d.name)} (was ${prevP.points}).` : `Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.`}</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP && !adds ? 'Replace score' : 'Save score'} (${r.points})</button>`}${flagLink('paste', { gid:d.id, name:d.name, day:today(), result:t, points:r.points, detail:r.detail, work:r.work })}`;
+  out.innerHTML = `<div class="got">${icon(d.name, d.url, d.shade, '', d.image)}<div class="t"><b>${esc(d.name)}</b><span class="note">${esc(r.detail)}${m.isNew ? (m.g.archived ? ' · restores it to your games' : ' · adds it to your games') : ''}${learned ? ` · learned: scored by ${esc(ruleText(learned))}` : ''}</span></div><span class="p">${prevP ? '' : '+'}${r.points}</span></div>${r.unread ? `<p class="note" style="margin:8px 0 0">${esc(UNREAD_WORK)}</p>` : ''}${!r.unread && dayFlag(t1, today()) ? `<p class="note" style="margin:8px 0 0">${esc(DAY_FLAG_NOTE[dayFlag(t1, today())])}</p>` : ''}${same ? `<p class="note" style="margin:8px 0 0">Already saved for today.</p>` : prevP ? `<p class="note" style="margin:8px 0 0">${adds ? `Added to today's ${esc(d.name)} (was ${prevP.points}).` : `Replaces your ${esc(prevP.detail || '')} (score ${prevP.points}) for today.`}</p>` : ''}${same ? '' : `<button type="button" class="pri big wide" id="pasteSave">${prevP && !adds ? 'Replace score' : 'Save score'} (${r.points})</button>`}${flagLink('paste', { gid:d.id, name:d.name, day:today(), result:t, points:r.points, detail:r.detail, work:r.work })}`;
   $('#pasteSave')?.addEventListener('click', savePending); $('#pasteClip').classList.remove('pri');
 });
 async function savePending(){
@@ -2528,7 +2552,8 @@ async function savePending(){
     const before = myScore(d.id, today());
     await API.saveScore(d, today(), t, r); tellLibrary(d, t); await API.loadBoard();
     $('#pasteAny').value = ''; $('#pastePrev').innerHTML = pasteHint; pending = null; if ($('#dPaste').open) $('#dPaste').close(); S.fresh = d.id; render(); S.fresh = null;
-    if (before) toast(`${d.name} updated: ${before.points} → ${r.points}`); else celebrate(d, r); if (isNew) fetchIcons();
+    const flagged = myScore(d.id, today())?.day_flag;
+    if (flagged) toast(DAY_FLAG_NOTE[flagged] || DAY_FLAG_NOTE.number); else if (before) toast(`${d.name} updated: ${before.points} → ${r.points}`); else celebrate(d, r); if (isNew) fetchIcons();
   } catch(e) { toast(oops(e, "Couldn't save that result. Please try again.")); }
 }
 
@@ -2643,7 +2668,9 @@ function logPreview(){
     : !$('#logText').value.trim() && !($('#logMan')?.value) && prev ? `<span class="note">Your saved score for that day: ${esc(prev.detail || '')} (score ${prev.points}). Paste a new result to change it.</span>`
     : `<span class="note">${$('#logText').value.trim() ? `Couldn't read a ${esc(logDef.name)} score from that.${$('#logMan') ? ' Type it in below instead (it won\'t count on the leaderboard).' : ''}` : 'Paste the result from the game\'s Share button.'}</span>`;
   if (r && !r.msg && !r.wrong) $('#logPrev').insertAdjacentHTML('beforeend', flagLink('log', { gid:logDef.id, name:logDef.name, day:logDay(), result:r.raw ?? $('#logText').value, points:r.points, detail:r.detail, work:r.work }));
-  if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
+  const dfl = r && !r.msg && !r.wrong && r.detail !== 'played' && !r.typed && dayFlag($('#logText').value, logDay());
+  if (dfl) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">${esc(DAY_FLAG_NOTE[dfl])}</p>`);
+  else if (r && !r.msg && !r.wrong && r.detail !== 'played' && (r.typed || isTyped($('#logText').value) || resultProblem(logDef.id, $('#logText').value, logDay(), true))) $('#logPrev').insertAdjacentHTML('beforeend', `<p class="note" style="margin:8px 0 0">Typed in: this shows on your tile but doesn't count on the leaderboard. Paste the result from the game's Share button to count.</p>`);
 }
 $('#logText').addEventListener('input', logPreview);
 $('#logCancel').addEventListener('click', () => $('#dLog').close());
@@ -2661,7 +2688,7 @@ $('#fLog').addEventListener('submit', async e => {
   if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Paste the result from ${poss(logDef.name)} Share button.`; return; }
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
-    await API.saveScore(logDef, logDay(), r.typed ? '' : r.raw ?? $('#logText').value, r); if (!r.typed) tellLibrary(logDef, r.raw ?? $('#logText').value); await API.loadBoard(); { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
+    await API.saveScore(logDef, logDay(), r.typed ? '' : r.raw ?? $('#logText').value, r); if (!r.typed) tellLibrary(logDef, r.raw ?? $('#logText').value); await API.loadBoard(); const svf = myScore(logDef.id, logDay())?.day_flag; { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (svf) toast(DAY_FLAG_NOTE[svf] || DAY_FLAG_NOTE.number); else if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
   catch(err) { $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
 });
 
