@@ -440,6 +440,17 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .hnext:hover{background:var(--ghost)}
 .hnext .badge{width:30px;height:30px;font-size:15px;border-radius:999px}
 .hnext svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hopen{padding-right:12px;font-weight:700;font-size:var(--t2);border:0;cursor:pointer;font-family:inherit}
+.hopen .ov{display:inline-flex}.hopen .ov .badge{box-shadow:0 0 0 2px var(--surf2)}.hopen .ov .badge+.badge{margin-left:-6px}
+.hopen:hover .ov .badge{box-shadow:0 0 0 2px var(--ghost)}.hol{white-space:nowrap}
+.hopen .ov .badge:nth-child(n+3){display:none}.hopen .badge,.hopen svg{flex-shrink:0}#logHero{white-space:nowrap}
+@media(max-width:389px){.hopen .ov .badge:nth-child(n+2){display:none}}
+/* Narrow computer windows (1024-1200): the Today card is too slim for count, Open your stack and Log on one line. */
+#hero{container-type:inline-size}
+@media(min-width:760px){@container (max-width:400px){.hm>.hrow.sp:last-child{flex-wrap:wrap;row-gap:12px}.hm>.hrow.sp:last-child>.hrow{flex:1 1 100%;flex-wrap:wrap}.hm .hopen,.hm .hnext{flex:1;justify-content:center}.hm .cta{min-width:0;flex:1 1 100%}}}
+.pophelp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.pophelp>div:first-child{line-height:1.45}
+.popl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.popl .hnext{background:var(--surf);font-weight:600}
+.runa{display:flex;gap:8px;flex-wrap:wrap}.pophelp #popX{grid-column:2;grid-row:1}
 .hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:900}
 .hero.mini .msg{display:none}
 .hero.mini{background:var(--surf)!important;color:var(--ink);border:0;grid-template-columns:1fr!important}
@@ -1633,12 +1644,20 @@ function renderHero(){
   const count = `<span class="hcount" id="sPlayed" aria-label="${done.length} of ${N} games played today">${done.length}<small>/${N}</small></span>`;
   const play = d => d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}"` : `href="#games"`;
   const nextChip = next ? `<a class="hnext" ${play(next)} title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg"><span aria-hidden="true">✓</span><span class="sr">${esc(msg)}</span></span>`;
+  // "Open your stack": 2+ games left to play. Computer: one click opens them all in new tabs. Phone: opens the
+  // next one, and each time you come back a banner offers the one after (phones allow one new tab per tap).
+  const todo = stackTodo(), step = stepMode();
+  const ov = todo.slice(0, 3).map(d => icon(d.name, d.url, d.shade || d.color, '', d.image || '')).join('');
+  const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
+  const openChip = todo.length < 2 ? nextChip : step
+    ? `<a class="hnext hopen" href="${esc(todo[0].url)}" target="_blank" rel="noopener noreferrer" data-run="${esc(todo[0].id)}"><span class="ov">${ov}</span><span class="hol">Open your stack</span><span class="sr">: ${todo.length} games left. Opens ${esc(todo[0].name)} in a new tab, then the next game each time you come back</span>${arrow}</a>`
+    : `<button type="button" class="hnext hopen" id="openStack" title="Open the ${todo.length} games you haven't played yet, each in a new tab (O)"><span class="ov">${ov}</span><span class="hol">Open your stack</span><span class="sr">: opens the ${todo.length} games you haven't played yet, each in a new tab</span>${arrow}</button>`;
   const log = `<button type="button" class="pri big cta" id="logHero"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
   // One bar segment per game, in the game's colour once it's logged today.
   const bar = [...done, ...left].map(r => `<i class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" title="${esc(r.d.name)}${r.x ? `: ${r.x.points}` : ''}"></i>`).join('');
   h.innerHTML = `<div class="hm"><div class="hrow sp">${score}${streak}</div>
       <div class="hbar" role="img" aria-label="${done.length} of ${N} games played today">${bar}</div>
-      <div class="hrow sp">${count}<span class="hrow">${nextChip}${log}</span></div></div>`;
+      <div class="hrow sp">${count}<span class="hrow">${openChip}${log}</span></div></div>`;
   const el = $('#sToday');
   if (S.fresh && shownTotal != null && total !== shownTotal && !reduced()) {
     const from = shownTotal, t0 = performance.now(); el.textContent = from; el.parentElement.classList.add('pop');
@@ -1648,18 +1667,72 @@ function renderHero(){
   shownTotal = total;
 }
 $('#hero').addEventListener('click', e => {
+  const a = e.target.closest('a[data-run]'); if (a) return startRun(a.dataset.run);
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'logHero') return openPaste();
+  if (b.id === 'openStack') return openStack();
   if (b.id === 'wAdd') return openAdd();
   if (b.id === 'wSign') return openAuth('', 'up');
   if (b.id === 'retry') return location.reload();
   if (b.dataset.quick) return addPreset(b.dataset.quick);
 });
+// ---------- Open your stack ----------
+const stepMode = () => matchMedia('(pointer: coarse)').matches || navigator.standalone === true;
+const liveRun = () => { const r = store.get('dgd_run', null); return r && Date.now() - r.at < 3*3600e3 ? r : null; };
+// Games not played today that have a website, in stack order. During a phone run, ones already opened go last.
+function stackTodo(){
+  const t = today(), run = stepMode() && liveRun(), list = active().map(gameDef).filter(d => d.url && !myScore(d.id, t));
+  return run ? [...list.filter(d => !run.opened.includes(d.id)), ...list.filter(d => run.opened.includes(d.id))] : list;
+}
+function startRun(id){
+  const ids = stackTodo().map(d => d.id), run = liveRun();
+  store.set('dgd_run', { ids, opened:[...new Set([...(run ? run.opened : []), id])], at:Date.now() });
+  store.set('dgd_playing', { id, at:Date.now() });
+  setTimeout(() => { renderHero(); checkReturn(); }, 300);
+}
+function openStack(){
+  const todo = stackTodo(), blocked = []; let opened = 0;
+  for (const d of todo) {
+    let w = null; try { w = window.open(d.url, '_blank'); } catch(x) {}
+    if (w) { try { w.opener = null; } catch(x) {} opened++; } else blocked.push(d);
+  }
+  if (!blocked.length) { if (opened) toast(`Opened ${opened} game${opened === 1 ? '' : 's'} in new tabs. Come back here to log them.`); return; }
+  popupHelp(opened, blocked);
+}
+// Browsers let one click open one new tab unless pop-ups are allowed for the site. Say how to allow them,
+// and list the games that didn't open so each is still one click away.
+function popupHelp(opened, blocked){
+  const ua = navigator.userAgent, host = location.host || 'dailygamestack.com';
+  const how = /Firefox\//.test(ua) ? `Click <b>Options</b> in the bar at the top of this page, then <b>Allow pop-ups for ${esc(host)}</b>.`
+    : /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua) ? `In the menu bar choose <b>Safari › Settings for ${esc(host)}…</b> and set <b>Pop-up Windows</b> to <b>Allow</b>.`
+    : `Click the blocked pop-up icon at the right end of the address bar, choose <b>Always allow pop-ups and redirects</b> from ${esc(host)}, then <b>Done</b>.`;
+  const chips = blocked.map(d => `<a class="hnext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon(d.name, d.url, d.shade || d.color, '', d.image || '')}<span>${esc(d.name)}</span><span class="sr">, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`).join('');
+  $('#banner').innerHTML = `<div class="banner pophelp" role="alert"><div><b>Your browser only let ${opened ? opened : 'no'} game${opened === 1 ? '' : 's'} open.</b> To open your whole stack with one click, allow pop-ups for this site once. ${how} Then press <b>Open your stack</b> again.</div>
+    <div class="popl"><span class="note">Or open the rest one by one:</span>${chips}</div><button type="button" class="ghost" id="popX">Close</button></div>`;
+  $('#popX').addEventListener('click', () => { $('#banner').innerHTML = ''; });
+  $('#banner').querySelector('.popl').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; setTimeout(() => { a.remove(); if (!$('#banner .popl a')) $('#banner').innerHTML = ''; }, 0); });
+  if (!reduced()) $('#banner').scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+// Phone run: back from a game, offer to log it and to open the next one.
+function runBanner(p){
+  const run = stepMode() && liveRun(); if (!run) { store.set('dgd_run', null); return false; }
+  const t = today(), cur = p && active().find(x => x.game_id === p.id), curLeft = cur && !myScore(p.id, t) && Date.now() - p.at < 3*3600e3;
+  const next = run.ids.map(id => active().find(g => g.game_id === id)).filter(Boolean).map(gameDef).find(d => d.url && !run.opened.includes(d.id) && !myScore(d.id, t));
+  if (!next) { store.set('dgd_run', null); return false; }
+  const n = run.ids.length, at = Math.min(n, run.opened.length + 1), name = cur && esc(gameDef(cur).name);
+  $('#banner').innerHTML = `<div class="banner runb"><span>${curLeft ? `Back from <b>${name}</b>? Log it, then on to <b>${esc(next.name)}</b>.` : `Next in your stack: <b>${esc(next.name)}</b> <span class="note">(${at} of ${n})</span>`}</span>
+    <span class="runa"><button type="button" class="ghost" id="rStop">Stop</button>${curLeft ? `<button type="button" class="pri" id="rLog">Log ${name}</button>` : ''}<a class="btn${curLeft ? '' : ' pri'}" id="rNext" href="${esc(next.url)}" target="_blank" rel="noopener noreferrer">${curLeft ? 'Next' : 'Play'}<span class="sr"> ${esc(next.name)}, opens in a new tab</span><span aria-hidden="true"> ↗</span></a></span></div>`;
+  $('#rStop').addEventListener('click', () => { store.set('dgd_run', null); store.set('dgd_playing', null); $('#banner').innerHTML = ''; renderHero(); });
+  $('#rLog')?.addEventListener('click', () => openLog(p.id));
+  $('#rNext').addEventListener('click', () => startRun(next.id));
+  return true;
+}
 function celebrate(d, r){
   const left = active().filter(g => !myScore(g.game_id, today())).length;
   const cheers = r.points >= 90 ? ['Brilliant','Superb','Top stuff'] : r.points >= 60 ? ['Nice one','Good going','Solid'] : ['Logged','Every point counts','On the board'];
   toast(left ? `${cheers[Math.floor(Math.random()*cheers.length)]}! ${d.name} +${r.points}. ${left} to go.` : `Stack complete! ${d.name} +${r.points}.`);
   if (!left && !reduced()) confetti();
+  setTimeout(checkReturn, 0);
 }
 function confetti(){
   const h = $('#hero'), cols = ['#ffc83d','#f26b4f','#2f6fed','#15803d','#7c3aed','#db2777'];
@@ -2250,7 +2323,7 @@ function renderAd(){
 }
 
 // ---------- Pages: Games (home), Leaderboard, Friends, Me. Phone and tablet: bottom tabs (plus a floating Log button
-// on phones). Computer: left rail, keyboard shortcuts L, A, / and 1-4. Each page has its own address (#leaderboard…).
+// on phones). Computer: left rail, keyboard shortcuts L, A, O (open your stack), / and 1-4. Each page has its own address (#leaderboard…).
 // Groups has its own page (#groups). A group's own page is #group/<id>, with that group's leaderboard; the Groups tab stays lit.
 const PAGES = { games:['#games','Games'], board:['#leaderboard','Leaderboard'], friends:['#friends','Friends'], groups:['#groups','Groups'], me:['#me','Me'], group:['#group','Group'] };
 const pageFromHash = () => { const m = location.hash.match(/^#group\/([\w-]{1,64})$/); if (m) { S.gview = m[1]; return 'group'; } return Object.keys(PAGES).find(k => k !== 'group' && PAGES[k][0] === location.hash) || 'games'; };
@@ -2277,6 +2350,7 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
   const k = e.key.toLowerCase(), ok = S.ready && S.me;
   if (k === 'l' && ok && active().length) { e.preventDefault(); openPaste(); }
+  else if (k === 'o' && ok && !stepMode() && stackTodo().length) { e.preventDefault(); openStack(); }
   else if ((k === 'a' || e.key === '/') && ok) { e.preventDefault(); openAdd(); }
   else if (/^[1-5]$/.test(k) && ok) { e.preventDefault(); setPage(Object.keys(PAGES)[+k - 1]); }
 });
@@ -2858,7 +2932,9 @@ $('#tSave').addEventListener('click', async () => {
 });
 
 function checkReturn(){
+  if ($('#banner .pophelp')) return;
   const p = store.get('dgd_playing', null), g = p && active().find(x => x.game_id === p.id);
+  if (runBanner(p)) return;
   if (!g || Date.now() - p.at > 3*3600e3 || myScore(p.id, today())) { $('#banner').innerHTML = ''; return; }
   $('#banner').innerHTML = `<div class="banner"><span>Back from <b>${esc(gameDef(g).name)}</b>? Log it while it's fresh.</span><span style="display:flex;gap:8px"><button type="button" class="ghost" id="bNo">Not now</button><button type="button" class="pri" id="bLog">Log it</button></span></div>`;
   $('#bLog').addEventListener('click', () => { store.set('dgd_playing', null); $('#banner').innerHTML = ''; openLog(p.id); });
