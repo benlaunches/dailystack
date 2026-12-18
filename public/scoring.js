@@ -249,16 +249,19 @@ const PRESETS = [
       return { points:p, detail:'X/6', work:p ? `Not found: closest guess ${pct}% × 8 = ${p} (a solve always scores at least 17)` : 'Not found = 0', cmp:-99 + pct / 100, kind:'guesses' }; },
     how:'1/6 = 100, each extra try takes off 16.7, so 6/6 = 17; not found = up to 8 for how close you got' },
   { id:'nerdle', color:'#a16207', name:'Nerdle', url:'https://nerdlegame.com/', tags:'math numbers', scoring:{ type:'guesses', n:6 }, detect:/nerdlegame\s+\d+/i },
-  { id:'costcodle', color:'#dc2626', name:'Costcodle', url:'https://costcodle.com/', image:'https://costcodle.com/public/apple-touch-icon.png', tags:'price', scoring:{ type:'guesses', n:6 }, detect:/Costcodle\s*(?:Checkout\s*)?#?\d+/i,
+  { id:'costcodle', color:'#dc2626', name:'Costcodle', url:'https://costcodle.com/', image:'https://costcodle.com/public/apple-touch-icon.png', tags:'price', scoring:{ type:'guesses', n:6 }, detect:/Costcodle\s*(?:(?:Checkout|Classic)\s*)?#?\d+/i,
     // Checkout mode: 5 prices, scored by the total dollars you were off (lower is better). Classic (x/6) reads as tries.
     // The opening line changes wording daily ("$36.50 total off", "walked out $22.49 off the mark"), so add up the
     // five "— off $x" item lines first and fall back to the first dollar amount before the Checkout line.
-    read:t => { if (!/Costcodle\s+Checkout/i.test(t)) return null;
+    // Classic not solved (X/6): 2 for each 🟨 guess (within 25% of the price), up to 8, still below the worst solve (6/6 = 17).
+    read:t => { if (!/Costcodle\s+Checkout/i.test(t)) { if (!/Costcodle\b[^\n]*?\bX\/6\b/i.test(t)) return null;
+        const close = (t.match(/🟨/gu) || []).length, p = Math.min(8, close * 2);
+        return { points:p, detail:'X/6', work:p ? `Not solved: ${close} close guess${close === 1 ? '' : 'es'} (🟨) × 2 = ${p}${close > 4 ? ' (up to 8)' : ''} (a solve always scores at least 17)` : 'Not solved, no close guesses = 0', cmp:-99 + close / 10, kind:'guesses' }; }
       const items = [...t.matchAll(/^\s*\d+\.\s.*?\boff\s*\$\s*(\d[\d,]*(?:\.\d+)?)\s*$/gim)].map(x => num(x[1]));
       const head = t.split(/Costcodle\s+Checkout/i)[0].match(/\$\s*(\d[\d,]*(?:\.\d+)?)/);
       const v = items.length ? Math.round(items.reduce((a, b) => a + b, 0) * 100) / 100 : head ? num(head[1]) : null; if (v == null || !isFinite(v)) return null;
       const p = clamp(Math.round(100 - v * 2), 0, 100); return { points:p, detail:`$${v.toFixed(2)} off`, work:`100 − $${v.toFixed(2)} × 2 = ${p} (each dollar off costs 2)`, kind:'read:costcodle-checkout' }; },
-    how:'Checkout: $0 off = 100, each dollar you were off in total costs 2 points ($25 off = 50, $50 or more = 0). Classic: tries out of 6' },
+    how:'Checkout: $0 off = 100, each dollar you were off in total costs 2 points ($25 off = 50, $50 or more = 0). Classic: tries out of 6 (not solved = 2 for each close 🟨 guess, up to 8)' },
   { id:'pinpoint', color:'#ea580c', name:'Pinpoint', url:'https://www.linkedin.com/games/pinpoint/', tags:'linkedin words', scoring:{ type:'guesses', n:5 }, detect:/\bPinpoint\s*(?:No\.|#)\s*\d+/i,
     read:t => { const m = t.match(/(\d)\s*guess/i); if (!m || +m[1] < 1 || +m[1] > 5) return null; const p = guessPts(+m[1],5); return { points:p, detail:`${m[1]}/5`, work:RULES.guesses.work(+m[1],5,p), cmp:-(+m[1]), kind:'guesses' }; } },
   { id:'queens', color:'#334155', name:'Queens', url:'https://www.linkedin.com/games/queens/', tags:'linkedin logic', scoring:{ type:'time', n:30 }, detect:/\bQueens\s*(?:No\.|#)\s*\d+/i },

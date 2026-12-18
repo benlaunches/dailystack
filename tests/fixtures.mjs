@@ -18,6 +18,8 @@ export const RESULTS = [
   { game:'worldle', src:'site', text:'#Worldle #1449 (07.12.2026) 3/6 (100%)\n🟩🟩🟩🟨⬜⬅️\n🟩🟩🟩🟩🟨↗️\n🟩🟩🟩🟩🟩🎉\nhttps://worldle.teuteuf.fr', points:67, detect:true },
   { game:'worldle', src:'site', text:'#Worldle #1449 (07.12.2026) X/6 (92%)\n🟩🟩🟩🟨⬜⬅️\nhttps://worldle.teuteuf.fr', points:7, detect:true },
   { game:'nerdle', src:'site', text:'nerdlegame 1400 3/6\n\n🟪🟩⬛⬛🟪🟪⬛⬛\n🟩🟩🟪🟩⬛🟩🟪🟩\n🟩🟩🟩🟩🟩🟩🟩🟩', points:67, detect:true },
+  { game:'costcodle', src:'real', text:'Costcodle Classic #1185 X/6\n⬇️🟥\n⬇️🟥\n⬇️🟨\n⬇️🟨\n⬆️🟨\n⬇️🟨\n\nPlay now at https://www.costcodle.com', points:8, detail:'X/6', detect:true },
+  { game:'costcodle', src:'made', text:'Costcodle Classic #1186 X/6\n⬇️🟥\n⬇️🟥\n⬆️🟨\n⬇️🟥\n⬆️🟥\n⬇️🟥\n\nPlay now at https://www.costcodle.com', points:2, detail:'X/6', detect:true },
   { game:'costcodle', src:'site', text:'Costcodle #1090 4/6\n⬆️🟥\n⬇️🟨\n⬆️🟨\n✅\nhttps://costcodle.com', points:50, detect:true },
   { game:'pinpoint', src:'site', text:'Pinpoint #580 | 3 guesses\n🤔 🤔 📌 ⬜ ⬜\nlnkd.in/pinpoint.', points:60, detect:true },
   { game:'queens', src:'site', text:'Queens #590 | 1:23 and flawless\nFirst 👑s: 🟦 🟨 🟩\nlnkd.in/queens.', points:36, detect:true },
