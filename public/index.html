@@ -397,6 +397,13 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .addtile b{font-size:20px;font-weight:500;line-height:1}
 .addtile:hover{background:var(--surf);color:var(--ink)}
 .banner{background:var(--hiBg);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:var(--t2)}
+.nudban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;font-size:var(--t2);border-left:4px solid var(--gc,var(--glow))}.nudban .nwave{font-size:24px;line-height:1}
+.nudban .nt{flex:1 1 200px;min-width:0}.nudban .nt small{display:block;color:var(--mut)}.nudban .acts2{display:flex;gap:8px;margin-left:auto}
+#nudgeBan:empty{display:none}@media(max-width:759px){#nudgeBan{margin-bottom:-12px}}
+#nudMsg{font:inherit;font-size:var(--t2)}
+.nudwho{display:grid;gap:12px;margin:16px 0 4px}.nudwho .nw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.nudwho .lsub{margin:0}
+.nudwho .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--hiBg);font-size:var(--t2)}.nudwho .chip .av{width:28px;height:28px;font-size:12px}
+.nudwho .chip.ok{opacity:.75}
 /* today strip on the Games page */
 /* Games page on computer: the Today card shares its row with the "today" ad spot (Today left, sponsor right).
    That spot shows only on computers; the "games" ad spot (big banner card) stays under your games on every screen. */
@@ -853,7 +860,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .gpmeta{margin:4px 0 0;font-size:var(--t1)}
 .gpbtns{display:flex;gap:8px}
 .gpbtns button{min-width:96px;white-space:nowrap}
-@media(max-width:759px){.gphero{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:12px 14px}.gpbtns{grid-column:1/-1}.gpbtns button{flex:1 1 0;min-width:0;padding:0 10px}}
+@media(max-width:759px){.gphero{grid-template-columns:auto minmax(0,1fr);padding:16px 18px;gap:12px 14px}.gpbtns{grid-column:1/-1}.gpbtns button{flex:1 1 0;min-width:0;padding:0 10px}.gpbtns:has(>:nth-child(4)){flex-wrap:wrap}.gpbtns:has(>:nth-child(4)) button{flex:1 1 calc(50% - 4px)}}
 #gpBoardSec .card{box-shadow:var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--ink)) 35%,transparent)}
 #gpBoardSec .sech h2{font-size:var(--t5)}
 .gplb .lr .rk{width:20px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
@@ -911,6 +918,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <div class="pad"><div class="wrap">
 <main>
   <div class="page" id="pgGames">
+  <div id="nudgeBan"></div>
   <div class="todayrow">
   <section class="sec" id="today" aria-labelledby="todayH">
     <div class="sech" id="todayHead"><h2 id="todayH">Today <span class="wk" id="todayDate"></span></h2><button type="button" class="info" data-ex="today" aria-label="How today's score works"><span aria-hidden="true">i</span></button></div>
@@ -1200,6 +1208,17 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="res chalres" id="chalList"></div>
 </form></dialog>
 
+<dialog id="dNudge" aria-labelledby="nudH"><form method="dialog">
+  <div class="dh"><h2 id="nudH">Nudge the group</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <p id="nudSub" class="note" style="margin:0"></p>
+  <div id="nudWho" class="nudwho"></div>
+  <label for="nudMsg">Your message</label>
+  <textarea id="nudMsg" maxlength="400" rows="4"></textarea>
+  <button type="button" class="pri big wide" id="nudSend">👋 Send nudge</button>
+  <p class="note" id="nudHow" style="margin:8px 0 0"></p>
+  <p class="err" id="nudErr" role="alert"></p>
+</form></dialog>
+
 <dialog id="dReport" aria-labelledby="repH"><form id="fReport">
   <div class="dh"><h2 id="repH">Report a problem</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
   <div id="repForm">
@@ -1430,7 +1449,9 @@ const API = {
       S.unames = Object.fromEntries(Object.entries(DEMO_PEOPLE).map(([id, [, u]]) => [id, u]));
       S.reqIn = fx.in.map(pr); S.reqOut = fx.out.map(pr);
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
-    } else if (!S.me) { S.gg = {}; S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
+      // A sample nudge from a sample friend, so the alert can be seen in the demo, plus any you send (kept in this browser).
+      S.nudges = [{ group_id:'demo', from_user:'f1', day:today(), created_at:new Date(Date.now() - 2*36e5).toISOString() }, ...(Demo.d.nudges || []).filter(n => n.day === today())];
+    } else if (!S.me) { S.nudges = []; S.gg = {}; S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
     else {
       const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner,created_at,about,image,color').order('created_at').then(r => r.error ? sb.from('groups').select('id,name,invite_code,owner,created_at').order('created_at') : r), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
       // Friend requests: received ones wait for your answer, sent ones for theirs (none if the database is older).
@@ -1442,12 +1463,14 @@ const API = {
       (ms || []).forEach(m => (S.members[m.group_id] ||= []).push(m.user_id));
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
-      const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }] = await Promise.all([
+      const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }, { data:nd, error:nerr }] = await Promise.all([
         sb.from('profiles').select('id,display_name,username,avatar').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name,username').in('id', ids) : r).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
         fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] }),
-        (gs || []).length ? sb.from('group_games').select('group_id,game_id,name,status,suggested_by,added_at').order('added_at') : Promise.resolve({ data:[] })]);
+        (gs || []).length ? sb.from('group_games').select('group_id,game_id,name,status,suggested_by,added_at').order('added_at') : Promise.resolve({ data:[] }),
+        (gs || []).length ? sb.from('group_nudges').select('group_id,from_user,day,created_at').gte('created_at', new Date(Date.now() - 30*36e5).toISOString()).order('created_at', { ascending:false }).limit(200) : Promise.resolve({ data:[] })]);
       if (error) throw error;
+      S.nudgeOff = !!nerr; S.nudges = nd || []; // older database: nudges still go to the group chat, just no alert here
       S.ggOff = !!ge; S.gg = {}; (gg || []).forEach(r => (S.gg[r.group_id] ||= []).push(r)); // older database: no game lists yet
       S.fgames = fg || [];
       S.people = Object.fromEntries((pr || []).map(p => [p.id, p.display_name]));
@@ -2387,7 +2410,7 @@ async function setGlobal(e){
     S.glob = {}; renderShell(); renderBoard(); toast(on ? 'You\'re on the Global leaderboard' : 'You\'re hidden from the Global leaderboard'); }
   catch(err) { e.target.checked = !on; e.target.disabled = false; toast(oops(err, "Couldn't change that. Please try again.")); }
 }
-function render(){ renderShell(); renderWho(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); }
+function render(){ renderShell(); renderWho(); renderNudge(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); }
 let rz, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ((innerWidth < 600) !== (lastW < 600)) { renderHero(); renderCard(); } lastW = innerWidth; }, 150); });
 
 // ---------- Share to Daily Game Stack ----------
@@ -3479,7 +3502,7 @@ function renderGroupPage(){
     <div class="gpt"><h2 class="gpname" id="gpName">${esc(g.name)}</h2>
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and an about line</button></p>` : ''}
     <p class="note gpmeta">${[`${n} member${n === 1 ? '' : 's'}`, `${played} result${played === 1 ? '' : 's'} this week`, GL.length ? `${GL.length} group game${GL.length === 1 ? '' : 's'}` : `${common} shared game${common === 1 ? '' : 's'}`, by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p></div>
-    <div class="gpbtns">${n > 1 ? '<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-ginvite>+ Invite</button>' : '<button type="button" class="pri" data-ginvite>+ Invite</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit</button>' : ''}</div>
+    <div class="gpbtns">${n > 1 ? `<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-gnudge>${nudgedToday(g) ? '👋 Nudged ✓' : '👋 Nudge'}</button><button type="button" data-ginvite>+ Invite</button>` : '<button type="button" class="pri" data-ginvite>+ Invite</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit</button>' : ''}</div>
   </section>`;
   // Group games: the creator's list (only these count, and every result counts), members' suggestions, and what's played.
   const stat = id => { const m = gm[id]; return m ? `${m.who.size} of ${pm(n)} · ${m.n} result${m.n === 1 ? '' : 's'} this month` : 'No results this month yet'; };
@@ -3503,6 +3526,7 @@ document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
   const g = S.groups.find(x => x.id === S.gview && !x.virtual); if (!g) return;
   if (e.target.closest('[data-ginvite]')) return openGroups(g);
+  if (e.target.closest('[data-gnudge]')) return openNudge(g);
   const gc = e.target.closest('[data-gchal]'); if (gc) return groupChallenge(g, gc);
   if (e.target.closest('[data-ggedit]')) return openGGames(g, 'edit');
   if (e.target.closest('[data-ggsug]')) return openGGames(g, 'suggest');
@@ -3516,6 +3540,96 @@ document.addEventListener('click', async e => {
   lv.disabled = true;
   try { await Groups.leave(g); if (S.ggroup === g.id) { store.set('dgd_ggroup', null); store.set('dgd_group', null); } await API.loadBoard(); setPage('groups'); render(); toast(`You left ${g.name}`); }
   catch(err) { lv.disabled = false; toast(oops(err, 'Couldn\'t leave the group. Please try again.')); }
+});
+
+// ---------- Nudge a group (Dec 19) ----------
+// The Nudge button on a group's page tells everyone else to play today. It goes two ways: the message goes to your group
+// chat (share sheet on phones, copied on computers), and every other member gets an alert on their Today page here
+// (db/nudges-v18.sql) until they dismiss it or log a result. One alert per person per group per day. No texts or emails.
+const groupLink = g => `${location.origin}${location.pathname}#group/${encodeURIComponent(g.id)}`;
+const nudgedToday = g => (S.nudges || []).some(x => x.group_id === g.id && x.from_user === S.me?.id && x.day === today());
+// Who in the group has played today: with a game list, a result in one of its games; otherwise any result.
+function groupToday(g){
+  const ids = S.members[g.id] || [], L = new Set(gList(g.id).map(r => r.game_id)), t = today();
+  const did = new Set(S.scores.filter(x => x.puzzle_date === t && (!L.size || L.has(x.game_id))).map(x => x.user_id));
+  return { done:ids.filter(id => did.has(id)), todo:ids.filter(id => !did.has(id)) };
+}
+const nameOf = id => id === S.me?.id ? (S.me.display_name || 'Me') : who(id);
+const listWords = a => a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+function nudgeMsg(g){
+  const { done, todo } = groupToday(g), n = done.length + todo.length, others = todo.filter(id => id !== S.me?.id).map(nameOf);
+  const L = gList(g.id), t = today(), games = L.length ? L.map(r => defFor(r.game_id, r.name).name)
+    : [...new Set(S.scores.filter(x => x.puzzle_date === t && (S.members[g.id] || []).includes(x.user_id)).map(x => defFor(x.game_id, x.game_name).name))];
+  return [`👋 Nudge from ${S.me?.display_name || 'your group'}! ${done.length ? `${done.length} of ${n} of us have played today in ${g.name}.` : `Nobody in ${g.name} has played today yet.`}`,
+    others.length ? `Still to play: ${listWords(others.slice(0, 8))}${others.length > 8 ? ` and ${others.length - 8} more` : ''}.` : '',
+    games.length ? `Today's games: ${games.length > 4 ? `${games.slice(0, 4).join(', ')} and ${games.length - 4} more` : listWords(games)}.` : '', 'Log your scores here:'].filter(Boolean).join(' ');
+}
+function openNudge(g){
+  if (LIVE && !S.me) return openAuth();
+  S.nudG = g; const { done, todo } = groupToday(g), n = done.length + todo.length;
+  const chip = (id, ok) => { const nm = nameOf(id); return `<span class="chip${ok ? ' ok' : ''}">${avatar(nm, '', id)}${esc(nm)}${id === S.me?.id ? ' (you)' : ''}${ok ? ' ✓' : ''}</span>`; };
+  $('#nudH').textContent = `Nudge ${g.name}`; $('#nudErr').textContent = '';
+  $('#nudSub').textContent = !todo.length ? 'Everyone has played today 🎉 You can still send a nudge.' : done.length ? `${done.length} of ${n} have played today.` : 'Nobody has played yet today.';
+  $('#nudWho').innerHTML = (todo.length ? `<div><p class="lsub">Still to play today</p><div class="nw">${todo.map(id => chip(id)).join('')}</div></div>` : '')
+    + (done.length ? `<div><p class="lsub">Played today</p><div class="nw">${done.map(id => chip(id, true)).join('')}</div></div>` : '');
+  $('#nudMsg').value = nudgeMsg(g);
+  const again = nudgedToday(g), phone = navigator.share && matchMedia('(pointer:coarse)').matches;
+  $('#nudSend').textContent = again ? (phone ? '👋 Share the message again' : '👋 Copy the message again') : '👋 Send nudge';
+  $('#nudHow').textContent = !LIVE ? 'This is the demo: the message is real, but members only get an alert on the live site.'
+    : again ? `You already nudged ${g.name} today, so members have their alert. You can still send the message to your group chat.`
+    : `Everyone else in ${g.name} gets an alert on ${CFG.siteName || 'Daily Game Stack'}, and ${phone ? 'your share sheet opens so you can text it to the group chat' : 'the message is copied so you can paste it into your group chat'}. No texts or emails are sent for you.`;
+  if (!$('#dNudge').open) $('#dNudge').showModal();
+}
+async function recordNudge(g){
+  if (nudgedToday(g)) return 'again';
+  const row = { group_id:g.id, from_user:S.me.id, day:today(), created_at:new Date().toISOString() };
+  if (!LIVE) { (Demo.d.nudges ||= []).push(row); Demo.save(); S.nudges.push(row); return 'ok'; }
+  if (S.nudgeOff) return 'off';
+  try { await API.rpc('nudge_group', { gid:g.id, p_day:today() }); S.nudges.unshift(row); return 'ok'; }
+  catch(e) { if (/already nudged/i.test(e?.message || '')) { S.nudges.unshift(row); return 'again'; }
+    if (e?.code === 'PGRST202' || e?.code === '42883') return 'off'; console.error('Daily Game Stack:', e); return 'fail'; }
+}
+$('#nudSend').addEventListener('click', async () => {
+  const g = S.nudG; if (!g) return; const btn = $('#nudSend'); $('#nudErr').textContent = '';
+  const text = $('#nudMsg').value.trim().slice(0, 400) || nudgeMsg(g), url = groupLink(g), data = { title:`Nudge from ${g.name}`, text, url };
+  btn.disabled = true; const rec = recordNudge(g); // the alert is saved alongside; the share sheet must open straight from the tap for Safari
+  let how = '';
+  const phone = navigator.share && matchMedia('(pointer:coarse)').matches;
+  if (phone) { try { await navigator.share(data); how = 'shared'; } catch(e) { if (e.name === 'AbortError') how = 'cancel'; } }
+  if (!how) { try { await navigator.clipboard.writeText(text + '\n' + url); how = 'copied'; }
+    catch(e) { if (navigator.share) { try { await navigator.share(data); how = 'shared'; } catch(e2) { if (e2.name === 'AbortError') how = 'cancel'; } } } }
+  const r = await rec; btn.disabled = false;
+  if (r === 'fail' && how !== 'shared' && how !== 'copied') { $('#nudErr').textContent = "Couldn't send the nudge. Please try again."; return; }
+  const al = `everyone in ${g.name} gets an alert here`, paste = 'Message copied, so paste it into your group chat.';
+  toast(how === 'copied' ? (r === 'ok' ? `Nudge sent: ${al}. ${paste}` : r === 'fail' ? `${paste} The alert here didn't go through.` : paste)
+    : how === 'shared' ? (r === 'ok' ? `Nudge sent, and ${al}.` : 'Nudge sent.')
+    : r === 'ok' ? `Nudge sent: ${al}.` : r === 'again' ? `You already nudged ${g.name} today.` : "Couldn't copy the message here.");
+  if (how !== 'cancel' || r === 'ok') $('#dNudge').close();
+  renderGroupPage();
+});
+
+// The alert on the Today page for nudges from your groups' members (newest first), until you dismiss it or log a result.
+function renderNudge(){
+  const el = $('#nudgeBan'); if (!el) return;
+  if (!S.ready || !S.me || (LIVE && !S.me)) { el.innerHTML = ''; return; }
+  const seen = store.get('dgd_nudge_seen', {}) || {}, key = x => `${x.group_id}|${x.from_user}|${x.day}`, me = S.me.id;
+  const logged = x => S.scores.some(y => y.user_id === me && y.puzzle_date === today() && y.created_at && y.created_at > x.created_at);
+  const list = (S.nudges || []).filter(x => x.from_user !== me && x.day >= daysAgo(1) && Date.now() - new Date(x.created_at) < 20*36e5 && !seen[key(x)] && !logged(x) && S.groups.some(g => g.id === x.group_id && !g.virtual))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  if (!list.length) { el.innerHTML = ''; return; }
+  const x = list[0], g = S.groups.find(y => y.id === x.group_id), from = who(x.from_user), { done, todo } = groupToday(g), n = done.length + todo.length, more = list.length - 1;
+  const mine = S.scores.some(y => y.user_id === me && y.puzzle_date === today());
+  el.innerHTML = `<div class="card nudban" role="status" style="--gc:${gColor(g)}"><span class="nwave" aria-hidden="true">👋</span><div class="nt"><b>${esc(from)} nudged ${esc(g.name)} to play</b><small>${done.length} of ${n} played today${mine ? '' : ', not you yet'}.${more ? ` ${more} more nudge${more === 1 ? '' : 's'} today.` : ''}</small></div>
+    <div class="acts2"><button type="button" class="ghost" data-nudno aria-label="Dismiss nudge">Not now</button><button type="button" data-nudgo="${esc(g.id)}">See group</button><button type="button" class="pri" data-nudlog>Log a score</button></div></div>`;
+  el.dataset.keys = list.map(key).join(',');
+}
+$('#nudgeBan').addEventListener('click', e => {
+  const el = $('#nudgeBan'), b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-nudno')) { const seen = store.get('dgd_nudge_seen', {}) || {}, cut = daysAgo(3);
+    Object.keys(seen).forEach(k => { if (k.split('|')[2] < cut) delete seen[k]; }); (el.dataset.keys || '').split(',').forEach(k => { if (k) seen[k] = 1; });
+    store.set('dgd_nudge_seen', seen); return renderNudge(); }
+  if (b.dataset.nudgo) return openGroupPage(b.dataset.nudgo);
+  if (b.hasAttribute('data-nudlog')) return openPaste();
 });
 
 let joinCode = null, joinKind = 'group';
