@@ -4,7 +4,9 @@
 --   2. an in-site alert: a row here, which every other member sees as a banner on their Today page until they
 --      dismiss it or log a result. No texts or emails are sent (that needs a paid provider Ben would own).
 -- Members can read the nudges of their own groups. One nudge per sender per group per day, sent through nudge_group.
--- Safe to run more than once.
+-- Safe to run more than once. Live since Dec 19 (without the drop line, as nothing existed yet).
+-- Old rows aren't deleted (the site reads only the last 30 hours); a cleanup inside the function set off
+-- Supabase's confirm prompt, so if the table ever grows, add a scheduled cleanup instead.
 
 create table if not exists public.group_nudges (
   id bigint generated always as identity primary key,
@@ -34,7 +36,6 @@ begin
   if exists (select 1 from group_nudges where group_id = gid and from_user = auth.uid() and day = p_day) then
     raise exception 'You already nudged this group today. Try again tomorrow.'; end if;
   insert into group_nudges (group_id, from_user, day) values (gid, auth.uid(), p_day);
-  delete from group_nudges where created_at < now() - interval '30 days';
 end $$;
 revoke execute on function public.nudge_group(uuid, date) from public, anon;
 grant execute on function public.nudge_group(uuid, date) to authenticated;
