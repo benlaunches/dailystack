@@ -67,6 +67,9 @@ window.DGD_CONFIG = {
                             // (a colored letter picture until then, and always in the demo). 'favicons': DuckDuckGo site icons. 'letters': never load outside images
   supabaseUrl: 'https://ehhnyosetqsdnhxeyqey.supabase.co',          // e.g. 'https://abcd1234.supabase.co'
   supabaseAnonKey: 'sb_publishable_XoCGxf2jCVaqwfwxu877qA_-3JhPcAS',      // Supabase > Project Settings > API Keys > Publishable key (or the legacy anon public key)
+  // Accounts created on or after this time are asked for a phone number (kept private: only its owner can read it).
+  // Older accounts are never asked, but anyone can add or change theirs under Your account.
+  phoneSince: '2026-12-19T00:00:00Z',
   // Google sign-in uses Google's own button on this page, so Google's screen names this site (not supabase.co).
   // This is the PUBLIC Web client ID from Google Cloud > Google Auth Platform > Clients. '' falls back to the redirect flow.
   googleClientId: '343456334542-3ilpsnu9ctrs5p4f89jcqkcer3bq88bd.apps.googleusercontent.com',
@@ -1102,6 +1105,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <label for="aEmail" style="margin-top:0">Email</label><input id="aEmail" type="email" autocomplete="email" required>
   <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
   <div id="aNameWrap" hidden><label for="aName">Your name <span class="note">(friends see this)</span></label><input id="aName" autocomplete="nickname" maxlength="40"></div>
+  <div id="aPhoneWrap" hidden><label for="aPhone">Phone number <span class="note">(private, only you see it)</span></label><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567"></div>
   <button type="button" class="link" id="aForgot" style="margin-top:4px">Forgot password?</button>
   <div class="err" id="aErr" role="alert"></div>
   <button class="pri big wide" id="aIn">Sign in</button><button type="button" class="pri big wide" id="aUp" hidden>Create account</button>
@@ -1116,10 +1120,23 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="acts"><button class="pri">Save password</button></div>
 </form></dialog>
 
+<dialog id="dPhone" aria-labelledby="phH"><form id="fPhone">
+  <div class="dh"><span class="dlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg></span></div>
+  <h2 id="phH">One last step</h2>
+  <p class="note" style="margin:4px 0 16px">Add your phone number to finish setting up your account. It stays private: friends, groups and leaderboards never see it.</p>
+  <label for="phNum" style="margin-top:0">Phone number</label><input id="phNum" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567" required>
+  <p class="note" style="margin:6px 0 0">Outside the US or Canada? Start with + and your country code.</p>
+  <div class="err" id="phErr" role="alert"></div>
+  <button class="pri big wide" id="phSave" style="margin-top:16px">Continue</button>
+  <p class="note" style="text-align:center;margin:10px 0 0">Not you? <button type="button" class="link" id="phOut">Sign out</button> · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>
+</form></dialog>
+
 <dialog id="dAcct" aria-labelledby="acctH"><form id="fAcct">
   <div class="dh"><h2 id="acctH">Your account</h2><button type="button" class="x" id="acClose" aria-label="Close">✕</button></div>
   <label for="acName">Your name <span class="note">(friends see this)</span></label>
   <div class="inline"><input id="acName" maxlength="40"><button type="button" id="acNameSave">Save</button></div>
+  <div id="acPhoneWrap"><label for="acPhone">Phone number <span class="note">(private, only you see it)</span></label>
+  <div class="inline"><input id="acPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567"><button type="button" id="acPhoneSave">Save</button></div></div>
   <div class="acts" style="justify-content:flex-start"><button type="button" id="outBtn">Sign out</button></div>
   <hr>
   <h3 style="font-size:var(--t3)">Your data</h3>
@@ -1403,7 +1420,8 @@ const Demo = {
 const API = {
   async loadMe(){
     S.me = null; S.games = []; S.pics = {};
-    const { data } = await sb.auth.getSession(); const user = data.session?.user; if (!user) return;
+    const { data } = await sb.auth.getSession(); const user = data.session?.user; if (!user) { myPhone = null; phoneOn = false; return; }
+    checkPhone(user).catch(e => console.warn(e));
     const { data:p, error:pe } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); if (pe) throw pe;
     S.me = p || { id:user.id, display_name:(user.email || 'Player').split('@')[0] };
     S.pics = { [user.id]:okPic(p?.avatar) };
@@ -1524,7 +1542,8 @@ const API = {
   async exportData(){
     if (!LIVE) return { app:'Daily Game Stack', note:'demo mode', ...Demo.d };
     const [p, g, s, m] = await Promise.all([sb.from('profiles').select('*').eq('id', S.me.id), sb.from('user_games').select('*').eq('user_id', S.me.id), sb.from('scores').select('*').eq('user_id', S.me.id), sb.from('group_members').select('group_id,joined_at').eq('user_id', S.me.id)]);
-    return { app:'Daily Game Stack', exported_at:new Date().toISOString(), profile:p.data, games:g.data, scores:s.data, group_memberships:m.data };
+    const ph = await sb.from('user_phones').select('phone,updated_at').eq('user_id', S.me.id).maybeSingle().then(r => r.data, () => null);
+    return { app:'Daily Game Stack', exported_at:new Date().toISOString(), profile:p.data, phone:ph, games:g.data, scores:s.data, group_memberships:m.data };
   }
 };
 
@@ -2977,7 +2996,7 @@ document.addEventListener('click', async e => {
 function setAuthMode(m){
   const up = m === 'up';
   document.querySelectorAll('#aMode button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); });
-  $('#aNameWrap').hidden = !up; $('#aForgot').hidden = up; $('#aIn').hidden = up; $('#aUp').hidden = !up;
+  $('#aNameWrap').hidden = $('#aPhoneWrap').hidden = !up; $('#aForgot').hidden = up; $('#aIn').hidden = up; $('#aUp').hidden = !up;
   $('#aPass').autocomplete = up ? 'new-password' : 'current-password';
   $('#authH').textContent = up ? 'Start your stack' : 'Welcome back';
   $('#aErr').className = 'err'; $('#aErr').textContent = '';
@@ -3079,16 +3098,69 @@ $('#fAuth').addEventListener('submit', async e => {
 });
 $('#aUp').addEventListener('click', async () => {
   const email = $('#aEmail').value.trim(), password = $('#aPass').value, name = $('#aName').value.trim().slice(0,40);
+  $('#aErr').className = 'err';
   if (!email || password.length < 6) { $('#aErr').textContent = 'Enter an email and a password of 6 or more characters.'; return; }
+  const phone = cleanPhone($('#aPhone').value);
+  if (!phone) { $('#aErr').textContent = PHONE_HELP; $('#aPhone').focus(); return; }
+  pendingPhone = phone; // saved by checkPhone once signed in (also covers "confirm your email first")
+  try { localStorage.setItem('dgsPhone', JSON.stringify({ email:email.toLowerCase(), phone })); } catch (e) {}
   const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ display_name:name || email.split('@')[0] }, emailRedirectTo:location.origin + location.pathname } });
-  if (error) $('#aErr').textContent = oops(error, "Couldn't create your account. Please try again.");
+  if (error) { pendingPhone = null; try { localStorage.removeItem('dgsPhone'); } catch (e) {} $('#aErr').textContent = oops(error, "Couldn't create your account. Please try again."); }
   else if (!data.session) { $('#aErr').className = 'err ok'; $('#aErr').textContent = 'Check your email to confirm, then come back and sign in.'; }
   else $('#dAuth').close();
 });
 
+// ---------- Phone number (asked at sign-up from Dec 19; private, in its own table user_phones) ----------
+// Email sign-up has a phone box. Google sign-up can't, so new accounts without a number get a "One last step"
+// box right after signing in. Accounts made before CFG.phoneSince are never asked. If the database doesn't have
+// the user_phones table yet, nobody is asked (phoneOn stays false).
+const PHONE_HELP = "Enter your phone number, like (555) 123-4567, or start with + and your country code.";
+let myPhone = null, phoneOn = false, pendingPhone = null;
+function cleanPhone(v){
+  const raw = String(v || '').trim(); if (!raw || /[^\d\s()+.\-\/]/.test(raw.replace(/\s*(ext\.?|x)\s*\d+$/i, ''))) return null;
+  let d = raw.replace(/\s*(ext\.?|x)\s*\d+$/i, '').replace(/\D/g, '');
+  if (/^\s*\+/.test(raw)) {} else if (/^00/.test(d)) d = d.slice(2); else if (d.length === 10) d = '1' + d; else if (!(d.length === 11 && d[0] === '1')) return null;
+  return /^[1-9]\d{6,14}$/.test(d) ? '+' + d : null;
+}
+function prettyPhone(p){ if (!p) return ''; const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(p); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : p; }
+async function savePhone(p, uid = S.me?.id){
+  const { error } = await sb.from('user_phones').upsert({ user_id:uid, phone:p }); if (error) throw error;
+  myPhone = p; pendingPhone = null; try { localStorage.removeItem('dgsPhone'); } catch (e) {}
+}
+// After each sign-in: load your number, save one typed at sign-up, or ask for it on a new account.
+async function checkPhone(user){
+  myPhone = null; phoneOn = false; if (!LIVE || !user) return;
+  const { data, error } = await sb.from('user_phones').select('phone').eq('user_id', user.id).maybeSingle();
+  if (error) { console.warn('phone numbers not set up yet', error); return; }
+  phoneOn = true; myPhone = data?.phone || null; if (myPhone) return;
+  let typed = pendingPhone;
+  if (!typed) { try { const x = JSON.parse(localStorage.getItem('dgsPhone') || 'null'); if (x && x.email === String(user.email || '').toLowerCase()) typed = cleanPhone(x.phone); } catch (e) {} }
+  if (typed) { try { await savePhone(typed, user.id); return; } catch (e) { console.warn(e); } }
+  const since = Date.parse(CFG.phoneSince || ''); if (!since || !(Date.parse(user.created_at) >= since)) return;
+  askPhone(user.id);
+}
+let phoneUid = null;
+function askPhone(uid){
+  phoneUid = uid;
+  $('#phErr').className = 'err'; $('#phErr').textContent = ''; $('#phNum').value = '';
+  if ($('#dAuth').open) $('#dAuth').close();
+  if (!$('#dPhone').open) $('#dPhone').showModal();
+}
+$('#dPhone').addEventListener('cancel', e => e.preventDefault()); // Esc doesn't skip it
+$('#fPhone').addEventListener('submit', async e => {
+  e.preventDefault(); const p = cleanPhone($('#phNum').value);
+  if (!p) { $('#phErr').textContent = PHONE_HELP; $('#phNum').focus(); return; }
+  $('#phSave').disabled = true;
+  try { await savePhone(p, phoneUid); $('#dPhone').close(); toast("You're all set."); }
+  catch (err) { $('#phErr').textContent = oops(err, "Couldn't save your phone number. Please try again."); }
+  $('#phSave').disabled = false;
+});
+$('#phOut').addEventListener('click', async () => { $('#dPhone').close(); await sb.auth.signOut(); });
+
 function openAcct(){
   $('#acName').value = S.me?.display_name || ''; $('#acConfirm').value = ''; $('#acErr').className = LIVE ? 'err' : 'note'; $('#acErr').textContent = LIVE ? '' : 'Demo mode: "Delete my scores and games" resets the demo.';
   $('#acName').disabled = $('#acNameSave').disabled = $('#acDelete').disabled = !LIVE; $('#outBtn').hidden = !LIVE;
+  $('#acPhoneWrap').hidden = !LIVE || !phoneOn; $('#acPhone').value = prettyPhone(myPhone);
   $('#dAcct').showModal();
 }
 $('#acClose').addEventListener('click', () => $('#dAcct').close());
@@ -3098,6 +3170,12 @@ $('#acNameSave').addEventListener('click', async () => {
   const { error } = await sb.from('profiles').update({ display_name:n }).eq('id', S.me.id);
   if (error) { $('#acErr').textContent = oops(error, "Couldn't save your name. Please try again."); return; }
   S.me.display_name = n; S.people[S.me.id] = n; render(); $('#acErr').className = 'err ok'; $('#acErr').textContent = 'Name saved.';
+});
+$('#acPhoneSave').addEventListener('click', async () => {
+  const p = cleanPhone($('#acPhone').value);
+  if (!p) { $('#acErr').className = 'err'; $('#acErr').textContent = PHONE_HELP; $('#acPhone').focus(); return; }
+  try { await savePhone(p); $('#acPhone').value = prettyPhone(p); $('#acErr').className = 'err ok'; $('#acErr').textContent = 'Phone number saved.'; }
+  catch (e) { $('#acErr').className = 'err'; $('#acErr').textContent = oops(e, "Couldn't save your phone number. Please try again."); }
 });
 $('#acExport').addEventListener('click', async () => {
   try { const data = await API.exportData(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:'application/json' })); a.download = `daily-stack-data-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); }
