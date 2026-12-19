@@ -1870,19 +1870,25 @@ const DAY_FLAG_NOTE = { practice:'This looks like a practice or unlimited game. 
 const isTyped = raw => { const t = String(raw || '').trim(); return t.length < 8 || !/#\s*\d|No\.\s*\d|https?:\/\/|[\u2600-\u27BF\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(t); };
 const official = x => x.official != null ? !!x.official : !isTyped(x.raw);
 const cmpable = (x, y) => !(x.kind && y.kind && x.kind !== y.kind);
+// The day a result is compared on. The server sets board_date to the puzzle's own day (the date in the share, or the
+// day its puzzle number belongs to), so players in different time zones who did the same puzzle meet on the same day.
+const bday = x => x.board_date || x.puzzle_date;
 const versus = (x, y) => { const a = x.kind && y.kind && x.cmp != null && y.cmp != null ? [x.cmp, y.cmp] : [x.points, y.points]; return a[0] > a[1] ? 1 : a[0] < a[1] ? -1 : 0; };
 function headToHead(ids, since, only, until, allow, needOver){
   const need = needOver || needPlayers(ids), per = Object.assign(Object.create(null), Object.fromEntries(ids.map(id => [id, { id, pts:0, tot:0, wins:0, n:0, ents:[], solo:[] }]))), games = Object.create(null), buckets = Object.create(null), slots = [];
-  S.scores.forEach(x => { if (!per[x.user_id] || x.puzzle_date < since || (until && x.puzzle_date > until) || (only && x.game_id !== only) || (allow && !allow.has(x.game_id))) return; (buckets[x.game_id + '|' + x.puzzle_date] ||= []).push(x); });
-  Object.values(buckets).forEach(b => {
+  S.scores.forEach(x => { const d = bday(x); if (!per[x.user_id] || d < since || (until && d > until) || (only && x.game_id !== only) || (allow && !allow.has(x.game_id))) return; (buckets[x.game_id + '|' + d] ||= []).push(x); });
+  Object.values(buckets).forEach(all => {
+    // One result per player per puzzle: if the same puzzle was logged on two days, the first one counts.
+    const seen = new Set(), b = all.slice().sort((x, y) => String(x.created_at || '').localeCompare(String(y.created_at || ''))).filter(x => {
+      if (!seen.has(x.user_id)) { seen.add(x.user_id); return true; } per[x.user_id].solo.push({ x, why:'repeat' }); return false; });
     const real = b.filter(x => x.detail !== 'played' && official(x)), gid = b[0].game_id;
     const gs = games[gid] ||= { id:gid, name:b[0].game_name || 'Game', players:new Set(), days:0 };
     b.forEach(x => gs.players.add(x.user_id));
     b.filter(x => x.detail === 'played').forEach(x => per[x.user_id].solo.push({ x, why:'played' }));
     b.filter(x => x.detail !== 'played' && !official(x)).forEach(x => per[x.user_id].solo.push({ x, why:x.day_flag ? 'day' : 'typed' }));
     // Today's result nobody else has matched yet isn't lost: it counts the moment enough others play it today.
-    if (real.length < need) { real.forEach(x => per[x.user_id].solo.push({ x, why:x.puzzle_date === today() ? 'waiting' : real.length < 2 ? 'alone' : 'few', left:need - real.length })); return; }
-    gs.days++; slots.push({ gid, day:b[0].puzzle_date, name:b[0].game_name || 'Game', who:new Set(real.map(x => x.user_id)) });
+    if (real.length < need) { real.forEach(x => per[x.user_id].solo.push({ x, why:bday(x) >= today() ? 'waiting' : real.length < 2 ? 'alone' : 'few', left:need - real.length })); return; }
+    gs.days++; slots.push({ gid, day:bday(b[0]), name:b[0].game_name || 'Game', who:new Set(real.map(x => x.user_id)) });
     real.forEach(x => {
       const o = real.filter(y => y !== x && cmpable(x, y)), vs = y => versus(x, y);
       const beat = o.filter(y => vs(y) > 0).map(y => y.user_id), lost = o.filter(y => vs(y) < 0).map(y => y.user_id), tied = o.filter(y => vs(y) === 0).map(y => y.user_id);
@@ -2069,7 +2075,7 @@ function renderRules(){
     ${sec('How a result becomes a score', `<p class="wcap">Wordle, for example</p><div class="wsc" role="img" aria-label="Wordle: 1 try 100, 2 tries 83, 3 tries 67, 4 tries 50, 5 tries 33, 6 tries 17, missed up to 8">${[['1',100],['2',83],['3',67],['4',50],['5',33],['6',17],['X','0–8']].map(([t, v]) => `<span>${t}<i>${v}</i></span>`).join('')}</div>
       <ul class="rlist"><li><b>Tries</b><span>Every extra try costs the same.</span></li><li><b>Time</b><span>Your target time or faster is 100. Twice as long is 50.</span></li><li><b>Golf</b><span>Even par is 50, and each stroke under or over moves it 15.</span></li><li><b>Points</b><span>Your share of the most you could get.</span></li><li><b>Missed</b><span>A little credit for progress, always less than the worst solve.</span></li></ul>`)}
     ${sec('Scores learn from other players', `<p>Once 10 or more other players have played a game in the last 30 days, your score also reflects how your result ranks against theirs, where the middle result is 50. At 50 or more players, it's purely how you rank.</p><p>So an easy day doesn't hand everyone 100, and every game gets fairer as more people play.</p>`)}
-    ${sec('When a game counts', `<p>${when}</p><p>Each day's puzzle counts on its own, so a game only you play earns nothing and doesn't raise anyone's maximum.</p>`)}
+    ${sec('When a game counts', `<p>${when}</p><p>Each day's puzzle counts on its own, so a game only you play earns nothing and doesn't raise anyone's maximum.</p><p>Everyone who plays the same puzzle is compared on the same day, wherever they live. Some games switch to the next puzzle in the evening in the US, so a result can count on the puzzle's day rather than yours. If you log the same puzzle twice, the first one counts.</p>`)}
     ${sec('Friends, groups and Global', `<ul class="rlist">${who.map(([k, t, d]) => `<li${k === sc ? ' class="on"' : ''}><b>${t}</b><span>${d}</span></li>`).join('')}</ul>`)}
     ${sec('Only real results count', `<p>Only results pasted from the game's Share button count, and only for that day's puzzle. You can't type a score in, and friends can see what you pasted.</p>`)}
     </div>`;
@@ -2093,15 +2099,15 @@ function renderCounts(H, ids, half){
 let lbRows = {};
 // A player's head-to-heads are only built when you open them, so big groups stay fast.
 function detailHtml(r){
-  const ents = r.ents.slice().sort((a,b) => b.x.puzzle_date.localeCompare(a.x.puzzle_date)), names = ids => esc(listNames(ids));
+  const ents = r.ents.slice().sort((a,b) => bday(b.x).localeCompare(bday(a.x))), names = ids => esc(listNames(ids));
   const flags = x => `${isLate(x) ? '<span class="flag">logged late</span>' : ''}${x.edited_at ? '<span class="flag">edited</span>' : ''}`;
   const grpWord = S.group === 'friends' ? 'your friends' : 'the group';
   const waitWhy = s => `counts as soon as ${allMode() ? `everyone in ${grpWord} plays` : s.left > 1 ? `${s.left} more of ${grpWord} play` : real1(s) ? `someone else in ${grpWord} plays` : `one more of ${grpWord} plays`} it today`, real1 = s => s.left === needPlayers([]) - 1;
-  const why = { alone:`nobody else in ${grpWord} played it that day`, few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count', day:'looks like a practice, unlimited or older puzzle: only that day\'s daily puzzle counts' };
+  const why = { alone:`nobody else in ${grpWord} played it that day`, few:allMode() ? 'not everyone in the group played it that day' : 'not enough players that day', played:'"just played" has no score to compare', typed:'typed in or not that day\'s puzzle: only results pasted from the game count', repeat:'the same puzzle was logged twice: the first one counts', day:'looks like a practice, unlimited or older puzzle: only that day\'s daily puzzle counts' };
   const waiting = (r.solo.some(o => o.why === 'waiting') ? `<p class="lbhead" style="margin-left:0">Today, waiting for others</p>` + r.solo.filter(o => o.why === 'waiting').map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(waitWhy(s))}</p></div>`).join('')
     + (r.id === S.me?.id && chal ? `<button type="button" class="pri big wide" data-challenge style="margin:12px 0 4px">${esc(chalLabel())}</button>` : '') : '');
-  return waiting + (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(e.x.puzzle_date))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!+e.x.points ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(+e.x.points || 0)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
-    + (r.missed?.length ? `<p class="lbhead" style="margin-left:0">Counted, not played (0 points)</p>` + r.missed.slice().sort((a,b) => b.day.localeCompare(a.day)).map(s => `<div class="ent"><div class="l1"><b>${esc(defFor(s.gid, s.name).name)}</b><span class="note">${esc(dayLabel(s.day))}</span><span class="h2p zero">+0</span></div><p class="vs">${s.who.size} of you played it that day${r.solo.some(o => o.x.game_id === s.gid && o.x.puzzle_date === s.day) ? ', but this result had no score to compare' : ''}</p></div>`).join('') : '')
+  return waiting + (ents.length ? ents.map(e => `<div class="ent"><div class="l1"><b>${esc(e.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(bday(e.x)))}</span><button type="button" class="link" data-why="${esc(e.x.game_id)}|${esc(e.x.puzzle_date)}|${esc(r.id)}">${esc(e.x.detail || '')} · score ${e.x.points}</button>${flags(e.x)}<span class="h2p${!+e.x.points ? ' zero' : !e.lost.length && !e.tied.length ? ' win' : ''}">+${fmtP(+e.x.points || 0)}</span></div><p class="vs">${[e.beat.length ? `Beat ${names(e.beat)}` : '', e.tied.length ? `Tied with ${names(e.tied)}` : '', e.lost.length ? `Behind ${names(e.lost)}` : ''].filter(Boolean).join(' · ')}</p>${e.x.raw ? `<pre>${esc(e.x.raw)}</pre>` : ''}</div>`).join('') : `<p class="note">No shared games ${S.period === 1 ? 'today yet' : 'in this period'}.</p>`)
+    + (r.missed?.length ? `<p class="lbhead" style="margin-left:0">Counted, not played (0 points)</p>` + r.missed.slice().sort((a,b) => b.day.localeCompare(a.day)).map(s => `<div class="ent"><div class="l1"><b>${esc(defFor(s.gid, s.name).name)}</b><span class="note">${esc(dayLabel(s.day))}</span><span class="h2p zero">+0</span></div><p class="vs">${s.who.size} of you played it that day${r.solo.some(o => o.x.game_id === s.gid && bday(o.x) === s.day) ? ', but this result had no score to compare' : ''}</p></div>`).join('') : '')
     + (r.solo.some(o => o.why !== 'waiting') ? `<p class="lbhead" style="margin-left:0">Didn't count</p>` + r.solo.filter(o => o.why !== 'waiting').sort((a,b) => b.x.puzzle_date.localeCompare(a.x.puzzle_date)).map(s => `<div class="ent"><div class="l1"><b>${esc(s.x.game_name || 'Game')}</b><span class="note">${esc(dayLabel(s.x.puzzle_date))} · ${esc(s.x.detail || '')}</span></div><p class="vs">${esc(why[s.why])}</p></div>`).join('') : '');
 }
 function openPlayer(id){
@@ -2119,7 +2125,7 @@ function renderRecap(){
   const y = daysAgo(1), ids = S.members[S.group] || [], g = S.groups.find(x => x.id === S.group);
   if (!g || ids.length < 2) { $('#recap').innerHTML = ''; recapText = ''; return; }
   const H = headToHead(ids, y, '', y), per = ids.map(id => H.per[id]).filter(p => p.n).sort((a,b) => b.tot - a.tot || b.wins - a.wins);
-  const xs = S.scores.filter(x => x.puzzle_date === y && ids.includes(x.user_id) && x.detail !== 'played' && official(x));
+  const xs = S.scores.filter(x => bday(x) === y && ids.includes(x.user_id) && x.detail !== 'played' && official(x));
   if (!per.length) { $('#recap').innerHTML = ''; recapText = ''; return; }
   const cap = s => s[0].toUpperCase() + s.slice(1), top = per[0], best = xs.slice().sort((a,b) => b.points - a.points)[0];
   const played = new Set(xs.map(x => x.user_id)).size;
