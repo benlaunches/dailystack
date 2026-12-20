@@ -1736,20 +1736,26 @@ function openStack(){
   const todo = stackTodo(), blocked = []; let opened = 0;
   for (const d of todo) {
     let w = null; try { w = window.open(d.url, '_blank'); } catch(x) {}
-    if (w) { try { w.opener = null; } catch(x) {} opened++; } else blocked.push(d);
+    // Blocked pop-ups come back as null in most browsers, but some hand back a window that is already closed.
+    let shut = !w; try { shut = shut || w.closed || typeof w.closed === 'undefined'; } catch(x) {}
+    if (!shut) { try { w.opener = null; } catch(x) {} opened++; } else blocked.push(d);
   }
-  if (!blocked.length) { if (opened) toast(`Opened ${opened} game${opened === 1 ? '' : 's'} in new tabs. Come back here to log them.`); return; }
-  popupHelp(opened, blocked);
+  if (blocked.length) return popupHelp(opened, blocked);
+  // The new tabs take the focus, so a toast would be gone before anyone sees it. Leave a banner instead, with a way
+  // to get the pop-up help in case the browser quietly opened fewer tabs than it said.
+  $('#banner').innerHTML = `<div class="banner pophelp" role="status"><div><b>Opened ${opened} game${opened === 1 ? '' : 's'} in new tabs.</b> Come back here to log each one. <button type="button" class="link" id="popFew">Only one tab opened?</button></div><button type="button" class="ghost" id="popX">Close</button></div>`;
+  $('#popX').addEventListener('click', () => { $('#banner').innerHTML = ''; });
+  $('#popFew').addEventListener('click', () => popupHelp(1, todo.slice(1), true));
 }
 // Browsers let one click open one new tab unless pop-ups are allowed for the site. Say how to allow them,
 // and list the games that didn't open so each is still one click away.
-function popupHelp(opened, blocked){
+function popupHelp(opened, blocked, asked){
   const ua = navigator.userAgent, host = location.host || 'dailygamestack.com';
   const how = /Firefox\//.test(ua) ? `Click <b>Options</b> in the bar at the top of this page, then <b>Allow pop-ups for ${esc(host)}</b>.`
     : /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua) ? `In the menu bar choose <b>Safari › Settings for ${esc(host)}…</b> and set <b>Pop-up Windows</b> to <b>Allow</b>.`
     : `Click the blocked pop-up icon at the right end of the address bar, choose <b>Always allow pop-ups and redirects</b> from ${esc(host)}, then <b>Done</b>.`;
   const chips = blocked.map(d => `<a class="hnext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon(d.name, d.url, d.shade || d.color, '', d.image || '')}<span>${esc(d.name)}</span><span class="sr">, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`).join('');
-  $('#banner').innerHTML = `<div class="banner pophelp" role="alert"><div><b>Your browser only let ${opened ? opened : 'no'} game${opened === 1 ? '' : 's'} open.</b> To open your whole stack with one click, allow pop-ups for this site once. ${how} Then press <b>Open your stack</b> again.</div>
+  $('#banner').innerHTML = `<div class="banner pophelp" role="alert"><div><b>${asked ? 'Your browser is blocking the other tabs.' : `Your browser only let ${opened ? opened : 'no'} game${opened === 1 ? '' : 's'} open.`}</b> To open your whole stack with one click, allow pop-ups for this site once. ${how} Then press <b>Open your stack</b> again.</div>
     <div class="popl"><span class="note">Or open the rest one by one:</span>${chips}</div><button type="button" class="ghost" id="popX">Close</button></div>`;
   $('#popX').addEventListener('click', () => { $('#banner').innerHTML = ''; });
   $('#banner').querySelector('.popl').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; setTimeout(() => { a.remove(); if (!$('#banner .popl a')) $('#banner').innerHTML = ''; }, 0); });
