@@ -361,6 +361,23 @@ const PRESETS = [
     read:t => { const m = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*[×x]\s*score/i); if (!m) return null; const v = Math.min(1000, Math.max(1, num(m[1]))), p = clamp(Math.round(100 * (1 - Math.log10(v) / 3)), 0, 100);
       return { points:p, detail:`${m[1]}× off`, work:`100 × (1 − log10(${m[1]}) ÷ 3) = ${p}`, cmp:-v, kind:'read:fermi' }; },
     how:'your day\'s score is how many times off your guesses were (1× = perfect). On the game\'s own scale: 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0' },
+  // Puzzorium (puzzorium.com): four daily games added from player report #11 (Dec 21). No share text seen yet, so these read
+  // the time in the paste, with each hint or mistake adding 0:30 (the games count both on screen). Yearspan has no clock:
+  // fewer hints is better (its own page says every hint counts in your score).
+  ...[['submarine-spotter','Submarine Spotter','#1e3a8a','logic battleship submarines sonar grid',/\b(?:Submarine|Sub)\s*Spotter\b/i,120],
+      ['campsite','Campsite','#15803d','logic tents trees grid',/\bCampsite\b/i,90],
+      ['first-to-last','First to Last','#7e22ce','logic order clues people',/\bFirst\s*to\s*Last\b/i,90]].map(([slug, name, color, tags, detect, n]) => ({
+    id:'site:puzzorium.com/' + slug, color, name, url:`https://puzzorium.com/${slug}/`, tags:'puzzorium ' + tags, scoring:{ type:'time', n }, detect,
+    read:t => { const m = t.match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/m); if (!m) return null; const sec = (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]);
+      const cnt = re => +((t.match(re) || [])[1] || 0), h = cnt(/(\d+)\s*hints?\b/i) || cnt(/💡\s*(\d+)/u), x = cnt(/(\d+)\s*mistakes?\b/i) || cnt(/❌\s*(\d+)/u);
+      const v = sec + 30 * (h + x), p = v <= n ? 100 : Math.max(1, Math.round(100 * n / v)), extra = [h && `${h} hint${h === 1 ? '' : 's'}`, x && `${x} mistake${x === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+      return { points:p, detail:fmtT(sec) + (extra ? ` + ${extra}` : ''), work:`${fmtT(sec)}${h + x ? ` + ${h + x} × 0:30 = ${fmtT(v)}` : ''}${v <= n ? ` is at or under the ${fmtT(n)} target = 100` : `: ${n}s target ÷ ${v}s × 100 = ${p}`}`, cmp:-v, kind:'read:puzzorium' }; },
+    how:`time, with each hint or mistake adding 0:30: ${fmtT(n)} or faster = 100, ${fmtT(n * 2)} = 50` })),
+  { id:'site:puzzorium.com/yearspan', color:'#b45309', name:'Yearspan', url:'https://puzzorium.com/yearspan/', tags:'puzzorium history order events years', scoring:{ type:'done' }, detect:/\bYear\s*span\b/i,
+    read:t => { if (/\b(?:not solved|failed|gave up)\b|❌/i.test(t)) return { points:10, detail:'not solved', work:'not solved = 10', cmp:-99, kind:'read:yearspan' };
+      const m = t.match(/(\d+)\s*hints?\b/i) || t.match(/💡\s*(\d+)/u) || (/\bno hints\b/i.test(t) ? [0, '0'] : null); if (!m) return null;
+      const h = +m[1], p = Math.max(25, 100 - 15 * h); return { points:p, detail:h ? `${h} hint${h === 1 ? '' : 's'}` : 'no hints', work:`100 − 15 × ${h} hint${h === 1 ? '' : 's'} = ${p}${p === 25 && h ? ' (lowest for a solve: 25)' : ''}`, cmp:-h, kind:'read:yearspan' }; },
+    how:'put 6 events in order; fewer hints is better: no hints = 100, each hint −15, lowest solve 25, not solved 10' },
   // Stars (Inkwell Games): a star-battle logic puzzle. Share, from the game's own code: "Inkwell Games - Stars /
   // Monday, December 14 / ⭐ 4:32 🎯 a perfect game" (or "💡 2 hints/checks"). Scored on time; each hint or check adds
   // 30 seconds. Target 2:00, so 4:00 = 50.

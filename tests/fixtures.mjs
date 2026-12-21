@@ -83,6 +83,11 @@ export const RESULTS = [
   { game:'site:spotle.io', src:'made', text:'Spotle #812🎧\n⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜\n\nspotle.io', points:0, detail:'X/10', detect:true },
   { game:'site:wonderhop.io', src:'made', text:'Wonderhop Abyss\n523 pts', points:75, detail:'523/700', detect:true },
   { game:'site:doomscrillionguide.com', src:'made', text:'Doom Scroll Krillion\n612 pts', points:87, detail:'612/700', detect:true },
+  // Dec 21: Puzzorium's four games (player report #11). No real shares seen yet.
+  { game:'site:puzzorium.com/submarine-spotter', src:'made', text:'Submarine Spotter · Medium\nFound 5/5 in 2:10\n1 hint · 0 mistakes', points:75, detail:'2:10 + 1 hint', detect:true },
+  { game:'site:puzzorium.com/campsite', src:'made', text:'Campsite\n1:15', points:100, detail:'1:15', detect:true },
+  { game:'site:puzzorium.com/first-to-last', src:'made', text:'First to Last\n3:00\n💡 2', points:38, detail:'3:00 + 2 hints', detect:true },
+  { game:'site:puzzorium.com/yearspan', src:'made', text:'Yearspan\nSolved with 2 hints', points:70, detail:'2 hints', detect:true },
   // ---- library games (scored by their library rule) ----
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 265 pts\n🟥🟥🟨🟨🟫🟩🟫', points:38, detail:'265/700' },
   { game:'site:kegillion.io', rule:{ type:'points', n:700 }, src:'real', text:'Kegillion #36: 150 pts\n🟫🟫🟩🟫🟥🟫🟫', points:21 },
