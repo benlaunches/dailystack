@@ -378,8 +378,6 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .gpic.sm{width:44px;height:44px;border-radius:13px;font-size:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.14)}
 .chk{position:absolute;left:calc(50% - 48px);top:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:var(--good);color:var(--on);display:grid;place-items:center;font:800 14px/1 var(--font);box-shadow:0 0 0 3px var(--surf);z-index:1}
 .tb{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
-.tile.drag{opacity:.4}
-.tile.over{outline:2px dashed var(--ink);outline-offset:2px}
 .th{display:flex;align-items:center;justify-content:space-between;margin:-2px -8px 4px 0}
 .badge{position:relative;width:40px;height:40px;border-radius:12px;background:var(--gc);color:#fff;display:grid;place-items:center;font:800 20px/1 var(--font);flex:none;overflow:hidden}
 .badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:6px;opacity:0}
@@ -399,6 +397,22 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .addtile{grid-column:1/-1;min-height:52px;border:2px dashed var(--ghost);background:none;border-radius:16px;min-height:52px;color:var(--mut);gap:8px;font-size:var(--t2)}
 .addtile b{font-size:20px;font-weight:500;line-height:1}
 .addtile:hover{background:var(--surf);color:var(--ink)}
+/* two sections on Games: daily stack and other games; tiles drag between them */
+.zh{align-items:flex-end}.zh h2+.note{margin:2px 0 0;font-size:var(--t2)}
+#moreHead{margin-top:32px}
+.thint{display:none}@media(pointer:coarse){.dhint{display:none}.thint{display:inline}}
+.zone{min-height:64px;border-radius:calc(var(--r) + 6px);transition:background .15s,box-shadow .15s}
+.zone.into{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 5%,transparent)}
+.dropzone{grid-column:1/-1;display:grid;place-items:center;min-height:96px;padding:16px;border:2px dashed var(--ghost);border-radius:16px;color:var(--mut);font-size:var(--t2);text-align:center}
+.zone:has(.tile) .dropzone{display:none}
+.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile img,.tile a{-webkit-user-drag:none}
+@media(hover:hover) and (pointer:fine){.tile{cursor:grab}.tile :is(a,button){cursor:pointer}}
+.tile.drag{background:none!important;box-shadow:none!important;outline:2px dashed var(--ghost);outline-offset:-2px;transform:none!important}
+.tile.drag>*{visibility:hidden}
+.ghosttile{position:fixed;z-index:20;pointer-events:none;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.25);transition:none;will-change:transform}
+body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .banner{background:var(--hiBg);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:var(--t2)}
 .nudban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;font-size:var(--t2);border-left:4px solid var(--gc,var(--glow))}.nudban .nwave{font-size:24px;line-height:1}
 .nudban .nt{flex:1 1 200px;min-width:0}.nudban .nt small{display:block;color:var(--mut)}.nudban .acts2{display:flex;gap:8px;margin-left:auto}
@@ -910,9 +924,9 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg><span id="siteName">Daily Game Stack</span></h1>
   <nav class="railnav" aria-label="Pages">
     <a href="#games" data-nav="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Games</a>
+    <a href="#groups" data-nav="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M6.5 20c.7-3.4 2.8-5.4 5.5-5.4s4.8 2 5.5 5.4"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 18.5c.4-2.3 1.6-3.7 3.4-3.9"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 18.5c-.4-2.3-1.6-3.7-3.4-3.9"/></svg>Groups</a>
     <a href="#leaderboard" data-nav="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg>Leaderboard</a>
     <a href="#friends" data-nav="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg>Friends<span class="nbadge" data-reqn hidden></span></a>
-    <a href="#groups" data-nav="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M6.5 20c.7-3.4 2.8-5.4 5.5-5.4s4.8 2 5.5 5.4"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 18.5c.4-2.3 1.6-3.7 3.4-3.9"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 18.5c-.4-2.3-1.6-3.7-3.4-3.9"/></svg>Groups</a>
     <a href="#me" data-nav="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
   </nav>
   <div class="who" id="who"></div>
@@ -931,8 +945,10 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   </div>
   <section class="sec" id="games" aria-labelledby="gamesHead">
     <div id="banner"></div>
-    <div class="sech"><h2 id="gamesHead">Your games</h2><button type="button" id="addBtn" class="ghost" hidden>+ Add game</button></div>
-    <div class="tiles" id="tiles"></div>
+    <div class="sech zh"><div><h2 id="gamesHead">Your daily stack</h2><p class="note">Opens with Open your stack and counts toward Today.</p></div><button type="button" id="addBtn" class="ghost" hidden>+ Add game</button></div>
+    <div class="tiles zone" id="tiles" data-zone="stack" aria-labelledby="gamesHead"></div>
+    <div class="sech zh" id="moreHead"><div><h2 id="moreH">Your other games</h2><p class="note">Added, but not in your daily stack. <span class="dhint">Drag a game between the two to move it.</span><span class="thint">Press and hold a game, then drag it to move it.</span></p></div></div>
+    <div class="tiles zone" id="tilesMore" data-zone="more" aria-labelledby="moreH"></div>
   </section>
   <section class="sec" id="featSec" aria-label="Featured game" hidden><div class="card ad featad" id="featSlot" data-spot="games"></div></section>
   <section class="sec about" id="about" aria-labelledby="aboutH">
@@ -1034,7 +1050,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <footer class="foot" id="foot"></footer>
 </div></div>
 <button type="button" class="pri big fab" id="logAny" hidden>Log a result</button>
-<nav class="tabbar" id="tabbar" aria-label="Pages" hidden><button type="button" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Games</span></button><button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg><span>Leaderboard</span></button><button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg><span>Friends</span><span class="nbadge" data-reqn hidden></span></button><button type="button" data-tab="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M6.5 20c.7-3.4 2.8-5.4 5.5-5.4s4.8 2 5.5 5.4"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 18.5c.4-2.3 1.6-3.7 3.4-3.9"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 18.5c-.4-2.3-1.6-3.7-3.4-3.9"/></svg><span>Groups</span></button><button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Pages" hidden><button type="button" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Games</span></button><button type="button" data-tab="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M6.5 20c.7-3.4 2.8-5.4 5.5-5.4s4.8 2 5.5 5.4"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 18.5c.4-2.3 1.6-3.7 3.4-3.9"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 18.5c-.4-2.3-1.6-3.7-3.4-3.9"/></svg><span>Groups</span></button><button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg><span>Leaderboard</span></button><button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg><span>Friends</span><span class="nbadge" data-reqn hidden></span></button><button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button></nav>
 
 <dialog id="dPaste" aria-labelledby="pasteH"><form id="fPaste">
   <div class="dh"><h2 id="pasteH">Log a result</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
@@ -1075,9 +1091,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p class="note" style="margin:6px 0 0">Leave empty to use the game's own icon.</p>
   <label>Color</label><div class="sw" id="tColors"></div>
   <div id="tRuleWrap"></div>
+  <label>Daily stack</label>
+  <p class="note" id="tStackNote" style="margin:0 0 8px"></p>
+  <button type="button" class="wide" id="tStack"></button>
   <label>Position</label>
   <div class="inline"><button type="button" id="tUp">↑ Earlier</button><button type="button" id="tDown">↓ Later</button></div>
-  <p class="note">On a computer you can also drag tiles to reorder them.</p>
+  <p class="note">You can also drag tiles to reorder them or move them in and out of your daily stack. On a phone, press and hold a tile first.</p>
   <hr>
   <p class="note" style="margin:0">Archiving hides the tile but keeps every score. Restore it any time from Add game.</p>
   <div class="err" id="tErr"></div>
@@ -1335,7 +1354,7 @@ const featOn = !!(FEAT.enabled && FEAT.name && safeUrl(FEAT.url) && (FEAT.sold |
 const featId = featOn ? 'site:' + hostOf(FEAT.url) : null;
 const presetById = id => PRESETS.find(p => p.id === id) || (featOn && id === featId ? { id:featId, color:PRESETS.find(p => catKey(p.url) === catKey(FEAT.url))?.color, name:FEAT.name, url:FEAT.url, scoring:FEAT.scoring || { type:'done' }, tags:'', image:FEAT.image } : null);
 
-// A tile is { game_id, name, url, scoring, color, image, archived }. Presets fill in what a tile leaves out.
+// A tile is { game_id, name, url, scoring, color, image, archived, in_stack }. Presets fill in what a tile leaves out.
 function gameDef(g){
   g = g || {};
   const p = presetById(g.game_id) || {};
@@ -1354,6 +1373,13 @@ const detectPreset = t => PRESETS.find(p => p.detect && p.detect.test(t));
 const UNREAD_WORK = "We couldn't read a score from this yet, so it's saved as played (50) for now. It's scored automatically once we learn this game's format.";
 const unreadResult = () => ({ points:50, detail:'played', work:UNREAD_WORK, cmp:null, kind:null, unread:true });
 const active = () => S.games.filter(g => !g.archived);
+// Your daily stack: the games Open your stack opens and Today counts. Your other games are still yours (tiles, scores,
+// leaderboards), they just sit outside the stack. New games join the stack. Dec 21, Ben: drag games between the two.
+const inStack = g => g.in_stack !== false;
+const stackGames = () => active().filter(inStack);
+const moreGames = () => active().filter(g => !inStack(g));
+// Until db/stack-v19.sql (the in_stack column) is run on a database, who's out of the stack is kept on this device.
+const offKey = () => 'dgd_offstack_' + (S.me?.id || 'demo');
 // Scoring is set centrally, the same for everyone: built-in games by the site, other games by the shared library.
 // A rule left on a built-in game's tile from before (when players could pick their own) is dropped.
 const lockRules = gs => { gs.forEach(g => { if (presetById(g.game_id) && g.scoring) g.scoring = null; }); return gs; };
@@ -1446,12 +1472,19 @@ const API = {
     S.pics = { [user.id]:okPic(p?.avatar) };
     const { data:g, error:ge } = await sb.from('user_games').select('*').eq('user_id', user.id).order('position'); if (ge) throw ge;
     S.games = lockRules(g || []);
+    S.stackCol = S.games.length ? S.games.some(x => 'in_stack' in x) : null;
+    if (S.stackCol === false) { const off = new Set(store.get(offKey(), [])); S.games.forEach(x => { x.in_stack = !off.has(x.game_id); }); }
   },
   async saveGames(){
     S.games.forEach((g,i) => g.position = i);
     if (!LIVE) { Demo.d.games = S.games; Demo.save(); return; }
     if (!S.me || !S.games.length) return;
-    const { error } = await sb.from('user_games').upsert(S.games.map(g => ({ user_id:S.me.id, game_id:g.game_id, name:g.name || null, url:(u => u && u.length <= 500 ? u : null)(safeUrl(g.url)), scoring:g.scoring || null, color:g.color || null, image:httpsImg(g.image) || null, archived:!!g.archived, position:g.position })));
+    const rows = col => S.games.map(g => ({ user_id:S.me.id, game_id:g.game_id, name:g.name || null, url:(u => u && u.length <= 500 ? u : null)(safeUrl(g.url)), scoring:g.scoring || null, color:g.color || null, image:httpsImg(g.image) || null, archived:!!g.archived, position:g.position, ...(col ? { in_stack:inStack(g) } : {}) }));
+    let { error } = await sb.from('user_games').upsert(rows(S.stackCol !== false));
+    // Database without the in_stack column yet: save without it and keep the stack split on this device.
+    if (error && S.stackCol !== false && /in_stack|42703|PGRST204/.test(`${error.code} ${error.message}`)) { S.stackCol = false; ({ error } = await sb.from('user_games').upsert(rows(false))); }
+    else if (!error && S.stackCol == null) S.stackCol = true;
+    if (S.stackCol === false) store.set(offKey(), S.games.filter(g => !inStack(g)).map(g => g.game_id));
     if (error) toast(oops(error, "Couldn't save your games. Please try again."));
   },
   async loadBoard(){
@@ -1655,7 +1688,7 @@ function ringHtml(done, n, total){
 const SAMPLE = [{ d:{ id:'', shade:'#2563eb', name:'Mini' }, x:{ points:96 } }, { d:{ id:'', shade:'#7c3aed', name:'Connections' }, x:{ points:80 } }, { d:{ id:'', shade:'#15803d', name:'Wordle' }, x:{ points:72 } }];
 let shownTotal = null;
 function renderHero(){
-  const h = $('#hero'), t = today(), list = active(), signedOut = LIVE && !S.me;
+  const h = $('#hero'), t = today(), list = stackGames(), signedOut = LIVE && !S.me;
   for (const a of document.querySelectorAll('.about')) a.hidden = !(LIVE && !S.me && (S.ready || S.failed));
   if (document.body.dataset.page === 'games') document.title = LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack');
   h.classList.remove('full','mini'); $('#todayHead').hidden = !S.ready || (LIVE && !S.me) || !active().length; $('#todayDate').textContent = '· ' + new Date().toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' });
@@ -1664,6 +1697,13 @@ function renderHero(){
       ? `<div class="vis">${stackHtml([], [{ d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }])}</div><div class="welcome" role="alert"><h2 class="hw">Couldn't reach Daily Game Stack</h2><p class="hp">Check your connection and try again. Nothing you logged has been lost.</p><button type="button" class="pri big" id="retry">Try again</button></div>`
       : `<div class="vis"><div class="skel" style="width:88px;height:120px"></div></div><div class="welcome" role="status"><div class="skel" style="height:48px;width:55%;margin-bottom:12px"></div><p class="note" style="margin:0">Loading your games…</p></div>`;
     return;
+  }
+  if (!signedOut && !list.length && active().length) {
+    const total = myScores().filter(x => x.puzzle_date === t).reduce((a,x) => a + x.points, 0);
+    h.innerHTML = `<div class="vis">${stackHtml([], [{ d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }])}</div><div class="welcome"><h2 class="hw">Your daily stack is empty</h2>
+      <p class="hp">Drag games from <b>Your other games</b> up into <b>Your daily stack</b>. Those are the games <b>Open your stack</b> opens and Today counts.${total ? ` Score today so far: ${total}.` : ''}</p>
+      <button type="button" class="pri big" id="logHero"><span aria-hidden="true">+</span> Log a result</button></div>`;
+    shownTotal = null; return;
   }
   if (signedOut || !list.length) {
     const pops = POPULAR.map(presetById).filter(Boolean);
@@ -1723,7 +1763,7 @@ const stepMode = () => matchMedia('(pointer: coarse)').matches || navigator.stan
 const liveRun = () => { const r = store.get('dgd_run', null); return r && Date.now() - r.at < 3*3600e3 ? r : null; };
 // Games not played today that have a website, in stack order. During a phone run, ones already opened go last.
 function stackTodo(){
-  const t = today(), run = stepMode() && liveRun(), list = active().map(gameDef).filter(d => d.url && !myScore(d.id, t));
+  const t = today(), run = stepMode() && liveRun(), list = stackGames().map(gameDef).filter(d => d.url && !myScore(d.id, t));
   return run ? [...list.filter(d => !run.opened.includes(d.id)), ...list.filter(d => run.opened.includes(d.id))] : list;
 }
 function startRun(id){
@@ -1776,10 +1816,10 @@ function runBanner(p){
   return true;
 }
 function celebrate(d, r){
-  const left = active().filter(g => !myScore(g.game_id, today())).length;
+  const left = stackGames().filter(g => !myScore(g.game_id, today())).length, extra = !stackGames().some(g => g.game_id === d.id);
   const cheers = r.points >= 90 ? ['Brilliant','Superb','Top stuff'] : r.points >= 60 ? ['Nice one','Good going','Solid'] : ['Logged','Every point counts','On the board'];
-  toast(left ? `${cheers[Math.floor(Math.random()*cheers.length)]}! ${d.name} +${r.points}. ${left} to go.` : `Stack complete! ${d.name} +${r.points}.`);
-  if (!left && !reduced()) confetti();
+  toast(left || extra ? `${cheers[Math.floor(Math.random()*cheers.length)]}! ${d.name} +${r.points}.${left ? ` ${left} to go.` : ''}` : `Stack complete! ${d.name} +${r.points}.`);
+  if (!left && !extra && !reduced()) confetti();
   setTimeout(checkReturn, 0);
 }
 function confetti(){
@@ -1808,16 +1848,20 @@ const streak = () => streakInfo().streak;
 function renderTiles(){
   const list = active(), first = !S.ready || (LIVE && !S.me) || !list.length;
   $('#games').hidden = first; $('#cardSec').hidden = !S.ready || (LIVE && !S.me) || (!list.length && !myScores().length);
-  if (first) { $('#tiles').innerHTML = ''; return; }
+  if (first) { $('#tiles').innerHTML = $('#tilesMore').innerHTML = ''; return; }
   const t = today();
-  $('#tiles').innerHTML = list.map(g => {
+  const tile = g => {
     const d = gameDef(g), sc = myScore(d.id, t);
-    return `<div class="tile${sc ? ' done' : ''}${S.fresh === d.id && !reduced() ? ' pop' : ''}" draggable="true" data-id="${esc(d.id)}" style="--gc:${d.shade}">
+    return `<div class="tile${sc ? ' done' : ''}${S.fresh === d.id && !reduced() ? ' pop' : ''}" data-id="${esc(d.id)}" style="--gc:${d.shade}">
       <div class="pic">${gpic(d)}${sc ? '<span class="chk" aria-hidden="true">✓</span>' : ''}<button type="button" class="ghost more" data-edit="${esc(d.id)}" aria-label="Tile settings for ${esc(d.name)}">⋯</button></div>
       <div class="tb"><div><h3>${esc(d.name)}</h3><small>${esc(hostOf(d.url) || 'no website')}</small></div>
       ${sc ? `<button type="button" class="sc" data-why="${esc(d.id)}|${esc(t)}|me"><b>${sc.points}</b><span>${esc(sc.detail || '')}</span><span class="sr"> score today. See how it was scored</span></button>` : `<div class="sc none"><span>Not played yet</span></div>`}
       <div class="ta">${d.url ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : '<span></span>'}<button type="button" data-log="${esc(d.id)}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div></div></div>`;
-  }).join('') + `<button type="button" class="addtile" id="addTile"><b aria-hidden="true">+</b><span>Add a game</span><kbd class="kb" aria-hidden="true">A</kbd></button>`;
+  };
+  const drop = (z, txt) => `<div class="dropzone" data-drop="${z}"><span>${txt}</span></div>`;
+  const st = stackGames(), more = moreGames();
+  $('#tiles').innerHTML = st.map(tile).join('') + drop('stack', 'Your daily stack is empty. Drag games here.') + `<button type="button" class="addtile" id="addTile"><b aria-hidden="true">+</b><span>Add a game</span><kbd class="kb" aria-hidden="true">A</kbd></button>`;
+  $('#tilesMore').innerHTML = more.map(tile).join('') + drop('more', 'Drag a game here to keep it out of your daily stack. It stays in your games, and its scores still count.');
 }
 
 // ---------- Old or doctored results ----------
@@ -2377,9 +2421,9 @@ function renderAd(){
 }
 
 // ---------- Pages: Games (home), Leaderboard, Friends, Me. Phone and tablet: bottom tabs (plus a floating Log button
-// on phones). Computer: left rail, keyboard shortcuts L, A, O (open your stack), / and 1-4. Each page has its own address (#leaderboard…).
+// on phones). Computer: left rail, keyboard shortcuts L, A, O (open your stack), / and 1-5 (pages in tab order: Games, Groups, Leaderboard, Friends, Me). Each page has its own address (#leaderboard…).
 // Groups has its own page (#groups). A group's own page is #group/<id>, with that group's leaderboard; the Groups tab stays lit.
-const PAGES = { games:['#games','Games'], board:['#leaderboard','Leaderboard'], friends:['#friends','Friends'], groups:['#groups','Groups'], me:['#me','Me'], group:['#group','Group'] };
+const PAGES = { games:['#games','Games'], groups:['#groups','Groups'], board:['#leaderboard','Leaderboard'], friends:['#friends','Friends'], me:['#me','Me'], group:['#group','Group'] };
 const pageFromHash = () => { const m = location.hash.match(/^#group\/([\w-]{1,64})$/); if (m) { S.gview = m[1]; return 'group'; } return Object.keys(PAGES).find(k => k !== 'group' && PAGES[k][0] === location.hash) || 'games'; };
 function setPage(p, push){
   if (!PAGES[p] || (p === 'group' && !S.gview)) p = 'games';
@@ -2932,23 +2976,97 @@ function openAdd(){ if (LIVE && !S.me) return openAuth(); $('#q').value = ''; cl
 $('#addBtn').addEventListener('click', openAdd);
 
 // ---------- Tiles: play, log, edit, drag to reorder ----------
-$('#tiles').addEventListener('click', async e => {
+$('#games').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return;
   if (t.id === 'addTile') return openAdd();
   if (t.dataset.log) return openLog(t.dataset.log);
   if (t.dataset.edit) return openTile(t.dataset.edit);
   if (t.dataset.play) store.set('dgd_playing', { id:t.dataset.play, at:Date.now() });
 });
-let dragId = null;
-$('#tiles').addEventListener('dragstart', e => { const t = e.target.closest('.tile'); if (!t) return; dragId = t.dataset.id; t.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch(x) {} });
-$('#tiles').addEventListener('dragover', e => { const t = e.target.closest('.tile'); if (!t || !dragId) return; e.preventDefault(); document.querySelectorAll('.tile.over').forEach(x => x.classList.remove('over')); if (t.dataset.id !== dragId) t.classList.add('over'); });
-$('#tiles').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.tile.drag,.tile.over').forEach(x => x.classList.remove('drag','over')); });
-$('#tiles').addEventListener('drop', async e => {
-  const t = e.target.closest('.tile'); if (!t || !dragId || t.dataset.id === dragId) return; e.preventDefault();
-  const from = S.games.findIndex(g => g.game_id === dragId), [g] = S.games.splice(from, 1);
-  S.games.splice(S.games.findIndex(x => x.game_id === t.dataset.id) + (from <= S.games.findIndex(x => x.game_id === t.dataset.id) ? 1 : 0), 0, g);
-  dragId = null; await API.saveGames(); render();
+// ---------- Dragging tiles ----------
+// Drag a tile to reorder it, or between "Your daily stack" and "Your other games" to move it in or out of the stack.
+// Pointer events, so the same code works with a mouse (drag after a few pixels) and on phones (press and hold, then
+// drag; a quick swipe still scrolls the page). The tile itself moves through the grid as you go, a floating copy
+// follows the pointer, and the page scrolls when you get near the top or bottom.
+const Drag = { on:false };
+function setStack(order, flags){
+  const byId = new Map(S.games.map(g => [g.game_id, g]));
+  const moved = order.map(id => byId.get(id)).filter(Boolean);
+  moved.forEach(g => { g.in_stack = flags[g.game_id]; });
+  S.games = moved.concat(S.games.filter(g => !moved.includes(g)));
+}
+const zoneOrder = () => { const order = [], flags = {}; for (const z of document.querySelectorAll('#games .zone')) for (const t of z.querySelectorAll('.tile')) { order.push(t.dataset.id); flags[t.dataset.id] = z.dataset.zone === 'stack'; } return { order, flags }; };
+function dragPlace(x, y){
+  const el = document.elementFromPoint(x, y), D = Drag; if (!el) return;
+  const over = el.closest('#games .tile'), zone = el.closest('#games .zone');
+  if (over && over !== D.tile) {
+    const r = over.getBoundingClientRect(), after = Math.abs(y - (r.top + r.height/2)) > r.height/2 * .9 ? y > r.top + r.height/2 : x > r.left + r.width/2;
+    const ref = after ? over.nextSibling : over;
+    if (ref !== D.tile && D.tile.nextSibling !== ref) over.parentNode.insertBefore(D.tile, ref);
+  } else if (!over && zone && D.tile.parentNode !== zone) {
+    zone.insertBefore(D.tile, zone.querySelector('.dropzone,.addtile'));
+  } else if (!over && zone && el.closest('.dropzone,.addtile') && D.tile.nextSibling !== zone.querySelector('.dropzone,.addtile')) {
+    zone.insertBefore(D.tile, zone.querySelector('.dropzone,.addtile'));
+  }
+  document.querySelectorAll('#games .zone').forEach(z => z.classList.toggle('into', z === D.tile.parentNode && z.dataset.zone !== D.from));
+}
+function dragScroll(){
+  const D = Drag; if (!D.on) return;
+  const bot = innerWidth < 760 ? 150 : 0, edge = 70, y = D.y;
+  const v = y < edge ? -Math.ceil((edge - y) / 5) : y > innerHeight - bot - edge ? Math.ceil((y - (innerHeight - bot - edge)) / 5) : 0;
+  if (v) { scrollBy(0, Math.max(-24, Math.min(24, v))); dragPlace(D.x, D.y); }
+  D.raf = requestAnimationFrame(dragScroll);
+}
+function dragStart(){
+  const D = Drag, r = D.tile.getBoundingClientRect();
+  D.on = true; D.from = D.tile.parentNode.dataset.zone; D.before = { order:S.games.map(g => g.game_id), flags:Object.fromEntries(S.games.map(g => [g.game_id, inStack(g)])) };
+  D.dx = D.x0 - r.left; D.dy = D.y0 - r.top;
+  D.ghost = D.tile.cloneNode(true); D.ghost.classList.remove('pop'); D.ghost.classList.add('ghosttile'); D.ghost.setAttribute('aria-hidden', 'true');
+  Object.assign(D.ghost.style, { width:r.width + 'px', height:r.height + 'px', left:'0', top:'0', transform:`translate(${r.left}px,${r.top}px)` });
+  document.body.appendChild(D.ghost); D.tile.classList.add('drag'); document.body.classList.add('dragging');
+  try { navigator.vibrate?.(15); } catch(x) {}
+  D.raf = requestAnimationFrame(dragScroll);
+}
+function dragMove(x, y){ const D = Drag; D.x = x; D.y = y; D.ghost.style.transform = `translate(${x - D.dx}px,${y - D.dy}px) rotate(2deg) scale(1.03)`; dragPlace(x, y); }
+async function dragEnd(cancel){
+  const D = Drag; cancelAnimationFrame(D.raf); clearTimeout(D.timer); if (!D.on) { Drag.on = false; D.tile = null; return; }
+  D.on = false; D.ghost?.remove(); document.body.classList.remove('dragging'); D.tile.classList.remove('drag');
+  document.querySelectorAll('#games .zone.into').forEach(z => z.classList.remove('into'));
+  D.justDragged = true; setTimeout(() => { D.justDragged = false; }, 0);
+  const id = D.tile.dataset.id, to = D.tile.parentNode?.dataset.zone; D.tile = null;
+  if (cancel) return render();
+  const { order, flags } = zoneOrder(), before = D.before;
+  if (order.join() === before.order.filter(i => order.includes(i)).join() && order.every(i => flags[i] === before.flags[i])) return render();
+  setStack(order, flags); render(); await API.saveGames();
+  if (to && to !== D.from) {
+    const name = gameDef(S.games.find(g => g.game_id === id)).name;
+    toast(to === 'stack' ? `${name} added to your daily stack` : `${name} moved out of your daily stack`, 'Undo', async () => { setStack(before.order, before.flags); render(); await API.saveGames(); });
+  }
+}
+$('#games').addEventListener('dragstart', e => { if (e.target.closest?.('.tile')) e.preventDefault(); });
+$('#games').addEventListener('pointerdown', e => {
+  const tile = e.target.closest('.tile'); if (!tile || Drag.on || e.button > 0 || !e.isPrimary) return;
+  const touch = e.pointerType !== 'mouse';
+  Object.assign(Drag, { tile, pid:e.pointerId, touch, x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY });
+  clearTimeout(Drag.timer);
+  // Phones: hold still for a moment to pick the tile up, so a normal swipe scrolls.
+  if (touch) Drag.timer = setTimeout(() => { if (Drag.tile === tile && !Drag.on) { dragStart(); dragMove(Drag.x, Drag.y); } }, 320);
 });
+addEventListener('pointermove', e => {
+  const D = Drag; if (!D.tile || e.pointerId !== D.pid) return;
+  D.x = e.clientX; D.y = e.clientY;
+  const far = Math.hypot(e.clientX - D.x0, e.clientY - D.y0) > (D.touch ? 10 : 6);
+  if (!D.on) { if (!far) return; if (D.touch) { clearTimeout(D.timer); D.tile = null; return; } dragStart(); }
+  e.preventDefault(); dragMove(e.clientX, e.clientY);
+});
+// Once a tile is picked up on a phone, stop the page from scrolling under the finger.
+addEventListener('touchmove', e => { if (Drag.on) e.preventDefault(); }, { passive:false });
+addEventListener('pointerup', e => { if (Drag.tile && e.pointerId === Drag.pid) dragEnd(false); });
+addEventListener('pointercancel', e => { if (Drag.tile && e.pointerId === Drag.pid) dragEnd(!Drag.on); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && Drag.on) dragEnd(true); }, true);
+// The click that ends a drag shouldn't press Play or Log; and a long press shouldn't open the phone's menu.
+$('#games').addEventListener('click', e => { if (Drag.justDragged) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+$('#games').addEventListener('contextmenu', e => { if (Drag.on || (Drag.tile && Drag.touch)) e.preventDefault(); });
 
 let editG = null, editColor = null;
 function openTile(id){
@@ -2960,14 +3078,29 @@ function openTile(id){
   $('#tColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; editColor = b.dataset.c || null; $('#tColors').innerHTML = colorsHtml(); };
   const learning = !presetById(id) && editG.scoring?.learn;
   $('#tRuleWrap').innerHTML = `<label>How it's scored</label><p class="note" id="tRule" style="margin:0">${learning && d.sc.type === 'done' ? 'Still learning: your first pasted result sets it up.' : esc(d.how)}</p><p class="note" style="margin:6px 0 0">Scoring is the same for everyone, so it can't be changed here. Daily Game Stack sets and improves it from everyone's results. <button type="button" class="link" data-report="${esc(id)}">Think it's scored wrong? Tell us</button></p>`;
-  const idx = active().indexOf(editG); $('#tUp').disabled = idx <= 0; $('#tDown').disabled = idx >= active().length - 1;
+  tileStackUi();
   $('#dTile').showModal();
 }
-async function moveTile(dir){
-  const list = active(), i = list.indexOf(editG), other = list[i + dir]; if (!other) return;
-  const a = S.games.indexOf(editG), b = S.games.indexOf(other); [S.games[a], S.games[b]] = [S.games[b], S.games[a]];
-  await API.saveGames(); render(); const j = active().indexOf(editG); $('#tUp').disabled = j <= 0; $('#tDown').disabled = j >= active().length - 1;
+// Up/down moves a tile within its own section (daily stack or other games).
+const sectionOf = g => inStack(g) ? stackGames() : moreGames();
+function tileStackUi(){
+  const on = inStack(editG), list = sectionOf(editG), i = list.indexOf(editG);
+  $('#tUp').disabled = i <= 0; $('#tDown').disabled = i >= list.length - 1;
+  $('#tStackNote').textContent = on ? 'In your daily stack: opens with Open your stack and counts toward Today.' : 'In your other games: not part of your daily stack. Its scores still count on leaderboards.';
+  $('#tStack').textContent = on ? 'Move out of my daily stack' : 'Add to my daily stack';
 }
+async function moveTile(dir){
+  const list = sectionOf(editG), i = list.indexOf(editG), other = list[i + dir]; if (!other) return;
+  const a = S.games.indexOf(editG), b = S.games.indexOf(other); [S.games[a], S.games[b]] = [S.games[b], S.games[a]];
+  await API.saveGames(); render(); tileStackUi();
+}
+$('#tStack').addEventListener('click', async () => {
+  const g = editG, on = !inStack(g); g.in_stack = on;
+  // Joining a section puts it at the end of that section.
+  S.games.splice(S.games.indexOf(g), 1); const last = (on ? stackGames() : moreGames()).pop(); S.games.splice(last ? S.games.indexOf(last) + 1 : S.games.length, 0, g);
+  await API.saveGames(); render(); tileStackUi();
+  toast(on ? `${gameDef(g).name} added to your daily stack` : `${gameDef(g).name} moved out of your daily stack`);
+});
 $('#tUp').addEventListener('click', () => moveTile(-1));
 $('#tDown').addEventListener('click', () => moveTile(1));
 $('#tCancel').addEventListener('click', () => $('#dTile').close());
