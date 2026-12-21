@@ -35,6 +35,7 @@ create table if not exists public.user_games (
 -- (for projects created from an earlier version of this file)
 alter table public.user_games add column if not exists color text check (color is null or color ~ '^#[0-9a-fA-F]{6}$');
 alter table public.user_games add column if not exists archived boolean not null default false;
+alter table public.user_games add column if not exists in_stack boolean not null default true;  -- daily stack vs other games (stack-v19.sql)
 alter table public.user_games add column if not exists image text check (image is null or (image ~* '^https://' and char_length(image) <= 500));
 
 -- One score per user, game and puzzle day (the user's local date). points is normalized 0-100.
