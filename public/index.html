@@ -474,7 +474,25 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 @media(min-width:760px){@container (max-width:400px){.hm>.hrow.sp:last-child{flex-wrap:wrap;row-gap:12px}.hm>.hrow.sp:last-child>.hrow{flex:1 1 100%;flex-wrap:wrap}.hm .hopen,.hm .hnext{flex:1;justify-content:center}.hm .cta{min-width:0;flex:1 1 100%}}}
 .pophelp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.pophelp>div:first-child{line-height:1.45}
 .popl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.popl .hnext{background:var(--surf);font-weight:600}
-.runa{display:flex;gap:8px;flex-wrap:wrap}.pophelp #popX{grid-column:2;grid-row:1}
+.runa{display:flex;gap:8px;flex-wrap:wrap}
+.dpop{width:min(520px,calc(100vw - 32px));border-top:6px solid var(--hi,#ffc83d)}
+.dpop[open]{animation:popIn .28s cubic-bezier(.2,1.4,.4,1) both}@keyframes popIn{from{transform:scale(.9) translateY(12px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.dpop[open]{animation:none}.pspot{animation:none!important}}
+.pbadge{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffc83d;color:#1d1a14;font-weight:900;font-size:22px;flex-shrink:0}
+.plead{margin:4px 0 12px;line-height:1.45}
+.ppic{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--surf2);margin-bottom:14px}
+.pbar{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:var(--surf);font-size:var(--t2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--ghost)}
+.pbar.pmenu,.pbar.prow,.pbar.pyel{border-radius:10px;justify-content:space-between;padding:0 6px 0 12px}.pmenu b{color:var(--ink)}
+.pbar.pyel{background:#fff3c4;color:#4a3b00}
+.plock{font-size:12px}.pstar{color:var(--mut)}
+.pspot{margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--ink);box-shadow:0 0 0 3px #f26b4f;animation:pspot 1.4s ease-in-out infinite}
+.pspot.ptext{width:auto;padding:0 10px;font-weight:700;margin-left:0}
+.pspot svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes pspot{50%{box-shadow:0 0 0 6px color-mix(in srgb,#f26b4f 35%,transparent)}}
+.psteps{margin:0 0 4px;padding:0;list-style:none;counter-reset:ps;display:grid;gap:10px}
+.psteps li{counter-increment:ps;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;line-height:1.4}
+.psteps li::before{content:counter(ps);display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--ink);color:var(--surf);font-weight:800;font-size:14px}
+.dpop .popl{margin-top:14px}.dpop .popl .hnext{background:var(--surf2)}.pophelp #popX{grid-column:2;grid-row:1}
 .hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:900}
 .hero.mini .msg{display:none}
 .hero.mini{background:var(--surf)!important;color:var(--ink);border:0;grid-template-columns:1fr!important}
@@ -1114,6 +1132,12 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="acts" style="margin-top:8px;justify-content:center"><button type="button" class="ghost danger" id="logDel" hidden>Delete this score</button></div>
 </form></dialog>
 
+<dialog id="dPop" class="dpop" aria-labelledby="popH"><form method="dialog">
+  <div class="dh"><div class="dtitle"><span class="pbadge" aria-hidden="true">!</span><h2 id="popH">Allow pop-ups</h2></div><button value="close" class="x" aria-label="Close">✕</button></div>
+  <div id="popBody"></div>
+  <button type="button" class="pri big wide" id="popAgain" style="margin-top:16px">I've allowed pop-ups. Open my stack</button>
+  <div class="acts" style="margin-top:4px;justify-content:center"><button value="close" class="ghost">Not now</button></div>
+</form></dialog>
 <dialog id="dExplain" aria-labelledby="exTitle"><form method="dialog">
   <div class="dh"><h2 id="exTitle"></h2><button value="close" class="x" aria-label="Close">✕</button></div>
   <div id="exBody"></div>
@@ -1790,17 +1814,27 @@ function openStack(){
 // Browsers let one click open one new tab unless pop-ups are allowed for the site. Say how to allow them,
 // and list the games that didn't open so each is still one click away.
 function popupHelp(opened, blocked, asked){
-  const ua = navigator.userAgent, host = location.host || 'dailygamestack.com';
-  const how = /Firefox\//.test(ua) ? `Click <b>Options</b> in the bar at the top of this page, then <b>Allow pop-ups for ${esc(host)}</b>.`
-    : /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua) ? `In the menu bar choose <b>Safari › Settings for ${esc(host)}…</b> and set <b>Pop-up Windows</b> to <b>Allow</b>.`
-    : `Click the blocked pop-up icon at the right end of the address bar, choose <b>Always allow pop-ups and redirects</b> from ${esc(host)}, then <b>Done</b>.`;
+  const ua = navigator.userAgent, host = esc(location.host || 'dailygamestack.com');
+  const br = /Firefox\//.test(ua) ? 'firefox' : /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua) ? 'safari' : 'chrome';
+  const steps = {
+    chrome:[`Look at the <b>right end of the address bar</b> for the blocked pop-up icon.`, `Click it and choose <b>Always allow pop-ups and redirects from ${host}</b>.`, `Click <b>Done</b>, then press the button below.`],
+    safari:[`In the menu bar at the top of your screen, click <b>Safari</b>, then <b>Settings for ${host}…</b>`, `Set <b>Pop-up Windows</b> to <b>Allow</b>.`, `Press the button below.`],
+    firefox:[`Click <b>Options</b> in the yellow bar at the top of this page.`, `Choose <b>Allow pop-ups for ${host}</b>.`, `Press the button below.`]
+  }[br];
+  // A small picture of where to click, so it's found at a glance.
+  const pic = br === 'chrome' ? `<div class="ppic" aria-hidden="true"><span class="pbar"><span class="plock">🔒</span>${host}<span class="pspot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M15 13l4 4M19 13l-4 4"/></svg></span><span class="pstar">☆</span></span></div>`
+    : br === 'safari' ? `<div class="ppic" aria-hidden="true"><span class="pbar pmenu"><b>Safari</b><span class="pspot ptext">Settings for ${host}…</span></span><span class="pbar prow">Pop-up Windows<span class="pspot ptext">Allow ▾</span></span></div>`
+    : `<div class="ppic" aria-hidden="true"><span class="pbar pyel">Firefox prevented this site from opening pop-ups.<span class="pspot ptext">Options</span></span></div>`;
   const chips = blocked.map(d => `<a class="hnext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon(d.name, d.url, d.shade || d.color, '', d.image || '')}<span>${esc(d.name)}</span><span class="sr">, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`).join('');
-  $('#banner').innerHTML = `<div class="banner pophelp" role="alert"><div><b>${asked ? 'Your browser is blocking the other tabs.' : `Your browser only let ${opened ? opened : 'no'} game${opened === 1 ? '' : 's'} open.`}</b> To open your whole stack with one click, allow pop-ups for this site once. ${how} Then press <b>Open your stack</b> again.</div>
-    <div class="popl"><span class="note">Or open the rest one by one:</span>${chips}</div><button type="button" class="ghost" id="popX">Close</button></div>`;
-  $('#popX').addEventListener('click', () => { $('#banner').innerHTML = ''; });
-  $('#banner').querySelector('.popl').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; setTimeout(() => { a.remove(); if (!$('#banner .popl a')) $('#banner').innerHTML = ''; }, 0); });
-  if (!reduced()) $('#banner').scrollIntoView({ block:'nearest', behavior:'smooth' });
+  $('#banner').innerHTML = '';
+  $('#popH').textContent = asked ? 'Your browser is blocking your games' : `Only ${opened || 'no'} of ${opened + blocked.length} games opened`;
+  $('#popBody').innerHTML = `<p class="plead">Your browser blocks extra tabs until you say this site is allowed. Do this once and <b>Open your stack</b> opens every game in one click.</p>
+    ${pic}<ol class="psteps">${steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
+    ${chips ? `<div class="popl"><span class="note">Or open the rest one by one:</span>${chips}</div>` : ''}`;
+  $('#popBody').querySelector('.popl')?.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; setTimeout(() => { a.remove(); if (!$('#popBody .popl a')) $('#popBody .popl').remove(); }, 0); });
+  if (!$('#dPop').open) $('#dPop').showModal();
 }
+$('#popAgain').addEventListener('click', () => { $('#dPop').close(); openStack(); });
 // Phone run: back from a game, offer to log it and to open the next one.
 function runBanner(p){
   const run = stepMode() && liveRun(); if (!run) { store.set('dgd_run', null); return false; }
