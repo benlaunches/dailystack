@@ -1,4 +1,13 @@
 {
   "about": "Library games whose scoring was reviewed by hand (rules page checked) but that have no real result in fixtures.mjs yet. Key = the game's library key. If the library's rule later changes, the game is listed for review again. Prefer adding a real result to fixtures.mjs, or a preset to scoring.js, once one exists.",
-  "games": {}
+  "games": {
+    "ultimateroster.com": {
+      "name": "Ultimate Roster",
+      "rule": {
+        "type": "done"
+      },
+      "date": "2026-12-22",
+      "verdict": "fantasy football trivia; its site, Product Hunt page and app listings give no score or share format, so it stays 'played' (50) until a real paste shows one, then add a preset"
+    }
+  }
 }
