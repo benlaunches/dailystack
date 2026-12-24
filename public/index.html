@@ -613,7 +613,6 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .gr{flex-wrap:wrap}.gr .gb{display:flex;gap:8px;flex:none}.gr .gb button{min-width:84px}
 @media(max-width:759px){.gr .gb{width:100%}.gr .gb button{flex:1}}
 .crt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--surf2);color:var(--mut);font-size:11px;font-weight:700;vertical-align:2px}
-.lr>button.rm{min-width:84px}.lr>button.rm.sure{color:var(--red);border-color:var(--red)}
 .glob #recap,.glob #inviteBtn,.glob #chalBtn{display:none!important}
 div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{background:var(--hiBg)}
 .gme{font-size:var(--t1);text-align:center;margin:8px 0 0;color:var(--mut)}
@@ -853,6 +852,85 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 [data-look=pastel] .cta{min-width:260px}
 [data-look=pastel] .blk{border-radius:14px;color:color-mix(in srgb,var(--c) 65%,#000)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ---------- Motion ----------
+   Small transitions, each tied to something the person just did. Reduced motion switches all of them off (rule above). */
+/* Tab pill glide: one pill per tab group. The front edge moves first and the back edge catches up. */
+.seg.gl,.seg2.gl,.railnav.gl{position:relative}.gl>:not(.gp){position:relative;z-index:1}
+.gp{position:absolute;z-index:0;left:0;right:0;top:0;bottom:0;border-radius:999px;background:var(--surf);box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none;opacity:0}
+.gp.set{opacity:1}
+.gp.mv{--fast:.2s cubic-bezier(.3,.7,.3,1);--slow:.46s cubic-bezier(.3,.9,.3,1)}
+.gp.mv.fwd{transition:right var(--fast),bottom var(--fast),left var(--slow),top var(--slow)}
+.gp.mv.back{transition:left var(--fast),top var(--fast),right var(--slow),bottom var(--slow)}
+.gl.gl button.on,.gl.gl a.on{background:none;box-shadow:none}
+.railnav>.gp,.tabbar>.gp{background:var(--surf2);box-shadow:none;border-radius:12px}
+/* Skeleton handoff: a sheen sweeps over the grey shapes, and the last sweep wipes them away to show what loaded. */
+.sk{display:block;background:var(--surf2);border-radius:8px;flex:none}
+.skw{position:relative;--sheen:color-mix(in srgb,var(--surf) 75%,transparent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .skw{--sheen:rgba(255,255,255,.09)}}
+:root[data-theme=dark] .skw,:root[data-look=night] .skw{--sheen:rgba(255,255,255,.09)}
+.skw::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 42%,var(--sheen) 50%,transparent 58%) 100% 0/300% 100% no-repeat;animation:sweep 1.25s linear infinite}
+.tiles.skw::after{display:none}
+.skt{position:relative}.skw:not(.skov)>.skt::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 42%,var(--sheen) 50%,transparent 58%) 100% 0/300% 100% no-repeat;animation:sweep 1.25s linear infinite}
+.skt:nth-child(2n)::after{animation-delay:.12s!important}.skt:nth-child(3n)::after{animation-delay:.24s!important}
+@keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}
+.skhost{position:relative}
+.skov{position:absolute!important;z-index:2;margin:0!important;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(100deg,transparent 44%,#000 56%) 100% 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 44%,#000 56%) 100% 0/300% 100% no-repeat;animation:wipe .8s cubic-bezier(.45,.1,.4,1) both}
+.skov::after{animation:sweep .8s cubic-bezier(.45,.1,.4,1) both}
+@keyframes wipe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+#lbcard>.skov{background:var(--surf)}
+.skt{background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.skt .pic{background:color-mix(in srgb,var(--surf2) 45%,var(--surf))}.skt .pic .sk{width:64px;height:64px;border-radius:19px}
+.skw .podium .sk,.skw .podium .step{margin:0 auto}.skw .podium .step{width:100%;color:transparent;background:var(--surf2)}
+.skr{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px}
+/* Button to progress: the button thins into its own bar, fills, then comes back with a tick. Its box never changes size. */
+button.pb{position:relative;isolation:isolate;background:none;opacity:1;transition:color .15s;pointer-events:none}
+button.pb::before,button.pb::after{content:'';position:absolute;z-index:-1;left:0;border-radius:999px;transition:top .26s cubic-bezier(.3,.8,.3,1),bottom .26s cubic-bezier(.3,.8,.3,1),background-color .26s,width .3s ease-out}
+button.pb::before{top:0;bottom:0;width:100%;background:var(--acc)}
+button.pb::after{top:calc(50% - 5px);bottom:calc(50% - 5px);width:0;background:var(--acc);visibility:hidden}
+button.pb.go{color:transparent}
+button.pb.go::before{top:calc(50% - 5px);bottom:calc(50% - 5px);background:var(--surf2)}
+button.pb.go::after{width:var(--p,0%);visibility:visible}
+button.pb.ok::before{background:var(--good);transition:top .26s cubic-bezier(.3,.8,.3,1),bottom .26s cubic-bezier(.3,.8,.3,1)}button.pb.ok{color:var(--on)}
+/* Hold to confirm: the button fills while you hold it. Let go early and it drains back. */
+[data-hold]{position:relative;isolation:isolate;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-hold]::before{content:'';position:absolute;z-index:-1;inset:0;background:color-mix(in srgb,var(--red) 30%,transparent);transform:scaleX(0);transform-origin:0 50%;transition:transform .28s ease-out}
+[data-hold].holding::before{transform:none;transition:transform .9s linear}
+[data-hold].held{color:var(--surf)!important}[data-hold].held::before{transform:none;background:var(--red);transition:none}
+.lr>button[data-hold]{min-width:122px;padding:0 10px;white-space:nowrap}
+.lr>.link[data-hold]{border-radius:999px;text-align:center}
+.lr>button[data-hold]:is(.holding,.asked){color:var(--red)!important;text-decoration:none!important}
+#logDel{border-radius:999px;padding:0 20px}
+/* Origin-aware dialogs: they grow out of the button that opened them. */
+dialog.grow[open]{transform-origin:var(--ox) var(--oy);animation:grow .36s cubic-bezier(.2,1.08,.35,1) backwards}
+@keyframes grow{from{transform:scale(.12);opacity:0}45%{opacity:1}}
+dialog[open]::backdrop{animation:dim .25s ease-out}
+@keyframes dim{from{opacity:0}}
+/* Search expand: the magnifier unrolls into the field and slides to its left edge. */
+dialog[open] .searchbox input{animation:unroll .5s cubic-bezier(.3,.9,.3,1) .1s backwards}
+dialog[open] .searchbox svg{z-index:1;animation:aside .5s cubic-bezier(.3,.9,.3,1) .1s backwards}
+dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s backwards}
+@keyframes unroll{from{clip-path:inset(0 calc(50% - 24px) round 24px)}to{clip-path:inset(0 0 round 12px)}}
+@keyframes aside{from{left:calc(50% - 9px)}}
+/* Toggle squash: the knob stretches as it slides, leans on the far wall, then lands round. */
+.gtog input.go:disabled{opacity:1}
+.gtog input.go::after{animation:knobOff .42s ease-out}.gtog input.go:checked::after{animation:knobOn .42s ease-out}
+@keyframes knobOn{0%{transform:none;width:26px;height:26px;top:3px}38%{transform:translateX(4px);width:36px;height:21px;top:5.5px}66%{transform:translateX(21px);width:25px;height:28px;top:2px}84%{transform:translateX(18px);width:28px;height:25px;top:3.5px}100%{transform:translateX(20px);width:26px;height:26px;top:3px}}
+@keyframes knobOff{0%{transform:translateX(20px);width:26px;height:26px;top:3px}38%{transform:translateX(6px);width:36px;height:21px;top:5.5px}66%{transform:none;width:25px;height:28px;top:2px}84%{transform:none;width:28px;height:25px;top:3.5px}100%{transform:none;width:26px;height:26px;top:3px}}
+/* Magnetic button (mouse only): the button leans toward the pointer and its label leans a little further. */
+@media(hover:hover) and (pointer:fine){
+  .mag{transform:translate(var(--mx,0),var(--my,0));transition:transform .5s cubic-bezier(.3,1.7,.5,1),background-color .15s}
+  .mag:active{transform:translate(var(--mx,0),var(--my,0)) scale(.97)}
+  .mag .mlab{display:inline-flex;align-items:center;gap:8px;transform:translate(calc(var(--mx,0px)*.6),calc(var(--my,0px)*.6));transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+  .mag.near,.mag.near .mlab{transition:transform .12s ease-out,background-color .15s}}
+.mlab{display:inline-flex;align-items:center;gap:8px}
+/* Liquid star: when a new score lands, the star fills like a glass, sloshes, then settles. */
+.hsw{transform:translate(8px,-7px);transform-origin:12px 12px}
+.hstar.pour{overflow:visible;animation:starUp 1.7s ease-in-out}
+.hstar.pour .hsb{animation:starBase 1.7s linear}
+.hstar.pour .hsw{animation:pour 1.7s ease-in-out}
+@keyframes starUp{0%,100%{transform:none}18%,72%{transform:scale(1.4)}}
+@keyframes starBase{0%,92%{fill:var(--ghost)}}
+@keyframes pour{0%{transform:translate(0,20px)}32%{transform:translate(14px,7px) rotate(-14deg)}48%{transform:translate(3px,6px) rotate(12deg)}62%{transform:translate(12px,4px) rotate(-8deg)}76%{transform:translate(6px,2px) rotate(4deg)}100%{transform:translate(8px,-7px)}}
 /* About (signed-out visitors and search engines): plain text about the site, with links to the game pages. Hidden once signed in. */
 .about .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .about .steps li{padding:18px 20px}.about .steps b{display:block;margin-bottom:2px}
@@ -1129,7 +1207,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="prev" id="logPrev" aria-live="polite"></div>
   <div class="err" id="logErr"></div>
   <button class="pri big wide" id="logSave" style="margin-top:16px">Save score</button>
-  <div class="acts" style="margin-top:8px;justify-content:center"><button type="button" class="ghost danger" id="logDel" hidden>Delete this score</button></div>
+  <div class="acts" style="margin-top:8px;justify-content:center"><button type="button" class="ghost danger" id="logDel" data-hold hidden>Hold to delete this score</button></div>
 </form></dialog>
 
 <dialog id="dPop" class="dpop" aria-labelledby="popH"><form method="dialog">
@@ -1241,7 +1319,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <div class="dh"><h2 id="frH">Add friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
   <p class="note" style="margin:0 0 16px">Your friends list is your own. Send a request, and once they accept you're on each other's <b>Friends</b> leaderboard.</p>
   <label for="frQ">Find someone by username or name</label>
-  <input id="frQ" type="search" placeholder="Username or name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="search">
+  <div class="searchbox" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="frQ" type="search" placeholder="Username or name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="search"></div>
   <div id="frRes" aria-live="polite"></div>
   <p class="lsub" style="margin-top:24px">Or send your friend link</p>
   <button type="button" class="pri big wide" id="frShare" style="margin-top:12px">Share my friend link</button>
@@ -1362,6 +1440,106 @@ const gav = (g, cls='') => { const im = okGImg(g?.image); return `<span class="g
 // Game pictures: the game's own icon when we have one, otherwise a colored app-style picture with its first letter.
 const gpic = (d, cls='') => `<span class="gpic ${cls}" aria-hidden="true" style="--gc:${d.shade}"><span>${esc([...(d.name || '?')][0].toUpperCase())}</span>${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="imgNext(this)">` : ''}</span>`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Motion ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// Tab pill glide: a pill that follows whichever button in the group has the class "on".
+const glideBoxes = [...document.querySelectorAll('.seg,.seg2,.railnav,.tabbar')];
+function glide(box, animate){
+  const p = box._gp, on = box.querySelector(':scope>.on'); if (!on || !on.offsetWidth) { p.classList.remove('set'); return; }
+  const n = [on.offsetLeft, on.offsetTop, box.clientWidth - on.offsetLeft - on.offsetWidth, box.clientHeight - on.offsetTop - on.offsetHeight], o = p._at;
+  if (o && n.every((v, i) => v === o[i])) return;
+  p.classList.remove('mv', 'fwd', 'back');
+  if (animate && o && p.classList.contains('set')) p.classList.add('mv', n[0] > o[0] || n[1] > o[1] ? 'fwd' : 'back');
+  p._at = n; ['left','top','right','bottom'].forEach((k, i) => { p.style[k] = n[i] + 'px'; }); p.classList.add('set');
+}
+for (const box of glideBoxes) {
+  const p = document.createElement('span'); p.className = 'gp'; p.setAttribute('aria-hidden', 'true'); box.prepend(p); box._gp = p; box.classList.add('gl');
+  new MutationObserver(l => { if (l.some(m => m.target !== p)) glide(box, true); }).observe(box, { subtree:true, attributes:true, attributeFilter:['class'] }); // ignores the pill's own class changes, or it would loop
+  new ResizeObserver(() => glide(box, false)).observe(box);
+}
+// Skeleton handoff. drawSkel() fills an element with grey shapes. skelTake(), called just before the real content is
+// drawn, keeps a copy of them, and the function it returns lays that copy on top and wipes it away.
+function drawSkel(el, html){ el._skAt ||= performance.now(); el.classList.add('skw'); el.innerHTML = html; }
+function skelTake(el){
+  if (!el.classList.contains('skw')) return null;
+  const at = el._skAt, copy = el.cloneNode(true); el.classList.remove('skw');
+  return () => {
+    if (el.classList.contains('skw')) return; // still loading
+    el._skAt = 0; if (reduced() || performance.now() - at < 100 || !el.offsetWidth) return; // never flash shapes nobody saw
+    const host = el.parentElement; host.classList.add('skhost');
+    copy.removeAttribute('id'); copy.querySelectorAll('[id],[role]').forEach(x => { x.removeAttribute('id'); x.removeAttribute('role'); });
+    copy.classList.add('skov'); copy.setAttribute('aria-hidden', 'true');
+    Object.assign(copy.style, { left:el.offsetLeft + 'px', top:el.offsetTop + 'px', width:el.offsetWidth + 'px', height:el.offsetHeight + 'px' });
+    host.appendChild(copy); setTimeout(() => copy.remove(), 850);
+  };
+}
+const sk = (w, h, more = '') => `<span class="sk" style="width:${w};height:${h}px;${more}"></span>`;
+const skelHero = () => `<div class="hm" role="status"><span class="sr">Loading your games…</span><div class="hrow sp">${sk('112px', 44)}${sk('68px', 38, 'border-radius:999px')}</div>${sk('100%', 16)}<div class="hrow sp">${sk('56px', 24)}${sk('46%', 38, 'border-radius:999px')}</div></div>`;
+const skelTiles = n => Array.from({ length:n }, () => `<div class="skt" aria-hidden="true"><div class="pic">${sk('64px', 64)}</div><div class="tb">${sk('70%', 18)}${sk('45%', 12)}${sk('40%', 28, 'margin:12px 0 4px')}<div class="ta">${sk('100%', 44, 'border-radius:12px')}${sk('100%', 44, 'border-radius:12px')}</div></div></div>`).join('');
+const skelBoard = msg => `<span class="sr" role="status">${msg}</span><div class="podium" aria-hidden="true">${[2,1,3].map((o, i) => `<div class="pod p${i+1}" style="order:${o}">${sk('52px', 52, 'border-radius:50%')}${sk('64%', 12)}<span class="step"></span></div>`).join('')}</div>${Array.from({ length:4 }, () => `<div class="skr" aria-hidden="true">${sk('16px', 14)}${sk('40px', 40, 'border-radius:50%')}<span style="flex:1">${sk('46%', 14)}${sk('66%', 11, 'margin-top:7px')}</span>${sk('44px', 22)}</div>`).join('')}`;
+// Whether this browser was signed in last time, so the loading shapes match the page that is about to appear.
+const wasSignedIn = () => { if (!LIVE) return true; try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch(e) { return false; } };
+// Button to progress. const bar = progBar(button); do the saving; await bar.done('Saved') or bar.fail().
+function progBar(b){
+  if (!b || reduced()) { if (b) b.disabled = true; return { done:async () => { if (b) b.disabled = false; }, fail:() => { if (b) b.disabled = false; } }; }
+  const html = b.innerHTML, w = b.style.width, t0 = performance.now(); b.style.width = b.offsetWidth + 'px'; b.disabled = true; b.setAttribute('aria-busy', 'true');
+  b.style.setProperty('--p', '0%'); b.classList.add('pb'); b.offsetWidth; b.classList.add('go');
+  let p = 12; const set = () => b.style.setProperty('--p', p + '%'), tick = setInterval(() => { p += (92 - p) * .16; set(); }, 160); setTimeout(set, 60);
+  const reset = () => { clearInterval(tick); b.classList.remove('pb', 'go', 'ok'); b.innerHTML = html; b.style.width = w; b.disabled = false; b.removeAttribute('aria-busy'); };
+  return {
+    async done(word = 'Saved'){ await wait(Math.max(0, 260 - (performance.now() - t0))); clearInterval(tick); p = 100; set(); await wait(260);
+      b.textContent = '✓ ' + word; b.classList.add('ok'); b.classList.remove('go'); await wait(430); reset(); },
+    fail:reset };
+}
+// Hold to confirm: put data-hold on a button and its click only goes through after it has been held for .9 seconds
+// (mouse, finger, or Enter/Space). data-hold="Hold to remove" also swaps a short label for that text once pressed.
+// Screen readers and other assistive tools send a plain click with no press: for them it takes two clicks instead.
+let holding = null;
+const holdable = e => e.target.closest?.('[data-hold]');
+function holdLabel(b, text, ms){
+  if (b._lab == null) b._lab = b.textContent; b.textContent = text; b.classList.add('asked'); clearTimeout(b._labT);
+  if (ms) b._labT = setTimeout(() => { b.textContent = b._lab; b._lab = null; b._armed = false; b.classList.remove('asked'); }, ms);
+}
+function holdStart(b, x = 0, y = 0){
+  holdStop(); if (b.disabled) return;
+  if (b.dataset.hold) holdLabel(b, b.dataset.hold); b.classList.add('holding'); b._pressed = performance.now();
+  holding = { b, x, y, t:setTimeout(() => {
+    holding = null; b.classList.remove('holding'); if (!b.isConnected) return;
+    b.classList.add('held'); try { navigator.vibrate?.(20); } catch(x2) {}
+    b._go = true; b.click(); b._go = false; if (b.dataset.hold) holdLabel(b, b.dataset.hold, 1200); setTimeout(() => b.classList.remove('held'), 1200); }, 900) };
+}
+function holdStop(){ if (!holding) return; const { b, t } = holding; holding = null; clearTimeout(t); b.classList.remove('holding'); if (b.dataset.hold) holdLabel(b, b.dataset.hold, 2200); }
+addEventListener('pointerdown', e => { const b = holdable(e); if (b && e.isPrimary && e.button === 0) holdStart(b, e.clientX, e.clientY); });
+addEventListener('pointermove', e => { if (holding?.x && Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > 24) holdStop(); });
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, holdStop);
+addEventListener('contextmenu', e => { if (holdable(e)) e.preventDefault(); });
+addEventListener('keydown', e => { const b = (e.key === 'Enter' || e.key === ' ') && holdable(e); if (!b) return; e.preventDefault(); if (!e.repeat) holdStart(b); });
+addEventListener('keyup', e => { if ((e.key === 'Enter' || e.key === ' ') && holdable(e)) { e.preventDefault(); holdStop(); } });
+addEventListener('focusout', e => { if (holding && holding.b === e.target) holdStop(); });
+addEventListener('click', e => {
+  const b = holdable(e); if (!b || b._go) return;
+  if (e.detail === 0 && performance.now() - (b._pressed || -1e4) > 1500) { if (b._armed) { b._armed = false; return; } b._armed = true; holdLabel(b, 'Press again to confirm', 6000); }
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+// Origin-aware dialogs: remember the last button pressed; a dialog that opens right after grows out of it.
+let lastPress = null;
+addEventListener('click', e => { const b = e.target.closest?.('button,a'); if (!b) return; const r = b.getBoundingClientRect(); lastPress = { x:r.left + r.width/2, y:r.top + r.height/2, t:performance.now() }; }, true);
+new MutationObserver(list => { for (const { target:d } of list) {
+  if (d.tagName !== 'DIALOG' || !d.open || d.classList.contains('dpop')) continue;
+  const p = lastPress && performance.now() - lastPress.t < 700 ? lastPress : null; d.classList.toggle('grow', !!p);
+  if (p) { d.style.setProperty('--ox', p.x - d.offsetLeft + 'px'); d.style.setProperty('--oy', p.y - d.offsetTop + 'px'); }
+} }).observe(document.body, { subtree:true, attributes:true, attributeFilter:['open'] });
+// Toggle squash: the class starts the knob's animation, so it only plays on a real flip, never while the page draws.
+document.addEventListener('change', e => { if (e.target.matches?.('.gtog input')) { e.target.classList.remove('go'); e.target.offsetWidth; e.target.classList.add('go'); } }, true);
+// Magnetic button: buttons in the Today card marked .mag lean toward a nearby mouse pointer.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const set = (b, x, y) => { b.classList.toggle('near', !!(x || y)); b._m = [x, y]; b.style.setProperty('--mx', x + 'px'); b.style.setProperty('--my', y + 'px'); };
+  $('#hero').addEventListener('pointermove', e => { if (reduced()) return; for (const b of $('#hero').querySelectorAll('.mag')) {
+    const r = b.getBoundingClientRect(), [mx, my] = b._m || [0, 0], dx = e.clientX - (r.left - mx + r.width/2), dy = e.clientY - (r.top - my + r.height/2);
+    if (Math.abs(dx) < r.width/2 + 24 && Math.abs(dy) < r.height/2 + 24) set(b, Math.max(-9, Math.min(9, dx * .12)), Math.max(-7, Math.min(7, dy * .26))); else if (mx || my) set(b, 0, 0); } });
+  $('#hero').addEventListener('pointerleave', () => $('#hero').querySelectorAll('.mag').forEach(b => set(b, 0, 0)));
+}
 document.getElementById('siteName').textContent = CFG.siteName || 'Daily Game Stack';
 if (['night','pastel'].includes(CFG.look)) document.documentElement.dataset.look = CFG.look;
 
@@ -1715,7 +1893,8 @@ function renderHero(){
   const h = $('#hero'), t = today(), list = stackGames(), signedOut = LIVE && !S.me;
   for (const a of document.querySelectorAll('.about')) a.hidden = !(LIVE && !S.me && (S.ready || S.failed));
   if (document.body.dataset.page === 'games') document.title = LIVE && !S.me ? BASE_TITLE : (CFG.siteName || 'Daily Game Stack');
-  h.classList.remove('full','mini'); $('#todayHead').hidden = !S.ready || (LIVE && !S.me) || !active().length; $('#todayDate').textContent = '· ' + new Date().toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' });
+  h.classList.remove('full','mini','skw'); const loading = !S.ready && !S.failed && wasSignedIn(); $('#todayHead').hidden = !loading && (!S.ready || (LIVE && !S.me) || !active().length); $('#todayDate').textContent = '· ' + new Date().toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' });
+  if (loading) { h.classList.add('mini'); return drawSkel(h, skelHero()); }
   if (!S.ready) {
     h.innerHTML = S.failed
       ? `<div class="vis">${stackHtml([], [{ d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }, { d:{ shade:'#9ca3af', name:' ' } }])}</div><div class="welcome" role="alert"><h2 class="hw">Couldn't reach Daily Game Stack</h2><p class="hp">Check your connection and try again. Nothing you logged has been lost.</p><button type="button" class="pri big" id="retry">Try again</button></div>`
@@ -1733,7 +1912,7 @@ function renderHero(){
     const pops = POPULAR.map(presetById).filter(Boolean);
     h.innerHTML = `<div class="vis">${stackHtml(SAMPLE, [])}</div><div class="welcome"><h2 class="hw">${signedOut ? 'All your daily games, one stack' : 'Build your daily stack'}</h2>
       <p class="hp">${signedOut ? 'Keep every daily game in one place, score each result, and see who tops your friend group.' : 'Add the games you play. Each one becomes a tile: play it, paste your result, and watch your stack grow.'}</p>
-      ${signedOut ? `<button type="button" class="pri big" id="wSign">Sign in to start</button>` : `<button type="button" class="pri big" id="wAdd">+ Add your first game</button><div class="quick" role="group" aria-label="Popular games, add with one tap">${pops.map(p => `<button type="button" data-quick="${esc(p.id)}">${icon(p.name, p.url, p.color)}${esc(p.name)}</button>`).join('')}</div>`}</div>`;
+      ${signedOut ? `<button type="button" class="pri big mag" id="wSign"><span class="mlab">Sign in to start</span></button>` : `<button type="button" class="pri big mag" id="wAdd"><span class="mlab">+ Add your first game</span></button><div class="quick" role="group" aria-label="Popular games, add with one tap">${pops.map(p => `<button type="button" data-quick="${esc(p.id)}">${icon(p.name, p.url, p.color)}${esc(p.name)}</button>`).join('')}</div>`}</div>`;
     shownTotal = null; return;
   }
   const rows = list.map(g => { const d = gameDef(g); return { d, x:myScore(d.id, t) }; });
@@ -1744,7 +1923,8 @@ function renderHero(){
     : left.length ? `${left.length} to go. Next up: ${left[0].d.name}.` : `Stack complete. Best today: ${best.d.name}, score ${best.x.points}.`;
   h.classList.toggle('full', !left.length); h.classList.add('mini');
   const N = rows.length, next = left[0]?.d;
-  const star = `<svg class="hstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>`;
+  const poured = S.fresh && shownTotal != null && total !== shownTotal && !reduced();
+  const star = `<svg class="hstar${poured ? ' pour' : ''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="starClip"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></clipPath><path class="hsb" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/><g clip-path="url(#starClip)"><path class="hsw" d="M-24 3q6-3 12 0t12 0 12 0 12 0 12 0 12 0V44H-24z"/></g></svg>`;
   const score = `<button type="button" class="hstat" data-ex="today" aria-label="Score today: ${total}. How it's worked out">${star}<b id="sToday">${total}</b></button>`;
   const streak = `<button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span aria-hidden="true">🔥</span><span id="sStreak">${si.streak || 0}</span></button>`;
   const count = `<span class="hcount" id="sPlayed" aria-label="${done.length} of ${N} games played today">${done.length}<small>/${N}</small></span>`;
@@ -1758,7 +1938,7 @@ function renderHero(){
   const openChip = todo.length < 2 ? nextChip : step
     ? `<a class="hnext hopen" href="${esc(todo[0].url)}" target="_blank" rel="noopener noreferrer" data-run="${esc(todo[0].id)}"><span class="ov">${ov}</span><span class="hol">Open your stack</span><span class="sr">: ${todo.length} games left. Opens ${esc(todo[0].name)} in a new tab, then the next game each time you come back</span>${arrow}</a>`
     : `<button type="button" class="hnext hopen" id="openStack" title="Open the ${todo.length} games you haven't played yet, each in a new tab (O)"><span class="ov">${ov}</span><span class="hol">Open your stack</span><span class="sr">: opens the ${todo.length} games you haven't played yet, each in a new tab</span>${arrow}</button>`;
-  const log = `<button type="button" class="pri big cta" id="logHero"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></button>`;
+  const log = `<button type="button" class="pri big cta mag" id="logHero"><span class="mlab"><span aria-hidden="true">+</span> Log a result<kbd class="kb" aria-hidden="true">L</kbd></span></button>`;
   // One bar segment per game, in the game's colour once it's logged today.
   const bar = [...done, ...left].map(r => `<i class="${r.x ? 'on' : ''}" style="--c:${r.d.shade}" title="${esc(r.d.name)}${r.x ? `: ${r.x.points}` : ''}"></i>`).join('');
   h.innerHTML = `<div class="hm"><div class="hrow sp">${score}${streak}</div>
@@ -1881,7 +2061,10 @@ const streak = () => streakInfo().streak;
 
 function renderTiles(){
   const list = active(), first = !S.ready || (LIVE && !S.me) || !list.length;
-  $('#games').hidden = first; $('#cardSec').hidden = !S.ready || (LIVE && !S.me) || (!list.length && !myScores().length);
+  const loading = !S.ready && !S.failed && wasSignedIn();
+  $('#games').hidden = first && !loading; $('#cardSec').hidden = !S.ready || (LIVE && !S.me) || (!list.length && !myScores().length);
+  $('#tiles').classList.remove('skw'); $('#tilesMore').classList.remove('skw');
+  if (loading) { const [a, b] = store.get('dgd_ntiles', [4, 0]); drawSkel($('#tiles'), skelTiles(Math.min(a, 12))); drawSkel($('#tilesMore'), skelTiles(Math.min(b, 8))); return; }
   if (first) { $('#tiles').innerHTML = $('#tilesMore').innerHTML = ''; return; }
   const t = today();
   const tile = g => {
@@ -1893,7 +2076,7 @@ function renderTiles(){
       <div class="ta">${d.url ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : '<span></span>'}<button type="button" data-log="${esc(d.id)}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div></div></div>`;
   };
   const drop = (z, txt) => `<div class="dropzone" data-drop="${z}"><span>${txt}</span></div>`;
-  const st = stackGames(), more = moreGames();
+  const st = stackGames(), more = moreGames(); store.set('dgd_ntiles', [st.length, more.length]);
   $('#tiles').innerHTML = st.map(tile).join('') + drop('stack', 'Your daily stack is empty. Drag games here.') + `<button type="button" class="addtile" id="addTile"><b aria-hidden="true">+</b><span>Add a game</span><kbd class="kb" aria-hidden="true">A</kbd></button>`;
   $('#tilesMore').innerHTML = more.map(tile).join('') + drop('more', 'Drag a game here to keep it out of your daily stack. It stays in your games, and its scores still count.');
 }
@@ -1990,7 +2173,8 @@ function defFor(gid, name){
   const f = S.fgames.find(g => g.game_id === gid); if (f) return gameDef({ game_id:gid, name:f.name, url:f.url, scoring:f.scoring, color:f.color, image:f.image });
   return gameDef({ game_id:gid, name:presetById(gid) ? null : name });
 }
-function renderBoard(){
+function renderBoard(){ const hand = skelTake($('#lb')); drawBoard(); hand?.(); }
+function drawBoard(){
   renderRules();
   const grp = S.scope === 'groups';
   document.querySelectorAll('#scope button').forEach(x => { const on = x.dataset.s === (S.scope || 'friends'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
@@ -2095,7 +2279,7 @@ function renderGlobal(){
   if (c?.data?.menu) { S.gMenu = c.data.menu; const m = S.gMenu.find(x => x.game_id === gg); if (m) S.gName = m.name; }
   else if (!gg && c?.data) S.gMenu = []; // server without per-game boards yet: no picker
   renderGlobSel();
-  if (!c?.data) return empty(c?.err ? `${esc(c.err)}<br><button type="button" class="ghost" id="globRetry" style="margin-top:12px">Try again</button>` : 'Loading the global leaderboard…'), $('#globRetry')?.addEventListener('click', () => loadGlobal(d, true));
+  if (!c?.data) return empty(c?.err ? `${esc(c.err)}<br><button type="button" class="ghost" id="globRetry" style="margin-top:12px">Try again</button>` : ''), c?.err ? 0 : drawSkel(lb, skelBoard('Loading the global leaderboard…')), $('#globRetry')?.addEventListener('click', () => loadGlobal(d, true));
   const G = c.data, M = G.counted * 100, C = G.counted, per = d === 1 ? 'today' : `in the last ${d} days`, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const gn = gg ? defFor(gg, S.gName || G.games?.[0]?.name).name : '';
   rankNote(C ? `${gg ? `${esc(gn)} only. ` : ''}Up to ${M} points from ${pl(C, gg ? 'counted day' : 'counted game')}.` : '');
@@ -2119,7 +2303,7 @@ function renderGlobal(){
 }
 // One short line under the board; the full rules live in "How scoring works".
 function rankNote(t){ $('#rankNote').innerHTML = `${t ? `<span>${t}</span>` : ''}<button type="button" class="link" data-rules>How scoring works</button>`; }
-// Groups tab: who's in the group. The group's creator can remove anyone else (two taps).
+// Groups tab: who's in the group. The group's creator can remove anyone else (press and hold).
 const isCreator = g => !!(g && S.me && g.owner === S.me.id);
 // A group's game list (set by its creator) and the games members suggested for it.
 const gList = gid => ((S.gg || {})[gid] || []).filter(r => r.status === 'listed');
@@ -2136,7 +2320,7 @@ function memberRows(g){
   const ids = S.members[g.id] || [], mine = isCreator(g), mn = S.me.display_name || 'Me';
   const order = [S.me.id, ...(g.owner && g.owner !== S.me.id && ids.includes(g.owner) ? [g.owner] : []), ...ids.filter(id => id !== S.me.id && id !== g.owner)].filter(id => ids.includes(id));
   return order.map(id => { const you = id === S.me.id, nm = you ? mn : who(id), fr = you || (S.direct || []).includes(id);
-    return `<div class="lr">${avatar(nm, '', id)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-rm="${esc(id)}" data-gid="${esc(g.id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}">Remove</button>` : ''}</div>`; }).join('');
+    return `<div class="lr">${avatar(nm, '', id)}<div class="t"><b>${esc(nm)}${you ? ' (you)' : ''}${id === g.owner ? '<span class="crt">Creator</span>' : ''}</b><small>${you ? (mine ? 'You can remove members' : 'Member') : fr ? 'Your friend' : 'In this group'}</small></div>${mine && !you ? `<button type="button" class="rm" data-hold="Hold to remove" data-rm="${esc(id)}" data-gid="${esc(g.id)}" aria-label="Remove ${esc(nm)} from ${esc(g.name)}, press and hold">Remove</button>` : ''}</div>`; }).join('');
 }
 const memberNote = g => `Everyone in a group sees each other's scores and pasted results, even if you aren't friends. Anyone in the group can invite people. ${isCreator(g) ? 'Only you, as its creator, can remove members, and removed members can\'t rejoin with the code.' : `Only ${g.owner ? esc(who(g.owner)) + ', who started it,' : 'the person who started it'} can remove members.`}`;
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
@@ -2244,7 +2428,7 @@ function renderFriends(){
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
     const un = id => S.unames?.[id] ? `@${esc(S.unames[id])} · ` : '';
     const row = id => { const n = S.scores.filter(x => x.user_id === id && x.puzzle_date === t).length;
-      return `<div class="lr">${avatar(who(id), '', id)}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends">Remove</button></div>`; };
+      return `<div class="lr">${avatar(who(id), '', id)}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today ✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-hold="Hold to remove" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends, press and hold">Remove</button></div>`; };
     const req = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}wants to be friends</small></div><div class="acts2"><button type="button" class="link" data-fdecline="${esc(r.id)}" aria-label="Decline ${esc(r.name || 'this')} request">Decline</button><button type="button" class="pri" data-faccept="${esc(r.id)}" aria-label="Accept ${esc(r.name || 'this')} request">Accept</button></div></div>`;
     const sent = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}request sent</small></div><button type="button" class="link" data-fcancel="${esc(r.id)}" aria-label="Cancel your request to ${esc(r.name || 'them')}">Cancel</button></div>`;
     $('#fgroup').innerHTML = (inc.length ? `<p class="lsub">Friend request${inc.length === 1 ? '' : 's'}</p>` + inc.map(req).join('') : '')
@@ -2514,12 +2698,14 @@ function renderShell(){
 const globShown = () => LIVE ? S.me?.show_on_global !== false : !store.get('dgd_globhide', false);
 const globTog = (ic = '') => `<label class="gtog">${ic}<span class="lbl">Show me on Global<small>${globShown() ? 'Everyone can see your name and total score.' : 'Hidden from Global. Friends and groups still see you.'}</small></span><input type="checkbox" role="switch" id="meGlob" ${globShown() ? 'checked' : ''}></label>`;
 async function setGlobal(e){
-  const on = e.target.checked; e.target.disabled = true;
+  const on = e.target.checked, slide = wait(reduced() ? 0 : 430); e.target.disabled = true; // let the knob land before the list is redrawn
   try { if (LIVE) { await API.rpc('set_global_visibility', { p_show:on }); S.me.show_on_global = on; } else store.set('dgd_globhide', !on);
+    await slide;
     S.glob = {}; renderShell(); renderBoard(); toast(on ? 'You\'re on the Global leaderboard' : 'You\'re hidden from the Global leaderboard'); }
   catch(err) { e.target.checked = !on; e.target.disabled = false; toast(oops(err, "Couldn't change that. Please try again.")); }
 }
-function render(){ renderShell(); renderWho(); renderNudge(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); }
+function render(){ const hand = S.ready ? [$('#hero'), $('#tiles'), $('#tilesMore')].map(skelTake) : [];
+  renderShell(); renderWho(); renderNudge(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); hand.forEach(f => f?.()); }
 let rz, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ((innerWidth < 600) !== (lastW < 600)) { renderHero(); renderCard(); } lastW = innerWidth; }, 150); });
 
 // ---------- Share to Daily Game Stack ----------
@@ -2663,15 +2849,16 @@ $('#fReport').addEventListener('submit', async e => {
   const gid = $('#repGameWrap').hidden ? '' : $('#repGame').value, same = gid && gid === repCtx.gid;
   const gname = gid ? $('#repGame').selectedOptions[0]?.textContent || '' : '';
   const device = `${matchMedia('(pointer: coarse)').matches ? 'phone/tablet' : 'computer'} · ${innerWidth}×${innerHeight}${standalone() ? ' · home-screen app' : ''} · ${document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')} · ${navigator.userAgent}`.slice(0, 300);
-  const b = $('#repSend'); b.disabled = true; b.textContent = 'Sending…';
+  const b = $('#repSend'); if (b.classList.contains('pb')) return; const bar = progBar(b);
   try {
     const { error } = await sb.rpc('send_report', { p_kind:k, p_message:msg, p_game_id:gid || null, p_game_name:gname || null,
       p_result:same && repCtx.result ? String(repCtx.result).slice(0, 2000) : null, p_points:same && repCtx.day ? repCtx.points : null, p_day:same && repCtx.day ? repCtx.day : null,
       p_reply:false, p_email:null, p_page:(location.hash || '#games').slice(0, 200), p_device:device, p_visitor:visitorId() });
     if (error) throw error;
+    await bar.done('Sent');
     $('#repDoneT').textContent = 'We read every report. Thanks for helping make Daily Game Stack better.';
     $('#repForm').hidden = true; $('#repDone').hidden = false; $('#repDoneH').focus();
-  } catch (x) { err.textContent = oops(x, 'Couldn\'t send that. Please try again.'); b.disabled = false; b.textContent = 'Send report'; }
+  } catch (x) { err.textContent = oops(x, 'Couldn\'t send that. Please try again.'); bar.fail(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b) { e.preventDefault(); openReport(b.dataset.report); } });
 function explainStat(kind){
@@ -2750,17 +2937,17 @@ $('#pasteAny').addEventListener('input', () => {
 async function savePending(){
   if (!pending) return; if (!S.me) return openAuth();
   if (pending.learnUrl) return saveNewFromPaste();
-  const { g, d, r, t, isNew, learned } = pending;
+  const { g, d, r, t, isNew, learned } = pending, btn = $('#pasteSave'); if (btn?.classList.contains('pb')) return; const bar = progBar(btn);
   try {
     if (learned) { g.scoring = learned; API.learn(d.url, t); toast(`Learned: ${d.name} is scored by ${ruleText(learned)}`); }
     if (isNew) { if (g.archived) g.archived = false; else if (!S.games.includes(g)) S.games.push({ ...g, archived:false }); await API.saveGames(); }
     else if (learned) await API.saveGames();
     const before = myScore(d.id, today());
-    await API.saveScore(d, today(), t, r); tellLibrary(d, t); await API.loadBoard();
+    await API.saveScore(d, today(), t, r); tellLibrary(d, t); await API.loadBoard(); await bar.done();
     $('#pasteAny').value = ''; $('#pastePrev').innerHTML = pasteHint; pending = null; if ($('#dPaste').open) $('#dPaste').close(); S.fresh = d.id; render(); S.fresh = null;
     const flagged = myScore(d.id, today())?.day_flag;
     if (flagged) toast(DAY_FLAG_NOTE[flagged] || DAY_FLAG_NOTE.number); else if (before) toast(`${d.name} updated: ${before.points} → ${r.points}`); else celebrate(d, r); if (isNew) fetchIcons();
-  } catch(e) { toast(oops(e, "Couldn't save that result. Please try again.")); }
+  } catch(e) { bar.fail(); toast(oops(e, "Couldn't save that result. Please try again.")); }
 }
 
 // A result for a game you don't have yet, with the game's address in it: learn the game, add it, then save.
@@ -2892,10 +3079,11 @@ $('#fLog').addEventListener('submit', async e => {
     if (off === 0) { $('#dLog').close(); openPaste(); $('#pasteAny').value = t; $('#pasteAny').dispatchEvent(new Event('input')); return; }
     $('#logErr').textContent = `Add ${r.wrong} to your games first, then log this result on its tile.`; return; }
   if (!r) { $('#logErr').textContent = r?.wrong ? `That's a ${r.wrong} result. Use Log a result, or log it on the ${r.wrong} tile.` : `Paste the result from ${poss(logDef.name)} Share button.`; return; }
+  if ($('#logSave').classList.contains('pb')) return; const bar = progBar($('#logSave'));
   try { const fresh = !myScore(logDef.id, logDay()) && logDayOff === 0;
     if (r.learned) { logTile = S.games.find(g => g.game_id === logTile.game_id) || logTile; logTile.scoring = r.learned; await API.saveGames(); API.learn(logDef.url, $('#logText').value); logDef = gameDef(logTile); }
-    await API.saveScore(logDef, logDay(), r.typed ? '' : r.raw ?? $('#logText').value, r); if (!r.typed) tellLibrary(logDef, r.raw ?? $('#logText').value); await API.loadBoard(); const svf = myScore(logDef.id, logDay())?.day_flag; { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (svf) toast(DAY_FLAG_NOTE[svf] || DAY_FLAG_NOTE.number); else if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
-  catch(err) { $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
+    await API.saveScore(logDef, logDay(), r.typed ? '' : r.raw ?? $('#logText').value, r); if (!r.typed) tellLibrary(logDef, r.raw ?? $('#logText').value); await API.loadBoard(); const svf = myScore(logDef.id, logDay())?.day_flag; { const sv = myScore(logDef.id, logDay()); if (sv && Number.isFinite(sv.points)) r.points = sv.points; } await bar.done(); $('#dLog').close(); S.fresh = fresh ? logDef.id : null; render(); S.fresh = null; if (svf) toast(DAY_FLAG_NOTE[svf] || DAY_FLAG_NOTE.number); else if (fresh) celebrate(logDef, r); else toast(`${logDef.name}: ${r.points} points saved`); }
+  catch(err) { bar.fail(); $('#logErr').textContent = oops(err, "Couldn't save that result. Please try again."); }
 });
 
 // ---------- Add a game ----------
@@ -3044,8 +3232,17 @@ function dragPlace(x, y){
   }
   document.querySelectorAll('#games .zone').forEach(z => z.classList.toggle('into', z === D.tile.parentNode && z.dataset.zone !== D.from));
 }
+// Velocity tilt: the picked-up tile hangs from where you grabbed it, so it swings with how fast you drag and settles
+// when you stop. A small spring, stepped at 60 per second whatever the screen's refresh rate.
+function dragSwing(){
+  const D = Drag, now = performance.now(), n = Math.min(4, Math.floor((now - D.swT) / 16.7));
+  if (n > 0) { const v = (D.x - D.swX) / n; D.swX = D.x; D.swT = Math.max(D.swT + n * 16.7, now - 33);
+    for (let i = 0; i < n; i++) { D.swV = (D.swV + (Math.max(-16, Math.min(16, v * 1.1)) - D.swA) * .09) * .84; D.swA += D.swV; } }
+  dragDraw();
+}
+const dragDraw = () => { const D = Drag; D.ghost.style.transform = `translate(${D.x - D.dx}px,${D.y - D.dy}px) rotate(${reduced() ? 0 : D.swA.toFixed(2)}deg) scale(1.03)`; };
 function dragScroll(){
-  const D = Drag; if (!D.on) return;
+  const D = Drag; if (!D.on) return; dragSwing();
   const bot = innerWidth < 760 ? 150 : 0, edge = 70, y = D.y;
   const v = y < edge ? -Math.ceil((edge - y) / 5) : y > innerHeight - bot - edge ? Math.ceil((y - (innerHeight - bot - edge)) / 5) : 0;
   if (v) { scrollBy(0, Math.max(-24, Math.min(24, v))); dragPlace(D.x, D.y); }
@@ -3054,14 +3251,14 @@ function dragScroll(){
 function dragStart(){
   const D = Drag, r = D.tile.getBoundingClientRect();
   D.on = true; D.from = D.tile.parentNode.dataset.zone; D.before = { order:S.games.map(g => g.game_id), flags:Object.fromEntries(S.games.map(g => [g.game_id, inStack(g)])) };
-  D.dx = D.x0 - r.left; D.dy = D.y0 - r.top;
+  D.dx = D.x0 - r.left; D.dy = D.y0 - r.top; D.swA = D.swV = 0; D.swX = D.x; D.swT = performance.now();
   D.ghost = D.tile.cloneNode(true); D.ghost.classList.remove('pop'); D.ghost.classList.add('ghosttile'); D.ghost.setAttribute('aria-hidden', 'true');
-  Object.assign(D.ghost.style, { width:r.width + 'px', height:r.height + 'px', left:'0', top:'0', transform:`translate(${r.left}px,${r.top}px)` });
+  Object.assign(D.ghost.style, { width:r.width + 'px', height:r.height + 'px', left:'0', top:'0', transformOrigin:`${D.dx}px ${D.dy}px`, transform:`translate(${r.left}px,${r.top}px)` });
   document.body.appendChild(D.ghost); D.tile.classList.add('drag'); document.body.classList.add('dragging');
   try { navigator.vibrate?.(15); } catch(x) {}
   D.raf = requestAnimationFrame(dragScroll);
 }
-function dragMove(x, y){ const D = Drag; D.x = x; D.y = y; D.ghost.style.transform = `translate(${x - D.dx}px,${y - D.dy}px) rotate(2deg) scale(1.03)`; dragPlace(x, y); }
+function dragMove(x, y){ const D = Drag; D.x = x; D.y = y; dragDraw(); dragPlace(x, y); }
 async function dragEnd(cancel){
   const D = Drag; cancelAnimationFrame(D.raf); clearTimeout(D.timer); if (!D.on) { Drag.on = false; D.tile = null; return; }
   D.on = false; D.ghost?.remove(); document.body.classList.remove('dragging'); D.tile.classList.remove('drag');
@@ -3187,8 +3384,7 @@ $('#counts').addEventListener('click', e => { if (e.target.closest('#globTotal')
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-rm]'); if (!b) return;
   const g = S.groups.find(x => x.id === b.dataset.gid && !x.virtual), id = b.dataset.rm; if (!g || !isCreator(g)) return;
-  if (!b.classList.contains('sure')) { document.querySelectorAll('.rm.sure').forEach(x => { x.classList.remove('sure'); x.textContent = 'Remove'; }); b.classList.add('sure'); b.textContent = 'Yes, remove'; return; }
-  if (!LIVE) { toast('This is the demo, so removing members is off. It works on the live site.'); b.classList.remove('sure'); b.textContent = 'Remove'; return; }
+  if (!LIVE) { toast('This is the demo, so removing members is off. It works on the live site.'); return; }
   b.disabled = true;
   try { await API.rpc('remove_group_member', { gid:g.id, member:id }); const nm = who(id); await API.loadBoard(); render(); toast(`${nm} was removed from ${g.name}`); }
   catch(err) { b.disabled = false; toast(oops(err, "Couldn't remove them. Please try again.")); }
@@ -3463,7 +3659,6 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-fdecline]'); if (d) return friendAct('answer_friend_request', { other:d.dataset.fdecline, accept:false }, () => 'Request declined', d);
   const c = e.target.closest('[data-fcancel]'); if (c) return friendAct('cancel_friend_request', { other:c.dataset.fcancel }, () => 'Request cancelled', c);
   const u = e.target.closest('[data-unfriend]'); if (u) {
-    if (!u.dataset.sure) { u.dataset.sure = '1'; u.classList.add('danger'); u.textContent = 'Tap again to remove'; return; }
     const n = frName(u.dataset.unfriend); return friendAct('remove_friend', { other:u.dataset.unfriend }, () => `${n} removed from your friends`, u);
   }
 });
@@ -3777,7 +3972,7 @@ function renderGroupPage(){
   main.innerHTML = hero; $('#gpGames').innerHTML = gl; $('#gpBoardSec').style.setProperty('--gc', gColor(g));
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
-    <div class="gpleave"><button type="button" class="leavebtn" id="gpLeave">Leave this group</button><p class="note" id="gpLeaveNote" hidden>You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''} Tap again to leave.</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
+    <div class="gpleave"><button type="button" class="leavebtn" id="gpLeave" data-hold>Hold to leave this group</button><p class="note">You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''}</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
 }
 document.addEventListener('click', async e => {
   if (document.body.dataset.page !== 'group') return;
@@ -3793,7 +3988,6 @@ document.addEventListener('click', async e => {
     return; }
   if (e.target.closest('[data-gedit]')) return openNewGroup('edit', g);
   const lv = e.target.closest('#gpLeave'); if (!lv) return;
-  if ($('#gpLeaveNote').hidden) { $('#gpLeaveNote').hidden = false; lv.textContent = 'Yes, leave this group'; return; }
   lv.disabled = true;
   try { await Groups.leave(g); if (S.ggroup === g.id) { store.set('dgd_ggroup', null); store.set('dgd_group', null); } await API.loadBoard(); setPage('groups'); render(); toast(`You left ${g.name}`); }
   catch(err) { lv.disabled = false; toast(oops(err, 'Couldn\'t leave the group. Please try again.')); }
