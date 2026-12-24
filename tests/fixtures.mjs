@@ -95,6 +95,8 @@ export const RESULTS = [
   { game:'site:perceptle.com', rule:{ type:'points', n:100 }, src:'real', text:'Perceptle #143 - D (48)\n🔢 4  🎯 97  📐 98  🥁 16  ✂️ 23\nhttps://perceptle.com', points:48 },
   { game:'site:dailyholes.com', rule:{ type:'strokes', n:3 }, src:'real', text:'Daily Holes — Round #341\nCraghill Links · -4 (33)\n⬜🟩🟩\n⬜⬜🟩\n🟩⬜⬜\nLongest 298 yds · 5/16 pured\nhttps://dailyholes.com/?beat=-4&d=2026-12-07&by=Calm+Bogey+64', points:70, detail:'33 strokes (-4, par 37)' },
   { game:'site:dailyholes.com', rule:{ type:'strokes', n:3 }, src:'real', text:'Daily Holes — Round #341\nCraghill Links · -5 (32)\n⬜🟩🟩\n⬜⬜🟩\n🟩⬜🟩\nLongest 292 yds · 7/18 pured\nhttps://dailyholes.com/?beat=-5&d=2026-12-07&by=Steady+Divot+18', points:75 },
+  { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #24 ⛳ 8 on a par 12 (4 under)\n1. 🟨🟩🟨⛳ 3\n2. 🟨🟩⬜⛳ 3\n3. 🟩⬜⛳ 2\nhttps://1shotgolf.com/score', points:85 },
+  { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #20 ⛳ 10 on a par 12 (2 under)\n1. 🟩🟩⬜⛳ 3\n2. 🟨🟨🟨⛳ 3\n3. 🟩🟦🟩⬜⛳ 4\nhttps://1shotgolf.com', points:67 },
   { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #10 ⛳ Jasmine Climb\nBirdie · 4 on a par 5 (1 under)\n🟩🟩🟨⬜⛳\nhttps://1shotgolf.com', points:65 },
   { game:'site:1shotgolf.com', rule:{ type:'strokes', n:5 }, src:'real', text:'One Shot Golf #10 ⛳ Jasmine Climb\nPar · 5 on a par 5 (even)\n🟩🟥🟩🟥🟩⛳\nhttps://1shotgolf.com', points:50 },
   { game:'site:dailytens.com', rule:{ type:'points', n:10 }, src:'real', text:'DailyTens #945\n\n 🏆 🏆\n 🏆 🏆\n 🏆 🏆\n 🏆 ❌\n 🏆 🏆\n\nhttps://dailytens.com/?ref=2178698', points:90, detail:'9/10' },

@@ -122,8 +122,10 @@ function golfRead(raw, defPar){
   if (rel == null && (st == null || st < 1)) return null;
   const relGiven = rel != null;
   if (rel == null) rel = st - P;
-  // When the result doesn't say how many holes, 3 or more under/over par can't be one hole: treat it as 9.
-  const holes = hm && +hm[1] >= 1 ? +hm[1] : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.floor(P / 4)), k = Math.sqrt(holes);
+  // Holes: said outright ("9 holes"), else one numbered ⛳ line per hole (One Shot Golf "1. 🟩🟩⛳ 3"), else about a
+  // hole per 4 par when the result gives its par. With no par either, 3 or more under/over can't be one hole: 9.
+  const lines = (String(raw || '').match(/^\s*\d{1,2}[.)]\s.*⛳/gmu) || []).length;
+  const holes = hm && +hm[1] >= 1 ? +hm[1] : lines >= 2 ? lines : par || parB ? Math.max(1, Math.floor(P / 4)) : Math.max(Math.abs(rel) > 2 ? 9 : 1, Math.floor(P / 4)), k = Math.sqrt(holes);
   const points = clamp(Math.round(50 - 15 * rel / k), 0, 100), r = rel === 0 ? 'E' : (rel > 0 ? '+' : '') + rel;
   // Par only matters when the result gives strokes without it; a result that says +2 or E needs no par at all.
   const where = `${par || parB ? `par ${P}` : relGiven ? 'that day\'s par' : `par ${P} (the result didn't say, so assumed)`}${holes > 1 ? `, ${holes} holes${hm ? '' : ' (from the course)'}` : ''}`;
