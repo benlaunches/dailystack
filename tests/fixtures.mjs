@@ -90,6 +90,7 @@ export const RESULTS = [
   // Dec 21: Puzzorium's four games (player report #11). No real shares seen yet.
   { game:'site:puzzorium.com/submarine-spotter', src:'made', text:'Submarine Spotter · Medium\nFound 5/5 in 2:10\n1 hint · 0 mistakes', points:75, detail:'2:10 + 1 hint', detect:true },
   { game:'site:puzzorium.com/campsite', src:'made', text:'Campsite\n1:15', points:100, detail:'1:15', detect:true },
+  { game:'site:puzzorium.com/campsite', src:'made', text:'WellDig\n3:00\n1 mistake', points:43, detail:'3:00 + 1 mistake', detect:true },
   { game:'site:puzzorium.com/first-to-last', src:'made', text:'First to Last\n3:00\n💡 2', points:38, detail:'3:00 + 2 hints', detect:true },
   { game:'site:puzzorium.com/yearspan', src:'made', text:'Yearspan\nSolved with 2 hints', points:70, detail:'2 hints', detect:true },
   // ---- library games (scored by their library rule) ----
