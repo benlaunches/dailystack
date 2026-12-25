@@ -814,17 +814,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .toast{width:max-content;display:flex;align-items:center;gap:4px;text-align:left;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:650;font-size:var(--t2);z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgb(var(--shc)/.2);animation:toast .35s cubic-bezier(.2,1.3,.5,1)}
 @keyframes toast{from{transform:translate(-50%,20px);opacity:0}}
 /* look overrides */
-/* Brand glow: every box gets a faint blue outline + soft glow, and each page's lead box a coloured top edge (like the group page). */
-:root{--glow:#2f6fed}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glow:#4f86ff}}
-:root[data-theme=dark]{--glow:#4f86ff}
-:root:not([data-look=night]):not([data-look=pastel]) .page .card{box-shadow:var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 24%,transparent),0 12px 32px -18px color-mix(in srgb,var(--glow) 55%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.card:first-of-type:not(.hero),
-:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.sech+.card,
-:root:not([data-look=night]):not([data-look=pastel]) #pgGroups .gcards,
-:root:not([data-look=night]):not([data-look=pastel]) #lbcard{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) #pgGroup #lbcard{box-shadow:inset 0 4px 0 var(--gc,var(--glow)),var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--glow)) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--gc,var(--glow)) 60%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) .hero.mini{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)!important}
+/* Boxes: one thin line in the page's own paper color, with no glow and no colored edge (Ben, Dec 25). */
+:root:not([data-look=night]):not([data-look=pastel]){--sh:0 0 0 1px var(--line)}
 [data-look=night] .stack{display:none}[data-look=night] .ring{display:block}[data-look=night] .hero .bignum{display:none}
 [data-look=night] .hero{background:linear-gradient(160deg,#1a1d25,#121419)}
 [data-look=night] .brand,[data-look=night] h2{text-transform:uppercase;letter-spacing:.01em}
@@ -970,7 +961,7 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gpback:hover{background:none;color:var(--ink)}
 /* Group page: a slim header strip across the page, then the leaderboard as the main box. */
 #gpHero{min-width:0}
-.gphero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px var(--in);border-top:6px solid var(--gc)}
+.gphero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px var(--in)}
 .gphero .gav{grid-row:1}
 .gpt{min-width:0}
 .gpname{font-size:var(--t5);font-weight:700;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
@@ -980,7 +971,6 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gpbtns{display:flex;gap:8px}
 .gpbtns button{min-width:96px;white-space:nowrap}
 @media(max-width:759px){.gphero{grid-template-columns:auto minmax(0,1fr);padding:16px var(--in);gap:12px 14px}.gpbtns{grid-column:1/-1}.gpbtns button{flex:1 1 0;min-width:0;padding:0 10px}.gpbtns:has(>:nth-child(4)){flex-wrap:wrap}.gpbtns:has(>:nth-child(4)) button{flex:1 1 calc(50% - 4px)}}
-#gpBoardSec .card{box-shadow:var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--ink)) 35%,transparent)}
 #gpBoardSec .sech h2{font-size:var(--t5)}
 .gplb .lr .rk{width:20px;text-align:center;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
 .gplb .lr .pts{text-align:right;flex:none}.gplb .lr .pts b{display:block;font-size:var(--t4);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
