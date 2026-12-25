@@ -83,6 +83,10 @@ export const RESULTS = [
   { game:'site:spotle.io', src:'made', text:'Spotle #812🎧\n⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜\n\nspotle.io', points:0, detail:'X/10', detect:true },
   { game:'site:wonderhop.io', src:'made', text:'Wonderhop Abyss\n523 pts', points:75, detail:'523/700', detect:true },
   { game:'site:doomscrillionguide.com', src:'made', text:'Doom Scroll Krillion\n612 pts', points:87, detail:'612/700', detect:true },
+  // Dec 25: real shares from the library.
+  { game:'site:closest2thepin.app', src:'real', text:'⛳ Closest To The Pin · Dec 24\n🏈 NFL: 100\n🏀 NBA: 80\n⚾ MLB: 98\nTotal: 278 / 300', points:93, detail:'278/300', detect:true },
+  { game:'site:hankgreen.com/smush', src:'real', text:'www.hankgreen.com/smush · 24 Dec\n407 pts · ★★ pangram first · frik! 😤 · no hints · 3-day streak\n🥞🥞🟨\n🥞⭐🥞\n🥞🥞🥞', points:41, detail:'407/1,000', detect:true },
+  { game:'site:smalluniverse.io', src:'real', text:'SMALLUNIVERSE #48 🔭\n986 - 3 connections\n🚀🌑🌑🌕\n________\nTop 2%\nsmalluniverse.io/play', points:98, detail:'top 2%', detect:true },
   // Dec 21: Puzzorium's four games (player report #11). No real shares seen yet.
   { game:'site:puzzorium.com/submarine-spotter', src:'made', text:'Submarine Spotter · Medium\nFound 5/5 in 2:10\n1 hint · 0 mistakes', points:75, detail:'2:10 + 1 hint', detect:true },
   { game:'site:puzzorium.com/campsite', src:'made', text:'Campsite\n1:15', points:100, detail:'1:15', detect:true },

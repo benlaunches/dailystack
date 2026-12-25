@@ -363,6 +363,21 @@ const PRESETS = [
     read:t => { const m = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*[×x]\s*score/i); if (!m) return null; const v = Math.min(1000, Math.max(1, num(m[1]))), p = clamp(Math.round(100 * (1 - Math.log10(v) / 3)), 0, 100);
       return { points:p, detail:`${m[1]}× off`, work:`100 × (1 − log10(${m[1]}) ÷ 3) = ${p}`, cmp:-v, kind:'read:fermi' }; },
     how:'your day\'s score is how many times off your guesses were (1× = perfect). On the game\'s own scale: 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0' },
+  // Dec 25 review. Real shares from the library:
+  // "⛳ Closest To The Pin · Dec 24 / 🏈 NFL: 100 / 🏀 NBA: 80 / ⚾ MLB: 98 / Total: 278 / 300": 3 sports, up to 100 each.
+  { id:'site:closest2thepin.app', color:'#166534', name:'Closest To The Pin', url:'https://closest2thepin.app/', tags:'sports nfl nba mlb guess numbers', scoring:{ type:'points', n:300 }, detect:/Closest\s*(?:To\s*The|2\s*the)\s*Pin/i,
+    read:t => { const m = t.match(/Total:?\s*(\d{1,3})\s*\/\s*300\b/i); if (!m || +m[1] > 300) return null; const v = +m[1], p = Math.round(v / 3); return { points:p, detail:`${v}/300`, work:`${v} ÷ 300 × 100 = ${p}`, cmp:v / 300, kind:'points' }; },
+    how:'3 sports, up to 100 points each: your total out of 300' },
+  // SMUSH (Hank Green): "www.hankgreen.com/smush · 24 Dec / 407 pts · ★★ pangram first · … / 🥞 grid". No fixed maximum
+  // (bonuses multiply); strong games land around 700-1,000 (smush-solver's simulations), so points out of 1,000, capped at 100.
+  { id:'site:hankgreen.com/smush', color:'#d97706', name:'SMUSH', url:'https://www.hankgreen.com/smush', tags:'words letters pangram hank green', scoring:{ type:'points', n:1000 }, detect:/hankgreen\.com\/smush|\bSmush\s*#\s*\d+/i,
+    read:t => { const m = t.match(/(\d[\d,]*)\s*pts\b/i); if (!m) return null; const v = +m[1].replace(/,/g, ''), p = Math.min(100, Math.round(v / 10)); return { points:p, detail:`${v.toLocaleString('en-US')}/1,000`, work:`${v} ÷ 1000 × 100 = ${p}${v > 1000 ? ' (capped at 100)' : ''}`, cmp:v / 1000, kind:'points' }; },
+    how:'the game\'s points out of 1,000 (it has no fixed maximum; 1,000 or more = 100)' },
+  // SmallUniverse: "SMALLUNIVERSE #48 🔭 / 986 - 3 connections / 🚀🌑🌑🌕 / ________ / Top 2%". The score has no published
+  // maximum, so it's scored by the game's own percentile: Top 2% = 98.
+  { id:'site:smalluniverse.io', color:'#4338ca', name:'SmallUniverse', url:'https://smalluniverse.io/', tags:'words links connections space', scoring:{ type:'points', n:100 }, detect:/\bSMALL\s*UNIVERSE\b/i,
+    read:t => { const m = t.match(/\bTop\s*(\d{1,3}(?:\.\d+)?)\s*%/i); if (!m || +m[1] > 100) return null; const p = clamp(Math.round(100 - +m[1]), 0, 100); return { points:p, detail:`top ${m[1]}%`, work:`top ${m[1]}% = better than ${p}% of players = ${p}`, cmp:p / 100, kind:'points' }; },
+    how:'the game\'s own ranking: top 2% of players = 98, top 50% = 50' },
   // Puzzorium (puzzorium.com): four daily games added from player report #11 (Dec 21). No share text seen yet, so these read
   // the time in the paste, with each hint or mistake adding 0:30 (the games count both on screen). Yearspan has no clock:
   // fewer hints is better (its own page says every hint counts in your score).
