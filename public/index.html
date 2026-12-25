@@ -32,6 +32,7 @@
 <meta name="twitter:description" content="Keep Wordle, Connections, Pips and any daily game in one place. Paste your result, get a fair score out of 100, and see who tops your friends leaderboard. Free.">
 <meta name="twitter:image" content="https://dailygamestack.com/og-image.png">
 <meta name="twitter:image:alt" content="Daily Game Stack logo: a stack of coloured blocks. All your daily games in one place.">
+<link rel="preload" href="/fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://ehhnyosetqsdnhxeyqey.supabase.co" crossorigin>
 <!-- Search engines: what this site is (Google reads these for the search result). -->
@@ -105,10 +106,11 @@ window.DGD_CONFIG = {
 /* Daily Game Stack design system
    LOOKS   stack (default): warm paper, ink buttons, colorful stacked blocks
            night: dark and bold, lime accent, score ring        pastel: soft lilac, rounded type
-   TYPE    system fonts only. Scale 12 / 14 / 16 / 20 / 24 / 32 / 56
+   TYPE    Rubik (public/fonts, SIL Open Font License), drawn for a Rubik's Cube exhibition. Scale 12 / 14 / 16 / 20 / 24 / 32 / 56
    SPACE   8px grid (8 / 16 / 24 / 32 / 48). Radius 20 cards, 12 controls, round pills
    COLOR   one accent (ink) for actions, yellow for "you" and streaks, every game has its own color */
-:root{--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+@font-face{font-family:Rubik;src:url(/fonts/rubik.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--font:Rubik,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --t1:12px;--t2:14px;--t3:16px;--t4:20px;--t5:24px;--t6:32px;--t7:56px;--r:20px;--rc:12px;
   --bg:#f8f5ef;--surf:#fff;--surf2:#f1ece3;--ink:#1d1b18;--mut:#665f56;--line:#e7dfd2;--ghost:#d6cdbd;
   --acc:#1d1b18;--on:#fff;--hi:#ffc83d;--hiBg:#fff1c9;--hiT:#6e4b00;--good:#157a41;--red:#b3261e;--sat:100%;
@@ -122,7 +124,7 @@ window.DGD_CONFIG = {
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t3)/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
-h2{font-size:var(--t4);font-weight:750}
+h2{font-size:var(--t4);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 @media(min-width:700px){.pad{padding-left:32px;padding-right:32px}}
@@ -143,7 +145,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .link:hover{background:none;text-decoration-color:currentColor}
 .link.danger{color:var(--red)}
 .info{width:44px;height:44px;min-height:44px;padding:0;background:none;color:var(--mut);flex:none}
-.info span{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:italic 700 13px/1 Georgia,serif}
+.info span{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:700 13px/1 var(--font)}
 .info:hover{background:none;color:var(--ink)}
 input,textarea,select{font:400 16px/1.4 var(--font);width:100%;padding:12px 14px;border-radius:var(--rc);border:1.5px solid var(--line);background:var(--surf);color:var(--ink);min-height:48px}
 input:focus,textarea:focus{border-color:var(--ink)}
@@ -158,12 +160,12 @@ label{font-weight:650;font-size:var(--t2);display:block;margin:16px 0 8px}
 .ok{color:var(--good)}
 .offline{background:var(--ink);color:var(--bg);font-weight:600;font-size:var(--t2);padding:8px 16px;text-align:center}
 /* shell: phone = sticky top bar + bottom tab bar + floating Log button; tablet = plain top bar; desktop = left rail */
-.rail{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 6px) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rail{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 6px) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5;background:var(--bg)}
 .railnav{display:none}
 kbd{font:700 11px/1 var(--font);display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:var(--surf2);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .kb{display:none;margin-left:4px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;border:0;box-shadow:none}
 .whoname{display:none}
-@media(min-width:760px){.rail{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:1200px;margin:0 auto;padding:12px 32px;min-height:76px}}
+@media(min-width:760px){.rail{position:static;background:none;max-width:1200px;margin:0 auto;padding:12px 32px;min-height:76px}}
 @media(min-width:1024px){
   body{padding-left:248px}
   .rail{position:fixed;left:0;top:0;bottom:0;width:248px;max-width:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:28px 16px 16px;margin:0;border-right:1px solid var(--line);background:var(--surf);z-index:5}
@@ -182,7 +184,7 @@ kbd{font:700 11px/1 var(--font);display:inline-grid;place-items:center;min-width
 @media(min-width:1024px) and (hover:hover){.kb{display:inline-grid}}
 body.out .railnav{display:none}
 body.out .rail .who,body.first .rail .who{margin-top:auto}
-.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--surf) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surf);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{flex:1;flex-direction:column;gap:3px;background:none;min-height:52px;font-size:11px;font-weight:650;color:var(--mut);border-radius:12px;padding:0}
 .tabbar button:hover{background:none;color:var(--ink)}
 .tabbar svg{width:24px;height:24px}
@@ -230,13 +232,13 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
 .mehead{display:flex;align-items:center;gap:16px}
 .mehead .av,.mehead img.av{width:72px;height:72px;font-size:24px}
 .mehead .t{flex:1;min-width:0}
-.mehead b{display:block;font-size:var(--t5);font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehead b{display:block;font-size:var(--t5);font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mehead small{display:block;color:var(--mut);font-size:var(--t2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mehead .edit{flex:none;min-height:40px;border-radius:999px;padding:0 16px}
 .linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:var(--t2);font-weight:600;cursor:pointer}
 .mestats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
 .mestat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.mestat b{display:flex;align-items:center;gap:6px;font-size:var(--t5);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mestat b{display:flex;align-items:center;gap:6px;font-size:var(--t5);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .mestat svg{width:22px;height:22px;flex:none}
 .mestat span{color:var(--mut);font-size:var(--t1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mestat.fire svg{color:#f97316}.mestat.ice svg{color:#38bdf8}.mestat.off svg{color:var(--ghost)}
@@ -268,7 +270,7 @@ body.out .rail .who,body.first .rail .who{margin-top:auto}
   body:not([data-page=me]) .foot{display:none}
   body[data-page=games]:not(.first) .toast{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
 }
-.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.035em}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.035em}
 .brand svg{width:30px;height:30px;flex:none}
 .who{display:flex;gap:8px;align-items:center}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--font);flex:none;background:var(--gc,#6e675d);letter-spacing:.02em}
@@ -289,7 +291,7 @@ main{padding:8px 0 48px}
 .page{display:none;flex-direction:column;gap:40px}
 body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=friends] #pgFriends,body[data-page=groups] #pgGroups,body[data-page=me] #pgMe,body[data-page=group] #pgGroup{display:flex}
 .col,.side{display:flex;flex-direction:column;gap:32px;min-width:0}
-.pageh{font-size:var(--t6);font-weight:800;letter-spacing:-.035em;margin:0 0 -16px}
+.pageh{font-size:var(--t6);font-weight:700;letter-spacing:-.035em;margin:0 0 -16px}
 @media(min-width:1024px){#board>.sech{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;min-height:0}#pgBoard .side{padding-top:0}}
 .lbact{display:flex;gap:8px;margin-top:16px}.lbact>button{flex:1;min-height:48px;border-radius:999px;font-weight:650;margin:0}
 #inviteBtn.inv{background:var(--surf2);color:var(--ink);font-weight:650}
@@ -321,21 +323,20 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;padding:24px;position:relative;overflow:hidden}
 .vis{width:120px;display:grid;place-items:center;align-self:stretch;position:relative}
 .stack{width:100%;height:150px;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:5px}
-.blk{width:88%;height:var(--h);border-radius:10px;background:color-mix(in srgb,var(--c) var(--sat),#fff);flex:none;transform:translateX(var(--x)) rotate(var(--rot));display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font:800 13px/1 var(--font);font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.25),0 2px 6px color-mix(in srgb,var(--c) 40%,transparent)}
+.blk{width:88%;height:var(--h);border-radius:10px;background:color-mix(in srgb,var(--c) var(--sat),#fff);flex:none;transform:translateX(var(--x)) rotate(var(--rot));display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font:700 13px/1 var(--font);font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .blk.sm>*{display:none}
-.blk.more{background:color-mix(in srgb,var(--mut) 24%,transparent);color:var(--ink);justify-content:center;box-shadow:none}.blk.more span{font-size:inherit;font-weight:800}
+.blk.more{background:color-mix(in srgb,var(--mut) 24%,transparent);color:var(--ink);justify-content:center;box-shadow:none}.blk.more span{font-size:inherit;font-weight:700}
 .blk.empty{background:color-mix(in srgb,var(--c) var(--eBg,8%),transparent);border:2px dashed color-mix(in srgb,var(--c) var(--eB,38%),transparent);box-shadow:none;color:color-mix(in srgb,var(--c) 70%,var(--mut));justify-content:center}
 .blk.cap{background:var(--hi);width:58%;color:#5a3d00;justify-content:center;font-size:15px}
-.hero.full{background:linear-gradient(135deg,var(--surf) 40%,color-mix(in srgb,var(--hiBg) 10%,var(--surf)) 52%,color-mix(in srgb,var(--hiBg) 50%,var(--surf)) 70%,color-mix(in srgb,var(--hiBg) 90%,var(--surf)) 88%,var(--hiBg))}
-.hero.full .vis::before{content:'';position:absolute;inset:8% 0;background:radial-gradient(closest-side,color-mix(in srgb,var(--hi) 45%,transparent),color-mix(in srgb,var(--hi) 40%,transparent) 25%,color-mix(in srgb,var(--hi) 22%,transparent) 50%,color-mix(in srgb,var(--hi) 5%,transparent) 75%,transparent);z-index:0}
+.hero.full{background:var(--hiBg)}
 .stack{position:relative;z-index:1}
 .blk.drop{animation:drop .6s cubic-bezier(.25,1.5,.5,1) both}
 @keyframes drop{from{transform:translate(var(--x),-140px) rotate(calc(var(--rot) * -4));opacity:0}60%{opacity:1}}
 .ring{display:none;width:136px;height:136px}
-.ring text{font:800 34px var(--font);fill:var(--ink);letter-spacing:-.03em}
+.ring text{font:700 34px var(--font);fill:var(--ink);letter-spacing:-.03em}
 .ring .rl{font:600 11px var(--font);fill:var(--mut);letter-spacing:.08em}
-.eyebrow{display:flex;align-items:center;font-size:var(--t1);font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:-12px 0 -4px}
-.bignum{font-size:var(--t7);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
+.eyebrow{display:flex;align-items:center;font-size:var(--t1);font-weight:700;color:var(--mut);margin:-12px 0 -4px}
+.bignum{font-size:var(--t7);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
 .bignum small{font-size:var(--t3);font-weight:650;color:var(--mut);letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pill{position:relative;min-height:32px;border-radius:999px;padding:0 12px;font-size:var(--t1);font-weight:700;background:var(--surf2);color:var(--ink);gap:6px}
@@ -352,7 +353,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 @media(max-width:759px) and (max-height:700px){.hero{padding:14px 18px}.stack{height:96px}.bignum{font-size:38px}.msg{display:none}.hero.mini .msg{display:none}.pic{height:72px}.fab{min-height:44px}}
 @media(max-width:759px){.hero:has(.welcome){grid-template-columns:1fr;text-align:left;padding:24px}.hero:has(.welcome) .vis{width:100%;height:auto;grid-row:auto}.hero:has(.welcome) .stack{height:auto;flex-direction:column-reverse;align-items:center;width:150px}.hero .welcome{grid-column:1}}
 .hero .welcome .big{margin-top:4px}
-.hero h2.hw{font-size:var(--t5);font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.hero h2.hw{font-size:var(--t5);font-weight:700;letter-spacing:-.03em;margin-bottom:8px}
 .hero p.hp{margin:0 0 16px;color:var(--mut);font-size:var(--t2);max-width:46ch}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .quick button{background:var(--surf2);border-radius:999px;padding:0 14px 0 6px;min-height:44px}
@@ -367,18 +368,17 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}}
 .tile{background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;position:relative;transition:transform .15s;overflow:hidden}
-.pic{position:relative;height:108px;display:grid;place-items:center;background:radial-gradient(120% 100% at 50% 0%,color-mix(in srgb,var(--gc) 30%,var(--surf)),color-mix(in srgb,var(--gc) 28%,var(--surf)) 25%,color-mix(in srgb,var(--gc) 20%,var(--surf)) 50%,color-mix(in srgb,var(--gc) 12%,var(--surf)) 75%,color-mix(in srgb,var(--gc) 10%,var(--surf)))}
+.pic{position:relative;height:108px;display:grid;place-items:center;background:color-mix(in srgb,var(--gc) 16%,var(--surf))}
 .pic .more{position:absolute;top:4px;right:4px;color:color-mix(in srgb,var(--gc) 50%,var(--ink))}
 .pic .more:hover{background:color-mix(in srgb,var(--surf) 70%,transparent);color:var(--ink)}
-.gpic{position:relative;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;overflow:hidden;color:#fff;font:800 32px/1 var(--font);flex:none;background:linear-gradient(150deg,color-mix(in srgb,var(--gc) 70%,#fff),var(--gc) 55%,color-mix(in srgb,var(--gc) 78%,#000));box-shadow:0 10px 20px -8px color-mix(in srgb,var(--gc) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.14)}
-.gpic::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgb(255 255 255/.22),rgb(255 255 255/.2) 11%,rgb(255 255 255/.11) 23%,rgb(255 255 255/.02) 34%,rgb(255 255 255/0) 45%);pointer-events:none}
+.gpic{position:relative;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;overflow:hidden;color:#fff;font:700 32px/1 var(--font);flex:none;background:var(--gc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .gpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;opacity:0}
 .gpic img.ok{opacity:1}
-.gpic.sm{width:44px;height:44px;border-radius:13px;font-size:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.14)}
-.chk{position:absolute;left:calc(50% - 48px);top:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:var(--good);color:var(--on);display:grid;place-items:center;font:800 14px/1 var(--font);box-shadow:0 0 0 3px var(--surf);z-index:1}
+.gpic.sm{width:44px;height:44px;border-radius:13px;font-size:20px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.chk{position:absolute;left:calc(50% - 48px);top:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:var(--good);color:var(--on);display:grid;place-items:center;font:700 14px/1 var(--font);box-shadow:0 0 0 3px var(--surf);z-index:1}
 .tb{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
 .th{display:flex;align-items:center;justify-content:space-between;margin:-2px -8px 4px 0}
-.badge{position:relative;width:40px;height:40px;border-radius:12px;background:var(--gc);color:#fff;display:grid;place-items:center;font:800 20px/1 var(--font);flex:none;overflow:hidden}
+.badge{position:relative;width:40px;height:40px;border-radius:12px;background:var(--gc);color:#fff;display:grid;place-items:center;font:700 20px/1 var(--font);flex:none;overflow:hidden}
 .badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:6px;opacity:0}
 .badge img.ok{opacity:1}
 .tile h3{font-size:var(--t3);font-weight:700;overflow-wrap:break-word;line-height:1.25}
@@ -386,7 +386,7 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 .more{font-size:20px;letter-spacing:1px}
 .sc{display:flex;align-items:baseline;gap:8px;background:none;padding:0;min-height:44px;justify-content:flex-start;border-radius:8px;margin-top:4px;text-align:left}
 .sc:hover{background:none}
-.sc b{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.sc b{font-size:var(--t6);font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
 .sc span{font-size:var(--t2);color:var(--mut);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc.none b{color:var(--ghost)}
 .meter{height:6px;border-radius:3px;background:var(--surf2);overflow:hidden}
@@ -413,13 +413,13 @@ body[data-page=games] #pgGames,body[data-page=board] #pgBoard,body[data-page=fri
 body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .banner{background:var(--hiBg);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:var(--t2)}
-.nudban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px var(--in) 12px calc(var(--in) - 4px);font-size:var(--t2);border-left:4px solid var(--gc,var(--glow))}.nudban .nwave{font-size:24px;line-height:1}
+.nudban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px var(--in);font-size:var(--t2)}.nudban .nwave{color:var(--gc,var(--mut));display:grid}.nudban .nwave .i{width:26px;height:26px}
 .nudban .nt{flex:1 1 200px;min-width:0}.nudban .nt small{display:block;color:var(--mut)}.nudban .acts2{display:flex;gap:8px;margin-left:auto}
 #nudgeBan:empty{display:none}@media(max-width:759px){#nudgeBan{margin-bottom:-12px}}
 #nudMsg{font:inherit;font-size:var(--t2)}
 .nudwho{display:grid;gap:12px;margin:16px 0 4px}.nudwho .nw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.nudwho .lsub{margin:0}
 .nudwho .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--hiBg);font-size:var(--t2)}.nudwho .chip .av{width:28px;height:28px;font-size:12px}
-.nudwho .chip.ok{opacity:.75}
+.nudwho .chip.ok{background:var(--surf2);color:var(--ink)}.nudwho .chip.ok .i{color:var(--good)}
 /* today strip on the Games page */
 /* Games page on computer: the Today card shares its row with the "today" ad spot (Today left, sponsor right).
    That spot shows only on computers; the "games" ad spot (big banner card) stays under your games on every screen. */
@@ -438,7 +438,7 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .featsm .adpic{margin:0;width:100%;min-width:0;height:100%;max-height:140px;min-height:112px;aspect-ratio:auto;border-radius:12px;overflow:hidden}
 .featsm .adpic img{width:100%;height:100%;object-fit:cover}
 .featsm .adbody{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:0}
-.featsm .tag{font-size:10px;padding:3px 5px}
+
 .featsm .adhead{margin-top:8px;gap:10px;min-width:0}.featsm .adhead>div{min-width:0}.featsm .adhead .gpic{width:36px;height:36px;border-radius:11px;font-size:16px}
 .featsm .adhead h3{font-size:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.featsm .adhead small{font-size:12px}
 .featsm .adblurb{display:none}
@@ -451,13 +451,13 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .hm{min-width:0;display:flex;flex-direction:column;gap:18px;grid-column:1/-1}
 .hstat{background:none;padding:0;min-height:0;display:flex;align-items:center;gap:8px;border-radius:12px;color:var(--ink)}
 .hstat:hover{background:none}
-.hstat b{font-size:48px;font-weight:850;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hstat b{font-size:48px;font-weight:700;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hstar{width:26px;height:26px;fill:var(--hi)}
 .hrow{display:flex;align-items:center;gap:10px;min-width:0}
 .hrow.sp{justify-content:space-between}
-.hcount{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hcount{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hcount small{font-size:15px;color:var(--mut);font-weight:700}
-.hpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border-radius:999px;background:var(--surf2);color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.hpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border-radius:999px;background:var(--surf2);color:var(--ink);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .hpill:hover{background:var(--ghost)}
 .hnext{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surf2);color:var(--ink);text-decoration:none}
 .hnext:hover{background:var(--ghost)}
@@ -477,7 +477,7 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .dpop{width:min(520px,calc(100vw - 32px));border-top:6px solid var(--hi,#ffc83d)}
 .dpop[open]{animation:popIn .28s cubic-bezier(.2,1.4,.4,1) both}@keyframes popIn{from{transform:scale(.9) translateY(12px);opacity:0}}
 @media (prefers-reduced-motion: reduce){.dpop[open]{animation:none}.pspot{animation:none!important}}
-.pbadge{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffc83d;color:#1d1a14;font-weight:900;font-size:22px;flex-shrink:0}
+.pbadge{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffc83d;color:#1d1a14;font-weight:700;font-size:22px;flex-shrink:0}
 .plead{margin:4px 0 12px;line-height:1.45}
 .ppic{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--surf2);margin-bottom:14px}
 .pbar{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:var(--surf);font-size:var(--t2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--ghost)}
@@ -490,9 +490,9 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 @keyframes pspot{50%{box-shadow:0 0 0 6px color-mix(in srgb,#f26b4f 35%,transparent)}}
 .psteps{margin:0 0 4px;padding:0;list-style:none;counter-reset:ps;display:grid;gap:10px}
 .psteps li{counter-increment:ps;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;line-height:1.4}
-.psteps li::before{content:counter(ps);display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--ink);color:var(--surf);font-weight:800;font-size:14px}
+.psteps li::before{content:counter(ps);display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--ink);color:var(--surf);font-weight:700;font-size:14px}
 .dpop .popl{margin-top:14px}.dpop .popl .hnext{background:var(--surf2)}.pophelp #popX{grid-column:2;grid-row:1}
-.hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:900}
+.hdone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:999px;background:var(--good);color:var(--on);font-weight:700}
 .hero.mini .msg{display:none}
 .hero.mini{background:var(--surf)!important;color:var(--ink);border:0;grid-template-columns:1fr!important}
 .hero.mini .cta{margin:0!important}
@@ -523,9 +523,9 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .lr>button{flex:none;min-width:72px}
 .avs.sm .av{width:28px;height:28px;font-size:11px;margin-left:-8px;box-shadow:0 0 0 2px var(--surf)}.avs.sm .av:first-child{margin-left:0}
 .have{font-size:var(--t1);font-weight:700;color:var(--good);white-space:nowrap;min-width:72px;text-align:right}
-.lsub{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 0}
+.lsub{font-size:var(--t1);font-weight:700;color:var(--mut);margin:16px 0 0}
 /* friends: requests, search, badges */
-.nbadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:var(--on);font:800 12px/20px var(--font);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+.nbadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:var(--on);font:700 12px/20px var(--font);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
 .nbadge[hidden]{display:none}
 .railnav .nbadge{margin-left:auto}
 .tabbar button{position:relative}.tabbar .nbadge{position:absolute;top:2px;left:calc(50% + 6px)}
@@ -545,12 +545,10 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 @media(max-width:419px){.lr .acts2 .link{padding:0 2px}}
 @media(max-width:479px){.lr .avs{display:none}}
 .side .card.pad24,.page .card.pad24{padding:var(--in)}
-/* scoring rules: three big steps, then short tap-to-open details */
+/* scoring rules: three plain rules, then short tap-to-open details */
 #rules.rules{padding:var(--in) var(--in) 8px}
 #rulesSec{scroll-margin-top:16px}
 .rsteps{display:grid;gap:16px;margin:0 0 20px;padding:0;list-style:none}
-.rsteps li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
-.rsteps .rn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on);font:800 15px/1 var(--font)}
 .rsteps b{display:block;font-size:var(--t3);line-height:1.3}
 .rsteps p{margin:2px 0 0;font-size:var(--t2);color:var(--mut);line-height:1.45}
 .racc details{border-top:1px solid var(--line)}
@@ -564,12 +562,12 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .racc .rb b{color:var(--ink);font-weight:650}
 .rlist{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .rlist li{display:grid;grid-template-columns:72px 1fr;gap:8px}
-.rlist li>b{font-size:var(--t1);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.rlist li>b{font-size:var(--t1);padding-top:2px}
 .rlist li.on>b{color:var(--ink)}
 .wsc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px;text-align:center}
 .wsc span{display:grid;gap:2px;padding:8px 0 7px;border-radius:10px;background:var(--surf2);font:700 var(--t1)/1.1 var(--font);color:var(--mut)}
-.wsc span i{font-style:normal;font-size:var(--t3);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.wcap{margin:0 0 6px!important;font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.wsc span i{font-style:normal;font-size:var(--t3);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.wcap{margin:0 0 6px!important;font-size:var(--t1);font-weight:700;}
 /* game picker above the board: a strip of game chips instead of a long dropdown */
 .gpick{position:relative;margin:0 calc(-1 * var(--lbp,var(--in))) 12px}
 .gstrip{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:5px var(--lbp,var(--in));margin:-5px 0;scroll-padding:0 var(--lbp,var(--in))}
@@ -597,9 +595,9 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
   #pgGroup>#gpHero{grid-column:1/-1}
 }
 
-.big3{font-size:var(--t6);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.big3{font-size:var(--t6);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .vs{margin:0;color:var(--mut);font-size:var(--t1)}
-.h2p{font:800 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
+.h2p{font:700 var(--t2)/1 var(--font);background:var(--surf2);border-radius:99px;padding:6px 10px;margin-left:auto;font-variant-numeric:tabular-nums}
 .h2p.zero{background:transparent;color:var(--mut);font-weight:650}
 .h2p.win{background:var(--hiBg);color:var(--hiT)}
 /* leaderboard */
@@ -639,9 +637,9 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .pod .av{position:relative;width:52px;height:52px;font-size:17px;overflow:visible}
 .pod.p1 .av{width:64px;height:64px;font-size:21px}
 .pod.me .av{box-shadow:0 0 0 3px var(--surf),0 0 0 6px var(--hi)}
-.medal{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--font);color:#2b2100;border:2px solid var(--surf)}
+.medal{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--font);color:#2b2100;border:2px solid var(--surf)}
 .nm{font-size:var(--t1);font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.step{width:100%;border-radius:14px 14px 6px 6px;background:var(--surf2);display:grid;place-content:center;text-align:center;font:800 var(--t4)/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.step{width:100%;border-radius:14px 14px 6px 6px;background:var(--surf2);display:grid;place-content:center;text-align:center;font:700 var(--t4)/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
 .step small.u{display:block;font-size:var(--t1);font-weight:650;color:var(--mut);margin-top:2px}
 .p1 .step{height:72px;background:var(--hiBg)}.p2 .step{height:56px}.p3 .step{height:44px}
 .rows{display:flex;flex-direction:column;gap:2px;margin-top:8px}
@@ -651,9 +649,9 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .row .rk{font-weight:700;color:var(--mut);text-align:center;font-size:var(--t2)}
 .row b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t3)}
 .row small{color:var(--mut);font-size:var(--t1)}
-.pv{font-weight:800;font-size:var(--t4);text-align:right;font-variant-numeric:tabular-nums}
+.pv{font-weight:700;font-size:var(--t4);text-align:right;font-variant-numeric:tabular-nums}
 .pv small{display:block;font-size:var(--t1);font-weight:500;color:var(--mut)}
-.lbhead{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 8px 4px}
+.lbhead{font-size:var(--t1);font-weight:700;color:var(--mut);margin:16px 8px 4px}
 .empty-lb{text-align:center;padding:24px 8px 8px;color:var(--mut);font-size:var(--t2)}
 .empty-lb .avs{display:flex;justify-content:center;margin-bottom:12px}
 .empty-lb .avs .av{margin:0 -6px;box-shadow:0 0 0 3px var(--surf)}
@@ -661,7 +659,7 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .chal .gps{display:flex;justify-content:center;margin-bottom:6px}
 .chal .gps .gpic{margin:0 -2px;box-shadow:0 0 0 3px var(--surf2);width:40px;height:40px;border-radius:12px;font-size:18px}
 .chal .gps .gpic:nth-child(2){transform:rotate(-6deg)}.chal .gps .gpic:nth-child(3){transform:rotate(5deg)}
-.chal b{font-size:var(--t3);font-weight:750;color:var(--ink)}
+.chal b{font-size:var(--t3);font-weight:700;color:var(--ink)}
 .chal p{margin:0;color:var(--mut);font-size:var(--t2);max-width:42ch;text-wrap:pretty}
 .chal .big{margin-top:8px;min-width:220px}
 .chalres .gps{display:flex;flex:none}.chalres .gps .gpic{margin-right:-8px;box-shadow:0 0 0 2px var(--surf)}.chalres .gps .gpic:last-child{margin-right:0}
@@ -675,16 +673,16 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .inv:hover{background:color-mix(in srgb,var(--hiBg) 85%,var(--hi))}
 #rankNote{font-size:var(--t1);text-align:center;margin:12px 0 0}
 .recap{background:var(--surf);box-shadow:var(--sh);border-radius:var(--r);padding:var(--in);margin-top:16px;font-size:var(--t2)}
-.recap b{display:block;font-size:var(--t1);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:4px}
+.recap b{display:block;font-size:var(--t1);color:var(--mut);margin-bottom:4px}
 .recap p{margin:0 0 8px}
 .ent{border-top:1px solid var(--line);padding:12px 0;font-size:var(--t2)}
 .ent .l1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ent pre{margin:8px 0 0;font:13px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surf2);border-radius:10px;padding:8px 10px;max-height:150px;overflow:auto}
 .flag{font:700 11px/1 var(--font);border-radius:99px;padding:4px 8px;background:var(--hiBg);color:var(--hiT)}
-.tag{font:800 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#2b2100;background:var(--hi);border-radius:6px;padding:4px 6px;display:inline-block}
+.tag{font:650 var(--t1)/1.2 var(--font);color:var(--mut);display:inline-block}
 /* side cards */
 .habit,.ad{padding:var(--in)}
-.habit h3,.habit h2,.ad h3{font-size:var(--t3);font-weight:750;margin:0 0 4px}
+.habit h3,.habit h2,.ad h3{font-size:var(--t3);font-weight:700;margin:0 0 4px}
 .habit .hrow{display:flex;gap:8px;margin-top:12px}
 .habit .hrow input{max-width:150px}
 .habit ol{margin:8px 0 0;padding-left:20px;font-size:var(--t2)}
@@ -701,7 +699,7 @@ div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{ba
 .or::before,.or::after{content:'';flex:1;border-top:1px solid var(--line)}
 #aIn,#aUp{margin-top:16px}
 .grpcard{display:flex;align-items:center;gap:16px;background:var(--surf2);border-radius:16px;padding:16px;margin:8px 0 16px}
-.grpcard .t b{display:block;font-size:var(--t4);font-weight:800}
+.grpcard .t b{display:block;font-size:var(--t4);font-weight:700}
 .avs{display:flex}
 .avs .av{margin-left:-10px;box-shadow:0 0 0 3px var(--surf2)}.avs .av:first-child{margin-left:0}
 .linkrow{display:flex;gap:8px;margin-top:12px}
@@ -741,7 +739,7 @@ table.sc7{border-collapse:collapse;width:100%;font-size:var(--t2)}
 .sc7 td.c button{position:relative;min-width:36px;width:100%;max-width:44px;min-height:32px;padding:0;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);background:color-mix(in srgb,var(--gc) var(--a),var(--surf))}
 .sc7 td.c button::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .sc7 .dot{color:var(--ghost)}
-.sc7 tfoot td{font-weight:800;padding:10px 2px;font-variant-numeric:tabular-nums}
+.sc7 tfoot td{font-weight:700;padding:10px 2px;font-variant-numeric:tabular-nums}
 .sc7 .arch td:first-child{color:var(--mut)}
 .how{margin-top:8px}
 .how summary{list-style:none;gap:12px}.how summary::-webkit-details-marker{display:none}
@@ -762,7 +760,7 @@ dialog .toast{z-index:10}
 /* inside a phone sheet, and on short phones, toasts go to the top (beats the bottom offsets above) */
 @media(max-width:599px){:root body dialog .toast.toast.toast.toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto!important}}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-8px -8px 4px 0}
-dialog h2{font-size:var(--t5);font-weight:800;letter-spacing:-.03em}
+dialog h2{font-size:var(--t5);font-weight:700;letter-spacing:-.03em}
 .x{width:44px;padding:0;border-radius:50%;font-size:16px;flex:none}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:24px}
 @media(max-width:599px){.acts>*{flex:1 1 auto}}
@@ -781,22 +779,22 @@ dialog h2{font-size:var(--t5);font-weight:800;letter-spacing:-.03em}
 .res button:disabled .plus{background:none;color:var(--good)}
 .res .feat{background:var(--hiBg);padding:12px;margin:4px 0}
 .res .feat:hover{background:var(--hiBg);filter:brightness(.98)}
-.grp{font-size:var(--t1);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700;margin:16px 8px 4px}
+.grp{font-size:var(--t1);color:var(--mut);font-weight:700;margin:16px 8px 4px}
 .prev{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;font-size:var(--t2)}
 .lhead{display:flex;gap:16px;align-items:center;margin:20px 0 4px}
 .lhead .badge{width:56px;height:56px;border-radius:16px;font-size:26px}
-.lhead .t{display:flex;flex-direction:column}.lhead .t b{font-size:var(--t4);font-weight:750;letter-spacing:-.01em}
+.lhead .t{display:flex;flex-direction:column}.lhead .t b{font-size:var(--t4);font-weight:700;letter-spacing:-.01em}
 .lsteps{list-style:none;margin:20px 0 8px;padding:0;display:grid;gap:14px}
 .lsteps li{display:flex;gap:12px;align-items:center;color:var(--mut);font-weight:550}
 .lsteps li.on,.lsteps li.done{color:var(--ink)}
-.lsteps .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.lsteps .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
 .lsteps li.on .dot{border-color:var(--ink);border-right-color:transparent;animation:spin .8s linear infinite}
 .lsteps li.done .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 @keyframes spin{to{transform:rotate(1turn)}}
 .lhead .t{min-width:0;flex:1}
 .got{display:flex;align-items:center;gap:12px;background:var(--surf2);border-radius:16px;padding:12px;width:100%}
 .got .t{flex:1;min-width:0}.got .t b{display:block;font-size:var(--t3)}
-.got .p{font:800 var(--t5)/1 var(--font);font-variant-numeric:tabular-nums}
+.got .p{font:700 var(--t5)/1 var(--font);font-variant-numeric:tabular-nums}
 .seg2{display:flex;background:var(--surf2);border-radius:999px;padding:4px;gap:4px;margin-top:12px}
 .seg2 button{flex:1;background:none;border-radius:999px;color:var(--mut)}
 .seg2 button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgb(var(--shc)/.12)}
@@ -816,17 +814,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .toast{width:max-content;display:flex;align-items:center;gap:4px;text-align:left;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:650;font-size:var(--t2);z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgb(var(--shc)/.2);animation:toast .35s cubic-bezier(.2,1.3,.5,1)}
 @keyframes toast{from{transform:translate(-50%,20px);opacity:0}}
 /* look overrides */
-/* Brand glow: every box gets a faint blue outline + soft glow, and each page's lead box a coloured top edge (like the group page). */
-:root{--glow:#2f6fed}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glow:#4f86ff}}
-:root[data-theme=dark]{--glow:#4f86ff}
-:root:not([data-look=night]):not([data-look=pastel]) .page .card{box-shadow:var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 24%,transparent),0 12px 32px -18px color-mix(in srgb,var(--glow) 55%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.card:first-of-type:not(.hero),
-:root:not([data-look=night]):not([data-look=pastel]) .page>.col>.sec:first-child>.sech+.card,
-:root:not([data-look=night]):not([data-look=pastel]) #pgGroups .gcards,
-:root:not([data-look=night]):not([data-look=pastel]) #lbcard{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) #pgGroup #lbcard{box-shadow:inset 0 4px 0 var(--gc,var(--glow)),var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--glow)) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--gc,var(--glow)) 60%,transparent)}
-:root:not([data-look=night]):not([data-look=pastel]) .hero.mini{box-shadow:inset 0 4px 0 var(--glow),var(--sh),0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 14px 36px -16px color-mix(in srgb,var(--glow) 60%,transparent)!important}
+/* Boxes: one thin line in the page's own paper color, with no glow and no colored edge (Ben, Dec 25). */
+:root:not([data-look=night]):not([data-look=pastel]){--sh:0 0 0 1px var(--line)}
 [data-look=night] .stack{display:none}[data-look=night] .ring{display:block}[data-look=night] .hero .bignum{display:none}
 [data-look=night] .hero{background:linear-gradient(160deg,#1a1d25,#121419)}
 [data-look=night] .brand,[data-look=night] h2{text-transform:uppercase;letter-spacing:.01em}
@@ -931,18 +920,27 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 @keyframes starBase{0%,92%{fill:var(--ghost)}}
 @keyframes pour{0%{transform:translate(0,20px)}32%{transform:translate(14px,7px) rotate(-14deg)}48%{transform:translate(3px,6px) rotate(12deg)}62%{transform:translate(12px,4px) rotate(-8deg)}76%{transform:translate(6px,2px) rotate(4deg)}100%{transform:translate(8px,-7px)}}
 /* About (signed-out visitors and search engines): plain text about the site, with links to the game pages. Hidden once signed in. */
-.about .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.about .steps li{padding:18px 20px}.about .steps b{display:block;margin-bottom:2px}
+.how1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 24px;align-items:center;padding:var(--in)}
+.how1 .hw{display:flex;align-items:center;gap:24px;color:var(--mut)}
+.how1 pre{margin:0;color:var(--ink);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.how1 .hwb{list-style:none;margin:0;padding:0;max-width:420px}
+.how1 .hwb li{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:12px}
+.how1 .hwb span{font-weight:650}.how1 .hwb small{color:var(--mut);font-size:var(--t2)}
+.how1 .hwb b{margin-left:auto;font-size:var(--t4);font-variant-numeric:tabular-nums}
+.how1 .hwb .me{background:var(--hiBg)}
+@media(min-width:1024px){.how1{grid-template-columns:auto minmax(260px,380px) minmax(0,1fr);column-gap:32px}.how1 p{grid-column:auto!important}}
+.how1 p{grid-column:1/-1;margin:0;color:var(--mut)}
+@media(max-width:599px){.how1{grid-template-columns:1fr}.how1 .hw .i{display:none}.how1 .hwb{max-width:none;margin:0 -12px}}
 .about .links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .about .links a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--surf);box-shadow:var(--sh);text-decoration:none;font-weight:600;font-size:var(--t2)}
 .about p{margin:0 0 12px;max-width:680px}
 .foot a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ghost)}
 /* Groups: a group's picture is a rounded square (people are circles). Its own photo, or its initials on its colour. */
-.gav{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;color:#fff;font:800 15px/1 var(--font);letter-spacing:.02em;background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 72%,#fff),color-mix(in srgb,var(--gc) 75%,#fff) 25%,color-mix(in srgb,var(--gc) 86%,#fff) 50%,color-mix(in srgb,var(--gc) 97%,#fff) 75%,var(--gc));box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.gav{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;color:#fff;font:700 15px/1 var(--font);letter-spacing:.02em;background:var(--gc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .gav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gav.sm{width:32px;height:32px;border-radius:10px;font-size:12px}
 .gav.md{width:56px;height:56px;border-radius:18px;font-size:19px}
-.gav.lg{width:108px;height:108px;border-radius:32px;font-size:38px;box-shadow:0 0 0 5px var(--surf),0 8px 24px color-mix(in srgb,var(--gc) 35%,transparent)}
+.gav.lg{width:108px;height:108px;border-radius:32px;font-size:38px;box-shadow:0 0 0 5px var(--surf)}
 .gav.plus{background:var(--surf2);color:var(--mut);font-size:26px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line)}
 /* Your groups (Friends page): one card per group, then New group */
 .gcards{display:flex;flex-direction:column;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
@@ -950,7 +948,7 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gcard:hover{background:var(--surf2)}
 .gcard + .gcard{border-top:1px solid var(--line)}
 .gcard .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.gcard b{font-size:var(--t3);font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard b{font-size:var(--t3);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard small{color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcard .ab{color:var(--ink);opacity:.8;font-size:var(--t2)}
 .gcard .pend{color:var(--hiT);font-weight:700}
@@ -963,20 +961,19 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gpback:hover{background:none;color:var(--ink)}
 /* Group page: a slim header strip across the page, then the leaderboard as the main box. */
 #gpHero{min-width:0}
-.gphero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px var(--in);border-top:6px solid var(--gc)}
+.gphero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px var(--in)}
 .gphero .gav{grid-row:1}
 .gpt{min-width:0}
-.gpname{font-size:var(--t5);font-weight:800;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
+.gpname{font-size:var(--t5);font-weight:700;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
 .gpabout{margin:2px 0 0;font-size:var(--t2);overflow-wrap:anywhere}
 .gpabout .link{min-height:0}
 .gpmeta{margin:4px 0 0;font-size:var(--t1)}
 .gpbtns{display:flex;gap:8px}
 .gpbtns button{min-width:96px;white-space:nowrap}
 @media(max-width:759px){.gphero{grid-template-columns:auto minmax(0,1fr);padding:16px var(--in);gap:12px 14px}.gpbtns{grid-column:1/-1}.gpbtns button{flex:1 1 0;min-width:0;padding:0 10px}.gpbtns:has(>:nth-child(4)){flex-wrap:wrap}.gpbtns:has(>:nth-child(4)) button{flex:1 1 calc(50% - 4px)}}
-#gpBoardSec .card{box-shadow:var(--sh),0 0 0 2px color-mix(in srgb,var(--gc,var(--ink)) 35%,transparent)}
 #gpBoardSec .sech h2{font-size:var(--t5)}
-.gplb .lr .rk{width:20px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
-.gplb .lr .pts{text-align:right;flex:none}.gplb .lr .pts b{display:block;font-size:var(--t4);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.gplb .lr .rk{width:20px;text-align:center;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.gplb .lr .pts{text-align:right;flex:none}.gplb .lr .pts b{display:block;font-size:var(--t4);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .gplb .lr.me{background:var(--hiBg);margin:0 calc(-1 * var(--in));padding-left:var(--in);padding-right:var(--in)}
 .gplb .lr .gold{color:var(--hiT)}
 .gpgames .gpic{width:44px;height:44px}
@@ -997,7 +994,7 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gphow h2{font-size:var(--t3);margin:0 0 12px}.gphow ul{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--mut);font-size:var(--t2)}.gphow b{color:var(--ink);font-weight:650}
 .grpick .gch .gav{margin-right:0}
 .gch.addg{color:var(--mut);background:transparent;border:1.5px dashed var(--ghost)}
-.ggrow .ggchk{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ghost);font:800 14px/1 var(--font);color:var(--on)}
+.ggrow .ggchk{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ghost);font:700 14px/1 var(--font);color:var(--on)}
 .ggrow.on .ggchk{background:var(--good);border-color:var(--good)}
 .ggrow .ggst{flex:none;font-size:var(--t2);font-weight:650;color:var(--mut);padding:0 4px}
 .ggrow .ggst.go{color:var(--ink);background:var(--surf2);border-radius:999px;padding:8px 14px}
@@ -1010,7 +1007,7 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .gpgames .pri.wide{margin-bottom:12px}
 .gpgames .lr .acts2 .pri{min-height:40px}
 .gpgames .gplay{flex:none;min-height:40px;padding:0 14px;gap:6px}
-.joinhero .gav.lg{box-shadow:0 8px 24px color-mix(in srgb,var(--gc) 35%,transparent)}
+.joinhero .gav.lg{box-shadow:none}
 .grpcard .gav{flex:none}
 /* ---------- Finish ----------
    Rules that hold everywhere: text on a button stays on one line, small text is never thin, boxes share one inset (--in),
@@ -1030,14 +1027,26 @@ button,.btn{white-space:nowrap}
 input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .lsub+.lr{border-top:0}
 @media(max-width:599px){table.sc7{table-layout:fixed}.sc7 th:first-child,.sc7 td:first-child{width:78px;min-width:0;max-width:none;padding-right:4px;font-size:var(--t1);box-shadow:none}.sc7 th,.sc7 td{padding-left:1px;padding-right:1px}.sc7 th:last-child{width:42px}.sc7 td.c button{min-width:0}.gpmeta{letter-spacing:-.01em}.gphero{column-gap:12px}}
-@media(max-width:359px){.sc7 th:first-child,.sc7 td:first-child{width:72px;letter-spacing:-.03em}.sc7 th:last-child{width:36px;letter-spacing:-.03em}.sc7 tfoot td,.sc7 td.c button{font-size:var(--t1);letter-spacing:-.04em}.lr:has(>.acts2){flex-wrap:wrap}.lr:has(>.acts2)>.t{flex:1 1 150px}.lr>.acts2{margin-left:auto}}
+@media(max-width:359px){.mestats small{letter-spacing:-.03em;font-size:11px}.sc7 th:first-child,.sc7 td:first-child{width:72px;letter-spacing:-.03em}.sc7 th:last-child{width:36px;letter-spacing:-.03em}.sc7 tfoot td,.sc7 td.c button{font-size:var(--t1);letter-spacing:-.04em}.lr:has(>.acts2){flex-wrap:wrap}.lr:has(>.acts2)>.t{flex:1 1 150px}.lr>.acts2{margin-left:auto}}
 #recs .lr.feat:first-child{margin-top:-4px;border-radius:var(--r) var(--r) 0 0}
 .gpabout .link{padding:0}
 .rows{margin-left:-8px;margin-right:-8px}
 .res button{margin:0 -8px;width:calc(100% + 16px)}.grp{margin-left:0}#ggList .lsub{margin-left:0}
 .lr>.link[data-hold]{margin-right:-10px;justify-content:flex-end}
+/* One icon set (the sprite above the header), one action-button shape (pill), and lines that never end on a lone word. */
+.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.btn .i{width:1.1em;height:1.1em}.tb .btn,.gplay{gap:4px}.adbtns .btn{gap:2px}.adbtns>*{padding-left:12px;padding-right:12px}
+.x .i,.more .i{width:20px;height:20px}.chk .i{width:16px;height:16px;stroke-width:3}.ggchk .i,.dot .i{width:14px;height:14px;stroke-width:3}
+.flame{display:grid;color:#f07a24}.flame .i{width:20px;height:20px}
+.rkinds .ri{display:grid;color:var(--mut)}.rkinds .ri .i{width:22px;height:22px}
+.remo .i{width:56px;height:56px;padding:12px;border-radius:50%;background:var(--good);color:var(--on);stroke-width:3}
+.pri,.btn,.tb button,.nudban button,.lr button,.gpbtns button,.adbtns button,.recap button,.habit .hrow button{border-radius:999px}
+.code,#gCode,#frCodeIn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
 </style>
 
+<!-- One icon set for the whole site: 24px grid, 2px round strokes. Use ic('name') in scripts. -->
+<svg hidden width="0" height="0" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M8 13V7.2a1.4 1.4 0 0 1 2.8 0V11M10.8 11V5.4a1.4 1.4 0 0 1 2.8 0V11M13.6 11V6.4a1.4 1.4 0 0 1 2.8 0V12M16.4 12V9a1.4 1.4 0 0 1 2.8 0v5.5c0 3.6-2.7 6.5-6.2 6.5-2.5 0-4.2-1-5.5-3.2L5 13.9a1.4 1.4 0 0 1 2.4-1.5L8 13"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01" stroke-width="3"/></symbol><symbol id="i-bug" viewBox="0 0 24 24"><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M7.5 13H3.5M20.5 13h-4M8 17l-3.5 2.5M16 17l3.5 2.5M8 10L4.5 7.5M16 10l3.5-2.5"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M4 8h4.5a2.2 2.2 0 1 1 4 0H17v4.5a2.2 2.2 0 1 1 0 4V21H4z"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5c0-2-3-3.5-3-7.5a6 6 0 0 1 12 0c0 4-3 5.5-3 7.5zM10 21h4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.5 4V16H4z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/></symbol></svg>
 <div id="offline" class="offline" role="status" hidden>You're offline. Reconnect to log scores.</div>
 <header class="rail" id="rail">
   <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg><span id="siteName">Daily Game Stack</span></h1>
@@ -1071,12 +1080,20 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
   </section>
   <section class="sec" id="featSec" aria-label="Featured game" hidden><div class="card ad featad" id="featSlot" data-spot="games"></div></section>
   <section class="sec about" id="about" aria-labelledby="aboutH">
-    <div class="sech"><h2 id="aboutH">How Daily Game Stack works</h2></div>
-    <ol class="steps">
-      <li class="card"><b>1. Add your games</b><span class="note">Pick Wordle, Connections, the Mini, Pips and more, or paste any daily game's address. Each one becomes a tile.</span></li>
-      <li class="card"><b>2. Paste your result</b><span class="note">Tap Share in the game, then paste here. We read the puzzle and give it a fair score out of 100.</span></li>
-      <li class="card"><b>3. Compare with friends</b><span class="note">See who wins today, this week and this month, with friends, your group chat, or everyone.</span></li>
-    </ol>
+    <div class="sech"><h2 id="aboutH">Paste a result, see who won</h2></div>
+    <div class="card how1">
+      <div class="hw"><pre aria-label="A pasted Wordle result, solved in 3 of 6 tries">Wordle 1,628 3/6
+
+⬛🟨⬛⬛🟩
+🟩⬛🟩🟨🟩
+🟩🟩🟩🟩🟩</pre><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <ul class="hwb" aria-label="Example leaderboard for that Wordle">
+        <li class="me"><span>You</span><small>3/6</small><b>67</b></li>
+        <li><span>Maya</span><small>4/6</small><b>50</b></li>
+        <li><span>Sam</span><small>5/6</small><b>33</b></li>
+      </ul>
+      <p>Tap Share in any daily game and paste what it gives you. We read the puzzle, score it out of 100, and rank you against your friends, your group chat, or everyone. Wordle, Connections, the Mini and Pips are ready to add, and any other daily game works from its web address.</p>
+    </div>
   </section>
   <section class="sec about" id="about2" aria-labelledby="about2H">
     <div class="sech"><h2 id="about2H">Leaderboards for popular daily games</h2></div>
@@ -1172,7 +1189,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 <nav class="tabbar" id="tabbar" aria-label="Pages" hidden><button type="button" data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Games</span></button><button type="button" data-tab="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M6.5 20c.7-3.4 2.8-5.4 5.5-5.4s4.8 2 5.5 5.4"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 18.5c.4-2.3 1.6-3.7 3.4-3.9"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 18.5c-.4-2.3-1.6-3.7-3.4-3.9"/></svg><span>Groups</span></button><button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10h18V7h-5v14M8 21h8M8 11V4h8v3"/></svg><span>Leaderboard</span></button><button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.6 6.5-5.6s5.5 2 6.5 5.6"/><circle cx="17.2" cy="9" r="2.7"/><path d="M16.5 14.5c2.7-.2 4.4 1.6 5.2 4.5"/></svg><span>Friends</span><span class="nbadge" data-reqn hidden></span></button><button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button></nav>
 
 <dialog id="dPaste" aria-labelledby="pasteH"><form id="fPaste">
-  <div class="dh"><h2 id="pasteH">Log a result</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="pasteH">Log a result</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="note" style="margin:0 0 16px">Finished a game? Tap its <b>Share</b> button, then paste here. We work out the game and its score.</p>
   <button type="button" class="wide pri big" id="pasteClip" hidden>Paste from clipboard</button>
   <label for="pasteAny" id="pasteLbl">Or paste it here</label>
@@ -1187,7 +1204,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dAdd" aria-labelledby="addH"><form id="fAdd">
-  <div class="dh"><h2 id="addH">Add a game</h2><button type="button" class="x" id="addDone" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="addH">Add a game</h2><button type="button" class="x" id="addDone" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="searchPane">
     <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <label for="q" class="sr">Search by name or website, or paste an address</label><input id="q" autocomplete="off" placeholder="Search, or paste a game's address"></div>
@@ -1204,7 +1221,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dTile" aria-labelledby="tileH"><form id="fTile">
-  <div class="dh"><h2 id="tileH">Edit tile</h2><button type="button" class="x" id="tCancel" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="tileH">Edit tile</h2><button type="button" class="x" id="tCancel" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <label for="tName">Name</label><input id="tName" maxlength="60">
   <label for="tImg">Picture <span class="note">(optional image address)</span></label><input id="tImg" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
   <p class="note" style="margin:6px 0 0">Leave empty to use the game's own icon.</p>
@@ -1223,7 +1240,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dLog" aria-labelledby="logTitle"><form id="fLog">
-  <div class="dh"><div class="dtitle"><span id="logBadge"></span><h2 id="logTitle">Log score</h2></div><button type="button" class="x" id="logCancel" aria-label="Close">✕</button></div>
+  <div class="dh"><div class="dtitle"><span id="logBadge"></span><h2 id="logTitle">Log score</h2></div><button type="button" class="x" id="logCancel" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <label for="logText">Paste your result</label>
   <textarea id="logText" inputmode="none" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Press and hold, then Paste"></textarea>
   <div id="manualWrap"></div>
@@ -1234,19 +1251,19 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dPop" class="dpop" aria-labelledby="popH"><form method="dialog">
-  <div class="dh"><div class="dtitle"><span class="pbadge" aria-hidden="true">!</span><h2 id="popH">Allow pop-ups</h2></div><button value="close" class="x" aria-label="Close">✕</button></div>
+  <div class="dh"><div class="dtitle"><span class="pbadge" aria-hidden="true">!</span><h2 id="popH">Allow pop-ups</h2></div><button value="close" class="x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="popBody"></div>
   <button type="button" class="pri big wide" id="popAgain" style="margin-top:16px">Done, open my stack</button>
   <div class="acts" style="margin-top:4px;justify-content:center"><button value="close" class="ghost">Not now</button></div>
 </form></dialog>
 <dialog id="dExplain" aria-labelledby="exTitle"><form method="dialog">
-  <div class="dh"><h2 id="exTitle"></h2><button value="close" class="x" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="exTitle"></h2><button value="close" class="x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="exBody"></div>
   <div class="acts"><button value="close" class="pri">Got it</button></div>
 </form></dialog>
 
 <dialog id="dAuth" aria-labelledby="authH"><form id="fAuth">
-  <div class="dh"><span class="dlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg></span><button type="button" class="x" id="aCancel" aria-label="Close">✕</button></div>
+  <div class="dh"><span class="dlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="21.5" width="24" height="8" rx="3" fill="#2f6fed"/><rect x="7" y="12.5" width="23" height="8" rx="3" fill="#f26b4f"/><rect x="2" y="3.5" width="22" height="8" rx="3" fill="#ffc83d"/></svg></span><button type="button" class="x" id="aCancel" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <h2 id="authH">Welcome back</h2>
   <p class="note" id="aSub" style="margin:4px 0 16px"></p>
   <div class="seg2" id="aMode" role="group" aria-label="Sign in or create an account"><button type="button" data-m="in" class="on" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">New account</button></div>
@@ -1284,7 +1301,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dAcct" aria-labelledby="acctH"><form id="fAcct">
-  <div class="dh"><h2 id="acctH">Your account</h2><button type="button" class="x" id="acClose" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="acctH">Your account</h2><button type="button" class="x" id="acClose" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <label for="acName">Your name <span class="note">(friends see this)</span></label>
   <div class="inline"><input id="acName" maxlength="40"><button type="button" id="acNameSave">Save</button></div>
   <div id="acPhoneWrap"><label for="acPhone">Phone number <span class="note">(private, only you see it)</span></label>
@@ -1301,7 +1318,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dInvite" aria-labelledby="invH"><form id="fInv">
-  <div class="dh"><h2 id="invH">Invite friends</h2><button type="button" class="x" id="invClose" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="invH">Invite friends</h2><button type="button" class="x" id="invClose" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="invHave">
     <div class="grpcard"><span id="invAvs"></span><div class="t"><b id="invGrp"></b><span class="note" id="invMeta"></span></div></div>
     <button type="button" class="pri big wide" id="invShare">Share invite link</button>
@@ -1312,7 +1329,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dGroup" aria-labelledby="gH"><form id="fGroup">
-  <div class="dh"><h2 id="gH">New group</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="gH">New group</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="seg" id="gMode" role="group" aria-label="Start or join a group"><button type="button" data-m="new" class="on" aria-pressed="true">Start a group</button><button type="button" data-m="join" aria-pressed="false">Join with a code</button></div>
   <div id="gNew">
     <div class="gpicrow"><span id="gPicPrev"></span><div class="gpb"><button type="button" id="gPicBtn">Add a picture</button><button type="button" class="link" id="gPicDel" hidden>Remove picture</button></div></div>
@@ -1331,7 +1348,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dGGames" aria-labelledby="ggH"><form id="fGG">
-  <div class="dh"><h2 id="ggH">Group games</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="ggH">Group games</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="note" id="ggSub" style="margin:0"></p>
   <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label for="ggQ" class="sr">Search games</label><input id="ggQ" type="search" autocomplete="off" placeholder="Search games" enterkeyhint="search"></div>
   <div class="res" id="ggList"></div>
@@ -1339,7 +1356,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dFriend" aria-labelledby="frH"><form id="fFriend">
-  <div class="dh"><h2 id="frH">Add friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="frH">Add friends</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="note" style="margin:0 0 16px">Your friends list is your own. Send a request, and once they accept you're on each other's <b>Friends</b> leaderboard.</p>
   <label for="frQ">Find someone by username or name</label>
   <div class="searchbox" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="frQ" type="search" placeholder="Username or name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="search"></div>
@@ -1364,33 +1381,33 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 </form></dialog>
 
 <dialog id="dChal" aria-labelledby="chalH"><form method="dialog">
-  <div class="dh"><h2 id="chalH">Challenge friends</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="chalH">Challenge friends</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="chalSub" class="note" style="margin:0 0 8px"></p>
   <div class="res chalres" id="chalList"></div>
 </form></dialog>
 
 <dialog id="dNudge" aria-labelledby="nudH"><form method="dialog">
-  <div class="dh"><h2 id="nudH">Nudge the group</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="nudH">Nudge the group</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="nudSub" class="note" style="margin:0"></p>
   <div id="nudWho" class="nudwho"></div>
   <label for="nudMsg">Your message</label>
   <textarea id="nudMsg" maxlength="400" rows="4"></textarea>
-  <button type="button" class="pri big wide" id="nudSend">👋 Send nudge</button>
+  <button type="button" class="pri big wide" id="nudSend"><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg> Send nudge</button>
   <p class="note" id="nudHow" style="margin:8px 0 0"></p>
   <p class="err" id="nudErr" role="alert"></p>
 </form></dialog>
 
 <dialog id="dReport" aria-labelledby="repH"><form id="fReport">
-  <div class="dh"><h2 id="repH">Report a problem</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="repH">Report a problem</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="repForm">
   <p class="note" style="margin:0">A score that looks wrong, something broken, a game you'd like added: tell us. We read every report.</p>
   <label id="repKindL">What's it about?</label>
   <div class="rkinds" id="repKind" role="radiogroup" aria-labelledby="repKindL">
-    <button type="button" role="radio" aria-checked="false" data-k="scoring"><span class="ri" aria-hidden="true">🎯</span>Wrong score</button>
-    <button type="button" role="radio" aria-checked="false" data-k="bug"><span class="ri" aria-hidden="true">🐞</span>Broken page</button>
-    <button type="button" role="radio" aria-checked="false" data-k="game"><span class="ri" aria-hidden="true">🧩</span>Game request</button>
-    <button type="button" role="radio" aria-checked="false" data-k="idea"><span class="ri" aria-hidden="true">💡</span>An idea</button>
-    <button type="button" role="radio" aria-checked="false" data-k="other"><span class="ri" aria-hidden="true">💬</span>Something else</button>
+    <button type="button" role="radio" aria-checked="false" data-k="scoring"><span class="ri" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span>Wrong score</button>
+    <button type="button" role="radio" aria-checked="false" data-k="bug"><span class="ri" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg></span>Broken page</button>
+    <button type="button" role="radio" aria-checked="false" data-k="game"><span class="ri" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg></span>Game request</button>
+    <button type="button" role="radio" aria-checked="false" data-k="idea"><span class="ri" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg></span>An idea</button>
+    <button type="button" role="radio" aria-checked="false" data-k="other"><span class="ri" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Something else</button>
   </div>
   <div id="repGameWrap"><label for="repGame">Which game?</label><select id="repGame"></select></div>
   <div class="rabout" id="repAbout" hidden></div>
@@ -1402,7 +1419,7 @@ input:focus-within{outline:2px solid var(--ink);outline-offset:2px}
   <button class="pri big wide" id="repSend" style="margin-top:16px">Send report</button>
   </div>
   <div id="repDone" class="rdone" hidden>
-    <div class="remo" aria-hidden="true">🙌</div>
+    <div class="remo"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div>
     <h3 style="font-size:var(--t4);margin:12px 0 4px" tabindex="-1" id="repDoneH">Thanks, we got it</h3>
     <p class="note" id="repDoneT" style="margin:0 auto;max-width:32ch"></p>
     <div class="stackbtns"><button type="button" class="pri big wide" data-close>Done</button></div>
@@ -1424,6 +1441,8 @@ const GOOGLE_RETURN = (() => {
   return { token: h.get('id_token'), state: h.get('state'), error: h.get('error') };
 })();
 const $ = s => document.querySelector(s);
+// An icon from the sprite at the top of the page.
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
 const pad2 = n => String(n).padStart(2,'0');
@@ -1512,7 +1531,7 @@ function progBar(b){
   const reset = () => { clearInterval(tick); b.classList.remove('pb', 'go', 'ok'); b.innerHTML = html; b.style.width = w; b.disabled = false; b.removeAttribute('aria-busy'); };
   return {
     async done(word = 'Saved'){ await wait(Math.max(0, 260 - (performance.now() - t0))); clearInterval(tick); p = 100; set(); await wait(260);
-      b.textContent = '✓ ' + word; b.classList.add('ok'); b.classList.remove('go'); await wait(430); reset(); },
+      b.innerHTML = ic('check') + ' ' + esc(word); b.classList.add('ok'); b.classList.remove('go'); await wait(430); reset(); },
     fail:reset };
 }
 // Hold to confirm: put data-hold on a button and its click only goes through after it has been held for .9 seconds
@@ -1949,10 +1968,10 @@ function renderHero(){
   const poured = S.fresh && shownTotal != null && total !== shownTotal && !reduced();
   const star = `<svg class="hstar${poured ? ' pour' : ''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="starClip"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></clipPath><path class="hsb" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/><g clip-path="url(#starClip)"><path class="hsw" d="M-24 3q6-3 12 0t12 0 12 0 12 0 12 0 12 0V44H-24z"/></g></svg>`;
   const score = `<button type="button" class="hstat" data-ex="today" aria-label="Score today: ${total}. How it's worked out">${star}<b id="sToday">${total}</b></button>`;
-  const streak = `<button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span aria-hidden="true">🔥</span><span id="sStreak">${si.streak || 0}</span></button>`;
+  const streak = `<button type="button" class="hpill" data-ex="streak" aria-label="${si.streak || 0}-day streak${si.freezes ? `, ${si.freezes} freezes` : ''}"><span class="flame">${ic('flame')}</span><span id="sStreak">${si.streak || 0}</span></button>`;
   const count = `<span class="hcount" id="sPlayed" aria-label="${done.length} of ${N} games played today">${done.length}<small>/${N}</small></span>`;
   const play = d => d.url ? `href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}"` : `href="#games"`;
-  const nextChip = next ? `<a class="hnext" ${play(next)} title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg"><span aria-hidden="true">✓</span><span class="sr">${esc(msg)}</span></span>`;
+  const nextChip = next ? `<a class="hnext" ${play(next)} title="Next: ${esc(next.name)}">${icon(next.name, next.url, next.shade || next.color, '', next.image || '')}<span class="sr">Play ${esc(next.name)} next, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : `<span class="hdone" id="heroMsg">${ic('check')}<span class="sr">${esc(msg)}</span></span>`;
   // "Open your stack": 2+ games left to play. Computer: one click opens them all in new tabs. Phone: opens the
   // next one, and each time you come back a banner offers the one after (phones allow one new tab per tap).
   const todo = stackTodo(), step = stepMode();
@@ -2025,7 +2044,7 @@ function popupHelp(opened, blocked, asked){
     firefox:[`Click <b>Options</b> in the yellow bar at the top of this page.`, `Choose <b>Allow pop-ups for ${host}</b>.`, `Press the button below.`]
   }[br];
   // A small picture of where to click, so it's found at a glance.
-  const pic = br === 'chrome' ? `<div class="ppic" aria-hidden="true"><span class="pbar"><span class="plock">🔒</span>${host}<span class="pspot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M15 13l4 4M19 13l-4 4"/></svg></span><span class="pstar">☆</span></span></div>`
+  const pic = br === 'chrome' ? `<div class="ppic" aria-hidden="true"><span class="pbar"><span class="plock">${ic('lock')}</span>${host}<span class="pspot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M15 13l4 4M19 13l-4 4"/></svg></span><span class="pstar">☆</span></span></div>`
     : br === 'safari' ? `<div class="ppic" aria-hidden="true"><span class="pbar pmenu"><b>Safari</b><span class="pspot ptext">Settings for ${host}…</span></span><span class="pbar prow">Pop-up Windows<span class="pspot ptext">Allow ▾</span></span></div>`
     : `<div class="ppic" aria-hidden="true"><span class="pbar pyel">Firefox prevented this site from opening pop-ups.<span class="pspot ptext">Options</span></span></div>`;
   const chips = blocked.map(d => `<a class="hnext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon(d.name, d.url, d.shade || d.color, '', d.image || '')}<span>${esc(d.name)}</span><span class="sr">, opens in a new tab</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`).join('');
@@ -2046,7 +2065,7 @@ function runBanner(p){
   if (!next) { store.set('dgd_run', null); return false; }
   const n = run.ids.length, at = Math.min(n, run.opened.length + 1), name = cur && esc(gameDef(cur).name);
   $('#banner').innerHTML = `<div class="banner runb"><span>${curLeft ? `Back from <b>${name}</b>? Log it, then on to <b>${esc(next.name)}</b>.` : `Next in your stack: <b>${esc(next.name)}</b> <span class="note">(${at} of ${n})</span>`}</span>
-    <span class="runa"><button type="button" class="ghost" id="rStop">Stop</button>${curLeft ? `<button type="button" class="pri" id="rLog">Log ${name}</button>` : ''}<a class="btn${curLeft ? '' : ' pri'}" id="rNext" href="${esc(next.url)}" target="_blank" rel="noopener noreferrer">${curLeft ? 'Next' : 'Play'}<span class="sr"> ${esc(next.name)}, opens in a new tab</span><span aria-hidden="true"> ↗</span></a></span></div>`;
+    <span class="runa"><button type="button" class="ghost" id="rStop">Stop</button>${curLeft ? `<button type="button" class="pri" id="rLog">Log ${name}</button>` : ''}<a class="btn${curLeft ? '' : ' pri'}" id="rNext" href="${esc(next.url)}" target="_blank" rel="noopener noreferrer">${curLeft ? 'Next' : 'Play'}<span class="sr"> ${esc(next.name)}, opens in a new tab</span> ${ic('out')}</a></span></div>`;
   $('#rStop').addEventListener('click', () => { store.set('dgd_run', null); store.set('dgd_playing', null); $('#banner').innerHTML = ''; renderHero(); });
   $('#rLog')?.addEventListener('click', () => openLog(p.id));
   $('#rNext').addEventListener('click', () => startRun(next.id));
@@ -2093,10 +2112,10 @@ function renderTiles(){
   const tile = g => {
     const d = gameDef(g), sc = myScore(d.id, t);
     return `<div class="tile${sc ? ' done' : ''}${S.fresh === d.id && !reduced() ? ' pop' : ''}" data-id="${esc(d.id)}" style="--gc:${d.shade}">
-      <div class="pic">${gpic(d)}${sc ? '<span class="chk" aria-hidden="true">✓</span>' : ''}<button type="button" class="ghost more" data-edit="${esc(d.id)}" aria-label="Tile settings for ${esc(d.name)}">⋯</button></div>
+      <div class="pic">${gpic(d)}${sc ? `<span class="chk">${ic('check')}</span>` : ''}<button type="button" class="ghost more" data-edit="${esc(d.id)}" aria-label="Tile settings for ${esc(d.name)}">${ic('more')}</button></div>
       <div class="tb"><div><h3>${esc(d.name)}</h3><small>${esc(hostOf(d.url) || 'no website')}</small></div>
       ${sc ? `<button type="button" class="sc" data-why="${esc(d.id)}|${esc(t)}|me"><b>${sc.points}</b><span>${esc(sc.detail || '')}</span><span class="sr"> score today. See how it was scored</span></button>` : `<div class="sc none"><span>Not played yet</span></div>`}
-      <div class="ta">${d.url ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : '<span></span>'}<button type="button" data-log="${esc(d.id)}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div></div></div>`;
+      <div class="ta">${d.url ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-play="${esc(d.id)}">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : '<span></span>'}<button type="button" data-log="${esc(d.id)}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div></div></div>`;
   };
   const drop = (z, txt) => `<div class="dropzone" data-drop="${z}"><span>${txt}</span></div>`;
   const st = stackGames(), more = moreGames(); store.set('dgd_ntiles', [st.length, more.length]);
@@ -2357,11 +2376,11 @@ function renderRules(){
     ['groups', 'Groups', 'Everyone in the group, friends or not. Join with an invite link or code. Whoever started it can remove members.'],
     ['global', 'Global', `Everyone on ${site}. Only display names and totals show, and you can hide yourself on <a href="#me">Me</a>.`]];
   const sec = (t, body) => `<details><summary>${t}</summary><div class="rb">${body}</div></details>`;
-  $('#rules').innerHTML = `<ol class="rsteps">
-      <li><span class="rn" aria-hidden="true">1</span><div><b>Every result scores 0 to 100</b><p>The better you do, the more you score. Tap any score to see how it was worked out.</p></div></li>
-      <li><span class="rn" aria-hidden="true">2</span><div><b>Counted games add up</b><p>Each counted game is worth up to 100, so 4 counted games means up to 400 points.</p></div></li>
-      <li><span class="rn" aria-hidden="true">3</span><div><b>Most points wins</b><p>A counted game you skip scores 0. Ties go to most wins.</p></div></li>
-    </ol>
+  $('#rules').innerHTML = `<ul class="rsteps">
+      <li><div><b>Every result scores 0 to 100</b><p>The better you do, the more you score. Tap any score to see how it was worked out.</p></div></li>
+      <li><div><b>Counted games add up</b><p>Each counted game is worth up to 100, so 4 counted games means up to 400 points.</p></div></li>
+      <li><div><b>Most points wins</b><p>A counted game you skip scores 0. Ties go to most wins.</p></div></li>
+    </ul>
     <div class="racc">
     ${sec('How a result becomes a score', `<p class="wcap">Wordle, for example</p><div class="wsc" role="img" aria-label="Wordle: 1 try 100, 2 tries 83, 3 tries 67, 4 tries 50, 5 tries 33, 6 tries 17, missed up to 8">${[['1',100],['2',83],['3',67],['4',50],['5',33],['6',17],['X','0–8']].map(([t, v]) => `<span>${t}<i>${v}</i></span>`).join('')}</div>
       <ul class="rlist"><li><b>Tries</b><span>Every extra try costs the same.</span></li><li><b>Time</b><span>Your target time or faster is 100. Twice as long is 50.</span></li><li><b>Golf</b><span>Even par is 50, and each stroke under or over moves it 15.</span></li><li><b>Points</b><span>Your share of the most you could get.</span></li><li><b>Missed</b><span>A little credit for progress, always less than the worst solve.</span></li></ul>`)}
@@ -2451,7 +2470,7 @@ function renderFriends(){
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
     const un = id => S.unames?.[id] ? `@${esc(S.unames[id])} · ` : '';
     const row = id => { const n = S.scores.filter(x => x.user_id === id && x.puzzle_date === t).length;
-      return `<div class="lr">${avatar(who(id), '', id)}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today\u00a0✓` : 'Not played yet today'}</small></div><button type="button" class="link" data-hold="Hold to remove" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends, press and hold">Remove</button></div>`; };
+      return `<div class="lr">${avatar(who(id), '', id)}<div class="t"><b>${esc(who(id))}</b><small>${un(id)}${n ? `Played ${n} today` : 'Not played yet today'}</small></div><button type="button" class="link" data-hold="Hold to remove" data-unfriend="${esc(id)}" aria-label="Remove ${esc(who(id))} from your friends, press and hold">Remove</button></div>`; };
     const req = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}wants to be friends</small></div><div class="acts2"><button type="button" class="link" data-fdecline="${esc(r.id)}" aria-label="Decline ${esc(r.name || 'this')} request">Decline</button><button type="button" class="pri" data-faccept="${esc(r.id)}" aria-label="Accept ${esc(r.name || 'this')} request">Accept</button></div></div>`;
     const sent = r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? `@${esc(r.username)} · ` : ''}request sent</small></div><button type="button" class="link" data-fcancel="${esc(r.id)}" aria-label="Cancel your request to ${esc(r.name || 'them')}">Cancel</button></div>`;
     $('#fgroup').innerHTML = (inc.length ? `<p class="lsub">Friend request${inc.length === 1 ? '' : 's'}</p>` + inc.map(req).join('') : '')
@@ -2472,7 +2491,7 @@ function renderFriends(){
     html += `<p class="note" style="margin:16px 0">${fids.length ? 'You already play everything your friends play. Nice.' : 'Invite friends and we\'ll recommend the games they play.'}</p>`;
   }
   $('#recs').innerHTML = html;
-  $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?', '', id)).join('')}</div>${mine.has(m.id) ? '<span class="have">✓ You play it</span>' : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
+  $('#fplay').innerHTML = fids.length ? (fg.length ? fg.map(m => `<div class="lr">${gpic(m.d, 'sm')}<div class="t"><b>${esc(m.d.name)}</b><small>${m.players.size} friend${m.players.size === 1 ? '' : 's'}<span class="wo"> · ${m.recent} result${m.recent === 1 ? '' : 's'} in 2 weeks</span></small></div><div class="avs sm">${[...m.players].slice(0,3).map(id => avatar(S.people[id] || '?', '', id)).join('')}</div>${mine.has(m.id) ? `<span class="have">${ic('check')} You play it</span>` : `<button type="button" data-fadd="${esc(m.id)}">+ Add<span class="sr"> ${esc(m.d.name)}</span></button>`}</div>`).join('') : '<p class="note" style="margin:16px 0">Your friends haven\'t added any games yet.</p>')
     : `<div class="empty-lb"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div>No friends here yet. Invite a few and you'll see what they play.</div>`;
   const sharedN = active().filter(g => fg.some(m => m.id === g.game_id)).length;
   $('#fstats').innerHTML = `<p class="note" style="margin:0">Games you share with friends</p><p class="big3" style="margin:8px 0 4px">${sharedN}<span class="note" style="font-size:var(--t3);font-weight:600;letter-spacing:0"> of ${active().length}</span></p><p class="note" style="margin:0">Only games you share count on the leaderboard. Each is worth up to 100 points a day, and skipping one scores 0.</p>`;
@@ -2587,7 +2606,7 @@ async function sendChallenge(sel, btn){
   const phone = navigator.share && matchMedia('(pointer:coarse)').matches;
   if (phone) { try { await navigator.share(data); done(); return; } catch(e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(data.text + '\n' + data.url); toast(sel === 'all' ? 'Challenge copied. Paste it into your group chat.' : `${data.title} copied. Paste it into your group chat.`);
-    if (btn) { const lab = btn.querySelector('b') || btn, t = lab.textContent; lab.textContent = 'Copied ✓'; setTimeout(() => { lab.textContent = t; }, 2000); } done(); }
+    if (btn) { const lab = btn.querySelector('b') || btn, t = lab.textContent; lab.textContent = 'Copied'; setTimeout(() => { lab.textContent = t; }, 2000); } done(); }
   catch(e) { if (navigator.share) { try { await navigator.share(data); done(); return; } catch(e2) { if (e2.name === 'AbortError') return; } } toast(`Couldn't copy here. Send your friends ${location.host} instead.`); }
 }
 async function shareText(data){
@@ -2646,8 +2665,8 @@ function featAdHtml(spot = 'games'){
   return (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
     + `<div class="adbody"><span class="tag">${esc(A.label || 'Featured')}</span><div class="adhead">${gpic(d)}<div><h3>${esc(A.name)}</h3><small class="note">${esc(hostOf(A.url))} · Sponsored</small></div></div>`
     + (A.blurb ? `<p class="note adblurb">${esc(A.blurb)}</p>` : '')
-    + `<div class="adbtns"><a class="btn pri" ${go}>${esc(A.cta || 'Try this game')} ↗<span class="sr"> (opens ${esc(A.name)})</span></a>`
-    + (have ? `<span class="have">✓ In your games</span>` : `<button type="button" data-fadd="${esc(gid)}" data-adclick="add">${spot === 'today' ? '+ Add' : '+ Add to my games'}<span class="sr"> ${esc(A.name)} to my games</span></button>`) + `</div></div>`;
+    + `<div class="adbtns"><a class="btn pri" ${go}>${esc(A.cta || 'Try this game')} ${ic('out')}<span class="sr"> (opens ${esc(A.name)})</span></a>`
+    + (have ? `<span class="have">${ic('check')} In your games</span>` : `<button type="button" data-fadd="${esc(gid)}" data-adclick="add">${spot === 'today' ? '+ Add' : '+ Add to my games'}<span class="sr"> ${esc(A.name)} to my games</span></button>`) + `</div></div>`;
 }
 function renderAd(){
   const a = CFG.ad || {}, el = $('#adSlot');
@@ -2657,7 +2676,7 @@ function renderAd(){
   const link = safeUrl(a.link), img = safeUrl(a.image);
   el.setAttribute('aria-label', 'Advertisement');
   el.innerHTML = a.sponsor
-    ? `<span class="tag">${esc(a.label || 'Ad')}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}<h3 style="margin-top:12px">${esc(a.sponsor)}</h3>${a.text ? `<p class="note" style="margin:0 0 12px">${esc(a.text)}</p>` : ''}${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer sponsored">Visit ↗</a>` : ''}`
+    ? `<span class="tag">${esc(a.label || 'Ad')}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}<h3 style="margin-top:12px">${esc(a.sponsor)}</h3>${a.text ? `<p class="note" style="margin:0 0 12px">${esc(a.text)}</p>` : ''}${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer sponsored">Visit ${ic('out')}</a>` : ''}`
     : `<span class="tag">${esc(a.label || 'Ad')}</span><h3 style="margin-top:12px">Ad space available</h3><p class="note" style="margin:0">One sponsored slot, shown to people who play daily games.</p>`;
 }
 
@@ -2777,7 +2796,7 @@ function renderHabit(){
   const el = $('#habit'), hide = store.get('dgd_habit_hidden', false);
   el.hidden = hide || !S.ready || !active().length || (LIVE && !S.me); if (el.hidden) { el.innerHTML = ''; return; }
   const steps = { ios:'<ol><li>Tap the Share button in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li></ol>', android:'<ol><li>Open the browser menu (⋮).</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>', desktop:'<p class="note" style="margin:4px 0 0">In Chrome or Edge, use the install icon at the right of the address bar, or bookmark this page.</p>' }[platform()];
-  el.innerHTML = `<button type="button" class="ghost x hx" id="habitHide" aria-label="Hide this card">✕</button><h2 class="h3">Never miss a day</h2>
+  el.innerHTML = `<button type="button" class="ghost x hx" id="habitHide" aria-label="Hide this card">${ic('x')}</button><h2 class="h3">Never miss a day</h2>
     <p class="note" style="margin:0">Add a daily reminder to your calendar. Works with Apple, Google and Outlook.</p>
     <div class="hrow"><label for="remTime" class="sr">Reminder time</label><input id="remTime" type="time" value="${esc(store.get('dgd_rem_time','08:30'))}"><button type="button" id="remAdd">Add to calendar</button></div>
     ${standalone() ? '' : installEvt ? '<button type="button" class="wide" id="instBtn" style="margin-top:12px">Install Daily Game Stack</button>' : `<details class="how"><summary>Add to your home screen</summary>${steps}</details>`}`;
@@ -3139,7 +3158,7 @@ function renderResults(){
     let worst = 0; for (const w of words) { const r = nm.startsWith(w) ? 0 : nm.split(/\s+/).some(x => x.startsWith(w)) ? 1 : nm.includes(w) ? 2 : tg.some(x => x === w || (w.length >= 4 && x.startsWith(w))) ? 3 : hs.some(x => x.startsWith(w)) ? 4 : 9; worst = Math.max(worst, r); } return worst; };
   const match = g => rank(g) < 9;
   const featImg = safeUrl(FEAT.image);
-  const opt = (g, feat) => `<button type="button" data-add="${esc(g.id)}" class="${feat ? 'feat' : ''}" ${have.has(g.id) ? 'disabled' : ''}>${feat && featImg ? `<span class="badge" aria-hidden="true" style="--gc:${g.color || autoColor(g.name)}">${esc(g.name[0])}<img class="ok" src="${esc(featImg)}" alt="" onerror="this.remove()" style="padding:0;object-fit:cover"></span>` : icon(g.name, g.url, g.color)}<span class="t">${feat ? `<span><span class="tag">${esc(FEAT.label || 'Featured')}</span></span>` : ''}<b>${esc(g.name)}</b><small>${feat ? `${esc(FEAT.blurb || '')} · Sponsored` : esc(hostOf(g.url))}</small></span><span class="plus" aria-hidden="true">${have.has(g.id) ? '✓' : '+'}</span>${have.has(g.id) ? '<span class="sr">, already added</span>' : ''}</button>`;
+  const opt = (g, feat) => `<button type="button" data-add="${esc(g.id)}" class="${feat ? 'feat' : ''}" ${have.has(g.id) ? 'disabled' : ''}>${feat && featImg ? `<span class="badge" aria-hidden="true" style="--gc:${g.color || autoColor(g.name)}">${esc(g.name[0])}<img class="ok" src="${esc(featImg)}" alt="" onerror="this.remove()" style="padding:0;object-fit:cover"></span>` : icon(g.name, g.url, g.color)}<span class="t">${feat ? `<span><span class="tag">${esc(FEAT.label || 'Featured')}</span></span>` : ''}<b>${esc(g.name)}</b><small>${feat ? `${esc(FEAT.blurb || '')} · Sponsored` : esc(hostOf(g.url))}</small></span><span class="plus" aria-hidden="true">${have.has(g.id) ? ic('check') : '+'}</span>${have.has(g.id) ? '<span class="sr">, already added</span>' : ''}</button>`;
   const featGame = featOn && presetById(featId);
   const archK = new Set(S.games.filter(g => g.archived).map(g => catKey(gameDef(g).url)).filter(Boolean)), notArch = p => !archK.has(catKey(p.url)) && !S.games.some(g => g.archived && g.game_id === p.id);
   const html = (featGame && match(featGame) && notArch(featGame) ? opt(featGame, true) : '') + PRESETS.filter(p => notArch(p) && !(featOn && (p.id === featId || catKey(p.url) === catKey(FEAT.url))) && match(p)).map((p, i) => [rank(p), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => opt(x[2], false)).join('');
@@ -3173,7 +3192,7 @@ const presetForUrl = u => { const k = catKey(u); if (!k) return null;
     // linkedin.com/games/view/zip/desktop and the like: same site, same game word
     || (MULTI.test(hostOf(u)) && gamePath(u).length ? PRESETS.find(p => hostOf(p.url) === hostOf(u) && gamePath(p.url)[0] === gamePath(u)[0].toLowerCase()) : null) || null; };
 function learnHead(u, name, img){ $('#lPic').innerHTML = icon(name, u, null, '', img || ''); $('#lName').textContent = name; $('#lHost').textContent = hostOf(u); }
-function learnStep(i){ document.querySelectorAll('#lSteps li').forEach(li => { const k = +li.dataset.s; li.className = k < i ? 'done' : k === i ? 'on' : ''; li.querySelector('.dot').textContent = k < i ? '✓' : ''; }); }
+function learnStep(i){ document.querySelectorAll('#lSteps li').forEach(li => { const k = +li.dataset.s; li.className = k < i ? 'done' : k === i ? 'on' : ''; li.querySelector('.dot').innerHTML = k < i ? ic('check') : ''; }); }
 async function learnAdd(url){
   const u = normUrl(url); if (!u) return;
   const key = catKey(u), pre = presetForUrl(u);
@@ -3657,7 +3676,7 @@ async function frSearch(){
   try {
     const rows = await FR.call('search_people', { q }); if (n !== frSeq) return;
     $('#frRes').innerHTML = (rows || []).length ? rows.map(r => `<div class="lr">${avatar(r.name || '?')}<div class="t"><b>${esc(r.name || 'Player')}</b><small>${r.username ? '@' + esc(r.username) : ''}</small></div>${
-      r.status === 'friend' ? '<span class="state ok">✓ Friends</span>' : r.status === 'sent' ? '<span class="state">Requested</span>'
+      r.status === 'friend' ? `<span class="state ok">${ic('check')} Friends</span>` : r.status === 'sent' ? '<span class="state">Requested</span>'
       : r.status === 'incoming' ? `<button type="button" class="pri" data-faccept="${esc(r.id)}">Accept<span class="sr"> ${esc(r.name || '')}</span></button>`
       : `<button type="button" class="pri" data-freq="${esc(r.id)}">Add<span class="sr"> ${esc(r.name || '')}</span></button>`}</div>`).join('')
       : `<p class="note" style="margin:12px 0 0">No one found. Check the spelling, or send your friend link instead.</p>`;
@@ -3929,7 +3948,7 @@ function drawGG(){
   const playing = items.filter(m => m.who.size), more = items.filter(m => !m.who.size);
   const sub = m => m.who.size ? `${m.who.size} of ${n} member${n === 1 ? '' : 's'} play${m.who.size === 1 ? 's' : ''} it` : 'Not played in this group yet';
   const row = m => {
-    if (gg.mode === 'edit') { const on = gg.pick.has(m.id); return `<button type="button" class="ggrow${on ? ' on' : ''}" data-ggpick="${esc(m.id)}" aria-pressed="${on}">${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}${sug.has(m.id) ? ' · suggested' : ''}</small></span><span class="ggchk" aria-hidden="true">${on ? '✓' : ''}</span></button>`; }
+    if (gg.mode === 'edit') { const on = gg.pick.has(m.id); return `<button type="button" class="ggrow${on ? ' on' : ''}" data-ggpick="${esc(m.id)}" aria-pressed="${on}">${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}${sug.has(m.id) ? ' · suggested' : ''}</small></span><span class="ggchk" aria-hidden="true">${on ? ic('check') : ''}</span></button>`; }
     const st = listed.has(m.id) ? 'On the list' : sug.has(m.id) ? 'Suggested' : '';
     return `<button type="button" class="ggrow" data-ggsugg="${esc(m.id)}"${st ? ' disabled' : ''}>${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}</small></span><span class="ggst${st ? '' : ' go'}">${st || 'Suggest'}</span></button>`; };
   $('#ggList').innerHTML = (playing.length ? `<p class="lsub">Played in this group</p>${playing.map(row).join('')}` : '')
@@ -3977,7 +3996,7 @@ function renderGroupPage(){
     <div class="gpt"><h2 class="gpname" id="gpName">${esc(g.name)}</h2>
     ${g.about ? `<p class="gpabout">${esc(g.about)}</p>` : mine ? `<p class="gpabout"><button type="button" class="link" data-gedit>Add a picture and intro</button></p>` : ''}
     <p class="note gpmeta">${[`${n} member${n === 1 ? '' : 's'}`, `${played} result${played === 1 ? '' : 's'} this week`, GL.length ? `${GL.length} group game${GL.length === 1 ? '' : 's'}` : `${common} shared game${common === 1 ? '' : 's'}`, by, since ? `since ${esc(since)}` : ''].filter(Boolean).join(' · ')}</p></div>
-    <div class="gpbtns">${n > 1 ? `<button type="button" class="pri" data-gchal>⚔️ Challenge</button><button type="button" data-gnudge>${nudgedToday(g) ? '👋 Nudged ✓' : '👋 Nudge'}</button><button type="button" data-ginvite>+ Invite</button>` : '<button type="button" class="pri" data-ginvite>+ Invite</button><button type="button" data-gchal>⚔️ Challenge</button>'}${mine ? '<button type="button" data-gedit>Edit</button>' : ''}</div>
+    <div class="gpbtns">${n > 1 ? `<button type="button" class="pri" data-gchal>${ic('trophy')} Challenge</button><button type="button" data-gnudge>${nudgedToday(g) ? `${ic('check')} Nudged` : `${ic('wave')} Nudge`}</button><button type="button" data-ginvite>+ Invite</button>` : `<button type="button" class="pri" data-ginvite>+ Invite</button><button type="button" data-gchal>${ic('trophy')} Challenge</button>`}${mine ? '<button type="button" data-gedit>Edit</button>' : ''}</div>
   </section>`;
   // Group games: the creator's list (only these count, and every result counts), members' suggestions, and what's played.
   const stat = id => { const m = gm[id]; return m ? `${m.who.size} of ${pm(n)} · ${m.n} result${m.n === 1 ? '' : 's'} this month` : 'No results this month yet'; };
@@ -3985,7 +4004,7 @@ function renderGroupPage(){
   const sugRows = SG.length ? `<p class="lsub">${mine ? 'Suggested by members' : 'Suggestions'}</p>` + SG.map(r => gRow(r.game_id, r.name, `Suggested by ${r.suggested_by === S.me.id ? 'you' : esc(who(r.suggested_by))}${mine ? '' : ` · waiting for ${boss}`}`,
       mine ? `<div class="acts2"><button type="button" class="link" data-ggno="${esc(r.game_id)}" aria-label="Decline ${esc(defFor(r.game_id, r.name).name)}">Decline</button><button type="button" class="pri" data-ggok="${esc(r.game_id)}" aria-label="Approve ${esc(defFor(r.game_id, r.name).name)}">Approve</button></div>` : '')).join('') : '';
   const playBtn = (id, name) => { const d = defFor(id, name), sc = myScore(id, today());
-    return `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span><span aria-hidden="true">↗</span></a>` : ''}<button type="button" class="gplay" data-gglog="${esc(id)}" data-ggname="${esc(name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`; };
+    return `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : ''}<button type="button" class="gplay" data-gglog="${esc(id)}" data-ggname="${esc(name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`; };
   const listRows = GL.length ? GL.map(r => gRow(r.game_id, r.name, stat(r.game_id), playBtn(r.game_id, r.name))).join('')
     : off ? '' : `<p class="note gglead">${mine ? 'Pick the games your group plays. Then only those count on the group leaderboard, and every result counts, even if only one of you played.' : `${boss === 'you' ? 'You haven\'t' : `${boss} hasn't`} picked the group's games yet, so any game 2 or more of you play counts. Suggest one!`}</p>`
       + (mine && !off ? `<button type="button" class="pri wide" data-ggedit>Choose the group's games</button>` : '')
@@ -4041,14 +4060,14 @@ function nudgeMsg(g){
 function openNudge(g){
   if (LIVE && !S.me) return openAuth();
   S.nudG = g; const { done, todo } = groupToday(g), n = done.length + todo.length;
-  const chip = (id, ok) => { const nm = nameOf(id); return `<span class="chip${ok ? ' ok' : ''}">${avatar(nm, '', id)}${esc(nm)}${id === S.me?.id ? ' (you)' : ''}${ok ? ' ✓' : ''}</span>`; };
+  const chip = (id, ok) => { const nm = nameOf(id); return `<span class="chip${ok ? ' ok' : ''}">${avatar(nm, '', id)}${esc(nm)}${id === S.me?.id ? ' (you)' : ''}${ok ? ' ' + ic('check') : ''}</span>`; };
   $('#nudH').textContent = `Nudge ${g.name}`; $('#nudErr').textContent = '';
-  $('#nudSub').textContent = !todo.length ? 'Everyone has played today 🎉 You can still send a nudge.' : done.length ? `${done.length} of ${n} have played today.` : 'Nobody has played yet today.';
+  $('#nudSub').textContent = !todo.length ? 'Everyone has played today. You can still send a nudge.' : done.length ? `${done.length} of ${n} have played today.` : 'Nobody has played yet today.';
   $('#nudWho').innerHTML = (todo.length ? `<div><p class="lsub">Still to play today</p><div class="nw">${todo.map(id => chip(id)).join('')}</div></div>` : '')
     + (done.length ? `<div><p class="lsub">Played today</p><div class="nw">${done.map(id => chip(id, true)).join('')}</div></div>` : '');
   $('#nudMsg').value = nudgeMsg(g);
   const again = nudgedToday(g), phone = navigator.share && matchMedia('(pointer:coarse)').matches;
-  $('#nudSend').textContent = again ? (phone ? '👋 Share the message again' : '👋 Copy the message again') : '👋 Send nudge';
+  $('#nudSend').innerHTML = ic('wave') + (again ? (phone ? ' Share the message again' : ' Copy the message again') : ' Send nudge');
   $('#nudHow').textContent = !LIVE ? 'This is the demo: the message is real, but members only get an alert on the live site.'
     : again ? `You already nudged ${g.name} today, so members have their alert. You can still send the message to your group chat.`
     : `Everyone else in ${g.name} gets an alert on ${CFG.siteName || 'Daily Game Stack'}, and ${phone ? 'your share sheet opens so you can text it to the group chat' : 'the message is copied so you can paste it into your group chat'}. No texts or emails are sent for you.`;
@@ -4093,7 +4112,7 @@ function renderNudge(){
   if (!list.length) { el.innerHTML = ''; return; }
   const x = list[0], g = S.groups.find(y => y.id === x.group_id), from = who(x.from_user), { done, todo } = groupToday(g), n = done.length + todo.length, more = list.length - 1;
   const mine = S.scores.some(y => y.user_id === me && y.puzzle_date === today());
-  el.innerHTML = `<div class="card nudban" role="status" style="--gc:${gColor(g)}"><span class="nwave" aria-hidden="true">👋</span><div class="nt"><b>${esc(from)} nudged ${esc(g.name)} to play</b><small>${done.length} of ${n} played today${mine ? '' : ', not you yet'}.${more ? ` ${more} more nudge${more === 1 ? '' : 's'} today.` : ''}</small></div>
+  el.innerHTML = `<div class="card nudban" role="status" style="--gc:${gColor(g)}"><span class="nwave">${ic('wave')}</span><div class="nt"><b>${esc(from)} nudged ${esc(g.name)} to play</b><small>${done.length} of ${n} played today${mine ? '' : ', not you yet'}.${more ? ` ${more} more nudge${more === 1 ? '' : 's'} today.` : ''}</small></div>
     <div class="acts2"><button type="button" class="ghost" data-nudno aria-label="Dismiss nudge">Not now</button><button type="button" data-nudgo="${esc(g.id)}">See group</button><button type="button" class="pri" data-nudlog>Log a score</button></div></div>`;
   el.dataset.keys = list.map(key).join(',');
 }
