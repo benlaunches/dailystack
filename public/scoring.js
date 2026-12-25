@@ -382,9 +382,11 @@ const PRESETS = [
   // the time in the paste, with each hint or mistake adding 0:30 (the games count both on screen). Yearspan has no clock:
   // fewer hints is better (its own page says every hint counts in your score).
   ...[['submarine-spotter','Submarine Spotter','#1e3a8a','logic battleship submarines sonar grid',/\b(?:Submarine|Sub)\s*Spotter\b/i,120],
-      ['campsite','Campsite','#15803d','logic tents trees grid',/\bCampsite\b/i,90],
-      ['first-to-last','First to Last','#7e22ce','logic order clues people',/\bFirst\s*to\s*Last\b/i,90]].map(([slug, name, color, tags, detect, n]) => ({
-    id:'site:puzzorium.com/' + slug, color, name, url:`https://puzzorium.com/${slug}/`, tags:'puzzorium ' + tags, scoring:{ type:'time', n }, detect,
+      // WellDig was called Campsite until Dec 24 (same game, wells and houses instead of tents and trees). The id keeps
+      // the old 'campsite' slug so tiles and scores already saved under it carry on; the link points at the new page.
+      ['campsite','WellDig','#15803d','logic wells houses tents trees grid campsite',/\b(?:Well\s*Dig|Campsite)\b/i,90,'welldig'],
+      ['first-to-last','First to Last','#7e22ce','logic order clues people',/\bFirst\s*to\s*Last\b/i,90]].map(([slug, name, color, tags, detect, n, page = slug]) => ({
+    id:'site:puzzorium.com/' + slug, color, name, url:`https://puzzorium.com/${page}/`, tags:'puzzorium ' + tags, scoring:{ type:'time', n }, detect,
     read:t => { const m = t.match(/(?:^|[^\d:])(?:(\d+):)?(\d{1,2}):(\d\d)(?![\d:])/m); if (!m) return null; const sec = (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]);
       const cnt = re => +((t.match(re) || [])[1] || 0), h = cnt(/(\d+)\s*hints?\b/i) || cnt(/💡\s*(\d+)/u), x = cnt(/(\d+)\s*mistakes?\b/i) || cnt(/❌\s*(\d+)/u);
       const v = sec + 30 * (h + x), p = v <= n ? 100 : Math.max(1, Math.round(100 * n / v)), extra = [h && `${h} hint${h === 1 ? '' : 's'}`, x && `${x} mistake${x === 1 ? '' : 's'}`].filter(Boolean).join(', ');
