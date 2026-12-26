@@ -84,6 +84,7 @@ export const RESULTS = [
   { game:'site:wonderhop.io', src:'made', text:'Wonderhop Abyss\n523 pts', points:75, detail:'523/700', detect:true },
   { game:'site:doomscrillionguide.com', src:'made', text:'Doom Scroll Krillion\n612 pts', points:87, detail:'612/700', detect:true },
   // Dec 25: real shares from the library.
+  { game:'site:just3golf.com', src:'made', text:'Just3Golf · Dec 25\n11 strokes', points:59, detect:true },
   { game:'site:closest2thepin.app', src:'real', text:'⛳ Closest To The Pin · Dec 24\n🏈 NFL: 100\n🏀 NBA: 80\n⚾ MLB: 98\nTotal: 278 / 300', points:93, detail:'278/300', detect:true },
   { game:'site:hankgreen.com/smush', src:'real', text:'www.hankgreen.com/smush · 24 Dec\n407 pts · ★★ pangram first · frik! 😤 · no hints · 3-day streak\n🥞🥞🟨\n🥞⭐🥞\n🥞🥞🥞', points:41, detail:'407/1,000', detect:true },
   { game:'site:smalluniverse.io', src:'real', text:'SMALLUNIVERSE #48 🔭\n986 - 3 connections\n🚀🌑🌑🌕\n________\nTop 2%\nsmalluniverse.io/play', points:98, detail:'top 2%', detect:true },

@@ -363,6 +363,10 @@ const PRESETS = [
     read:t => { const m = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*[×x]\s*score/i); if (!m) return null; const v = Math.min(1000, Math.max(1, num(m[1]))), p = clamp(Math.round(100 * (1 - Math.log10(v) / 3)), 0, 100);
       return { points:p, detail:`${m[1]}× off`, work:`100 × (1 − log10(${m[1]}) ÷ 3) = ${p}`, cmp:-v, kind:'read:fermi' }; },
     how:'your day\'s score is how many times off your guesses were (1× = perfect). On the game\'s own scale: 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0' },
+  // Just3Golf: three new holes a day, par 4 + par 3 + par 5 = par 12 (its how-to-play page). Golf rule against par 12;
+  // a paste that gives its own par or a score against par ("-1", "E") is read as usual.
+  { id:'site:just3golf.com', color:'#15803d', name:'Just3Golf', url:'https://just3golf.com/', tags:'golf sports holes par', scoring:{ type:'strokes', n:12 }, detect:/\bJust\s*3\s*Golf\b/i,
+    how:'3 holes (par 4, 3 and 5, so par 12), scored like the other golf games: even par = 50, better or worse moves it up or down' },
   // Dec 25 review. Real shares from the library:
   // "⛳ Closest To The Pin · Dec 24 / 🏈 NFL: 100 / 🏀 NBA: 80 / ⚾ MLB: 98 / Total: 278 / 300": 3 sports, up to 100 each.
   { id:'site:closest2thepin.app', color:'#166534', name:'Closest To The Pin', url:'https://closest2thepin.app/', tags:'sports nfl nba mlb guess numbers', scoring:{ type:'points', n:300 }, detect:/Closest\s*(?:To\s*The|2\s*the)\s*Pin/i,
