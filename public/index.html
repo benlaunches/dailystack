@@ -89,7 +89,7 @@ window.DGD_CONFIG = {
 
   // Featured game: a picture ad with a "Try this game" button in the ad spot (Leaderboard page, when no paid ad is set),
   // and first in the Add dialog and in "Recommended" on the Friends page, with the label below and a "Sponsored" note.
-  // banner (full https address): the big picture in the ad. image (optional): replaces the game's small icon.
+  // banner (full https address, or a file on this site such as /ads/name.jpg): the big picture in the ad. image (optional): replaces the game's small icon.
   // sold: true shows it on the live site. enabled:false removes it completely.
   featured: { enabled: true, sold: true, label: 'Featured', name: 'One Shot Golf', url: 'https://1shotgolf.com/',
               blurb: 'A new golf hole every day. One round counts, so make your shot. Lowest score wins.', image: '',
@@ -98,7 +98,11 @@ window.DGD_CONFIG = {
               // Two ad spots, counted separately. Each can sell its own game later: put name/url/blurb/banner/image/cta/label
               // inside a spot to override the game above for that spot only, or enabled:false to switch the spot off.
               //   games: the big banner card under your games (every screen)   today: beside the Today card (computers only)
-              spots: { games: {}, today: {} } }
+              // scoring: how the spot's own game is scored when someone adds it from the ad.
+              spots: { games: {},
+                today: { name: 'Just3Golf', url: 'https://just3golf.com/', cta: 'Play free', image: '',
+                         blurb: 'First-person golf, free in your browser.', banner: '/ads/just3golf.jpg',
+                         scoring: { type: 'strokes', n: 4 } } } }
 };
 // ========================================================================================
 </script>
@@ -2213,6 +2217,9 @@ function headToHead(ids, since, only, until, allow, needOver){
 function defFor(gid, name){
   const mine = S.games.find(g => g.game_id === gid); if (mine) return gameDef(mine);
   const f = S.fgames.find(g => g.game_id === gid); if (f) return gameDef({ game_id:gid, name:f.name, url:f.url, scoring:f.scoring, color:f.color, image:f.image });
+  // A game advertised in just one ad spot: its name and scoring come from that spot.
+  const ad = presetById(gid) ? null : SPOTS.map(spotAd).find(a => a && a.url !== FEAT.url && adGameId(a) === gid);
+  if (ad) return gameDef({ game_id:gid, name:ad.name, url:ad.url, scoring:ad.scoring, image:ad.image });
   return gameDef({ game_id:gid, name:presetById(gid) ? null : name });
 }
 function renderBoard(){ const hand = skelTake($('#lb')); drawBoard(); hand?.(); }
@@ -2660,7 +2667,7 @@ function adClick(kind, spot = 'games'){
   const c = store.get('dgd_adclicks', {}), k = `${sponsor}|${spot}|${kind}|${today()}`; c[k] = 1; store.set('dgd_adclicks', c);
 }
 function featAdHtml(spot = 'games'){
-  const A = spotAd(spot) || FEAT, gid = adGameId(A), url = featLink(spot), pic = safeUrl(A.banner), d = defFor(gid), have = active().some(g => g.game_id === gid || hostOf(gameDef(g).url) === hostOf(A.url));
+  const A = spotAd(spot) || FEAT, gid = adGameId(A), url = featLink(spot), pic = /^\/ads\/[\w.-]+$/.test(A.banner || '') ? A.banner : safeUrl(A.banner), d = defFor(gid), have = active().some(g => g.game_id === gid || hostOf(gameDef(g).url) === hostOf(A.url));
   const go = `href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored" data-adclick="try"`;
   return (pic ? `<a class="adpic" ${go} tabindex="-1" aria-hidden="true" style="--gc:${d.shade}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : '')
     + `<div class="adbody"><span class="tag">${esc(A.label || 'Featured')}</span><div class="adhead">${gpic(d)}<div><h3>${esc(A.name)}</h3><small class="note">${esc(hostOf(A.url))} · Sponsored</small></div></div>`
