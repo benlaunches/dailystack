@@ -1,10 +1,10 @@
-// Daily Game Stack · the daily reminder email, as plain functions (no Deno or network), so tests can run it in Node.
+// Daily Game Stack · the daily reminder email (texts are in texts.ts), as plain functions (no Deno or network), so tests can run it in Node.
 // index.ts gives it one row from reminders_due() and sends what it returns.
 
 export type Game = { id: string; name: string; url?: string | null };
 export type TryGame = { key: string; name: string; url: string; image?: string | null } | null;
 export type Due = {
-  user_id: string; email: string; display_name: string; local_date: string; tz: string;
+  user_id: string; email: string | null; phone?: string | null; display_name: string; local_date: string; tz: string;
   games_left: Game[]; games_done: number; games_total: number; streak: number; try_game: TryGame; token: string;
 };
 export type Email = { to: string; subject: string; text: string; html: string; unsubscribe: string };
@@ -69,5 +69,5 @@ ${t ? `<tr><td style="padding-top:16px;font-size:16px;line-height:1.5"><b>Someth
 <tr><td style="padding-top:24px;font-size:12px;color:#6b6257">You turned on daily reminders. <a href="${esc(unsubscribe)}" style="color:#6b6257">Stop these reminders</a></td></tr>
 </table></td></tr></table></body></html>`;
 
-  return { to: d.email, subject, text, html, unsubscribe };
+  return { to: d.email || "", subject, text, html, unsubscribe };
 }
