@@ -28,14 +28,14 @@
 <main>
   <p><a href="/">← Back to Daily Game Stack</a></p>
   <h1>Privacy</h1>
-  <p class="soft">Last updated December 19, 2026</p>
+  <p class="soft">Last updated December 27, 2026</p>
 
   <p>Daily Game Stack keeps all your daily games in one place and lets you compare results with friends. This page explains what we store and why, in plain words.</p>
 
   <h2>What we store</h2>
   <ul>
     <li><b>Your account:</b> your email address and the display name you choose. If you sign in with Google, we receive your Google email and name. We never see your Google password.</li>
-    <li><b>Your phone number:</b> new accounts are asked for a phone number when they sign up. It is private: only you can see it on the site, and only the Daily Game Stack team can see it behind the scenes. It is never shown to friends, groups or on any leaderboard. We may use it to contact you about your account or about Daily Game Stack, and we'll never sell it or give it to advertisers.</li>
+    <li><b>Your phone number:</b> new accounts are asked for a phone number when they sign up. It is private: only you can see it on the site, and only the Daily Game Stack team can see it behind the scenes. It is never shown to friends, groups or on any leaderboard. We'll only text it if you turn on text reminders (see below), and we'll never sell it or give it to advertisers.</li>
     <li><b>Your picture (optional):</b> a profile picture you add, and any picture you add to a group you started. Before it is saved, your browser checks it on your device for explicit content; the check sends nothing anywhere. If people report a picture, we may look at it and take it down.</li>
     <li><b>Your games:</b> the games you add, their names and pictures, and the order you keep them in.</li>
     <li><b>Your results:</b> the results you paste and the scores we work out from them.</li>
@@ -45,6 +45,13 @@
     <li><b>Problem reports:</b> when you send a report, we store what you wrote, the game and result it's about, the page you were on, and your device type, screen size and browser. If you ask us to reply, we use your sign-in email (or the email you typed). Only the Daily Game Stack team reads reports.</li>
   </ul>
 
+  <h2 id="texts">Text messages</h2>
+  <ul>
+    <li><b>Only if you ask:</b> we text you only if you tick the box to turn on text reminders, at sign-up or on the Me page, and then reply YES to our first text. Giving us your phone number doesn't sign you up. We keep the time you ticked the box and the words you agreed to.</li>
+    <li><b>What we send:</b> up to one reminder a day, at the time you pick, only on days you still have games to play, and a text when someone in one of your groups taps Nudge (at most one a day). We never put another player's own words or links in a text.</li>
+    <li><b>Stopping:</b> reply STOP to any text, or turn texts off on the Me page. Reply HELP for help. Message and data rates may apply. Texts aren't a condition of using Daily Game Stack.</li>
+    <li><b>Who sends them:</b> Twilio sends our texts. It receives your phone number and the text, and nothing else about you.</li>
+  </ul>
   <h2>Who can see what</h2>
   <ul>
     <li>Nobody else on Daily Game Stack can see your email address or phone number.</li>
@@ -57,6 +64,7 @@
   <ul>
     <li><b>Supabase</b> stores your account and data.</li>
     <li><b>Cloudflare</b> serves the website.</li>
+    <li><b>Twilio</b> sends text reminders to players who turn them on.</li>
     <li><b>Google</b> handles "Sign in with Google" if you choose it. We also load game icons from game sites and Google's icon service.</li>
     <li><b>Anthropic (Claude)</b> may look at a new game's web address or a pasted result to work out how that game is scored. Your name and email are not sent.</li>
   </ul>

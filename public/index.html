@@ -71,6 +71,10 @@ window.DGD_CONFIG = {
   // Accounts created on or after this time are asked for a phone number (kept private: only its owner can read it).
   // Older accounts are never asked, but anyone can add or change theirs under Your account.
   phoneSince: '2026-12-19T00:00:00Z',
+  // Text reminders and group nudge texts (db/reminders.sql + the send-reminders Edge Function). Opt-in only: players tick a
+  // box and reply YES to one text. Leave enabled:false until the database part is run, Twilio is set up and the function
+  // is live. number: the Twilio number players text YES or START to, like '+18005551234' (shown only when they need it).
+  texts: { enabled: false, function: 'send-reminders', number: '' },
   // Google sign-in uses Google's own button on this page, so Google's screen names this site (not supabase.co).
   // This is the PUBLIC Web client ID from Google Cloud > Google Auth Platform > Clients. '' falls back to the redirect flow.
   googleClientId: '343456334542-3ilpsnu9ctrs5p4f89jcqkcer3bq88bd.apps.googleusercontent.com',
@@ -420,6 +424,9 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 .banner{background:var(--hiBg);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:var(--t2)}
 .nudban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px var(--in);font-size:var(--t2)}.nudban .nwave{color:var(--gc,var(--mut));display:grid}.nudban .nwave .i{width:26px;height:26px}
 .nudban .nt{flex:1 1 200px;min-width:0}.nudban .nt small{display:block;color:var(--mut)}.nudban .acts2{display:flex;gap:8px;margin-left:auto}
+#textBan:empty{display:none}@media(max-width:759px){#textBan{margin-bottom:-12px}}
+label.agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:var(--t1);color:var(--mut);margin:14px 0 0;cursor:pointer;text-wrap:pretty}
+label.agree input{appearance:auto;-webkit-appearance:checkbox;width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0;accent-color:var(--ink);cursor:pointer}
 #nudgeBan:empty{display:none}@media(max-width:759px){#nudgeBan{margin-bottom:-12px}}
 #nudMsg{font:inherit;font-size:var(--t2)}
 .nudwho{display:grid;gap:12px;margin:16px 0 4px}.nudwho .nw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.nudwho .lsub{margin:0}
@@ -1089,6 +1096,7 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
 <main>
   <div class="page" id="pgGames">
   <div id="nudgeBan"></div>
+  <div id="textBan"></div>
   <div class="todayrow">
   <section class="sec" id="today" aria-labelledby="todayH">
     <div class="sech" id="todayHead"><h2 id="todayH">Today <span class="wk" id="todayDate"></span></h2><button type="button" class="info" data-ex="today" aria-label="How today's score works"><span aria-hidden="true">i</span></button></div>
@@ -1300,7 +1308,8 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
   <label for="aEmail" style="margin-top:0">Email</label><input id="aEmail" type="email" autocomplete="email" required>
   <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
   <div id="aNameWrap" hidden><label for="aName">Your name <span class="note">(friends see this)</span></label><input id="aName" autocomplete="nickname" maxlength="40"></div>
-  <div id="aPhoneWrap" hidden><label for="aPhone">Phone number <span class="note">(private, only you see it)</span></label><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567"></div>
+  <div id="aPhoneWrap" hidden><label for="aPhone">Phone number <span class="note">(private, only you see it)</span></label><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567">
+  <label class="agree" id="aTextsWrap" hidden><input type="checkbox" id="aTexts"><span data-consent></span></label></div>
   <button type="button" class="link" id="aForgot" style="margin-top:4px">Forgot password?</button>
   <div class="err" id="aErr" role="alert"></div>
   <button class="pri big wide" id="aIn">Sign in</button><button type="button" class="pri big wide" id="aUp" hidden>Create account</button>
@@ -1321,6 +1330,7 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
   <p class="note" style="margin:4px 0 16px">Add your phone number to finish setting up your account. It stays private: friends, groups and leaderboards never see it.</p>
   <label for="phNum" style="margin-top:0">Phone number</label><input id="phNum" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567" required>
   <p class="note" style="margin:6px 0 0">Outside the US or Canada? Start with + and your country code.</p>
+  <label class="agree" id="phTextsWrap" hidden><input type="checkbox" id="phTexts"><span data-consent></span></label>
   <div class="err" id="phErr" role="alert"></div>
   <button class="pri big wide" id="phSave" style="margin-top:16px">Continue</button>
   <p class="note" style="text-align:center;margin:10px 0 0">Not you? <button type="button" class="link" id="phOut">Sign out</button> · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>
@@ -1430,6 +1440,20 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
   <button type="button" class="pri big wide" id="nudSend"><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg> Send nudge</button>
   <p class="note" id="nudHow" style="margin:8px 0 0"></p>
   <p class="err" id="nudErr" role="alert"></p>
+</form></dialog>
+
+<dialog id="dText" aria-labelledby="txH"><form id="fText">
+  <div class="dh"><h2 id="txH">Text reminders</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="note" id="txState" style="margin:0"></p>
+  <label for="txPhone">Your phone number <span class="note">(private, only you see it)</span></label><input id="txPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="(555) 123-4567">
+  <label for="txTime">Remind me at</label><input id="txTime" type="time" value="19:00" style="max-width:180px">
+  <p class="note" style="margin:6px 0 0">Only on days you still have games to play, and never more than one reminder a day.</p>
+  <label class="agree"><input type="checkbox" id="txNudge" checked><span>Also text me when someone nudges my group</span></label>
+  <label class="agree" id="txAgreeWrap"><input type="checkbox" id="txAgree"><span data-consent></span></label>
+  <div class="err" id="txErr" role="alert"></div>
+  <button class="pri big wide" id="txSave" style="margin-top:16px">Turn on text reminders</button>
+  <div class="acts" style="justify-content:flex-start;margin-top:8px"><button type="button" id="txResend" hidden>Send the text again</button><button type="button" id="txOff" hidden>Turn off texts</button></div>
+  <p class="note" style="margin:10px 0 0">Reply STOP to any text to stop them. <a href="privacy.html#texts" target="_blank" rel="noopener">How we use your number</a></p>
 </form></dialog>
 
 <dialog id="dReport" aria-labelledby="repH"><form id="fReport">
@@ -1749,11 +1773,12 @@ const Demo = {
 const API = {
   async loadMe(){
     S.me = null; S.games = []; S.pics = {};
-    const { data } = await sb.auth.getSession(); const user = data.session?.user; if (!user) { myPhone = null; phoneOn = false; return; }
+    const { data } = await sb.auth.getSession(); const user = data.session?.user; if (!user) { myPhone = null; phoneOn = false; textOn = false; S.text = null; return; }
     checkPhone(user).catch(e => console.warn(e));
     const { data:p, error:pe } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); if (pe) throw pe;
     S.me = p || { id:user.id, display_name:(user.email || 'Player').split('@')[0] };
     S.pics = { [user.id]:okPic(p?.avatar) };
+    loadTexts().then(() => { if (S.ready) { renderShell(); renderTextBan(); } }, e => console.warn(e));
     const { data:g, error:ge } = await sb.from('user_games').select('*').eq('user_id', user.id).order('position'); if (ge) throw ge;
     S.games = lockRules(g || []);
     S.stackCol = S.games.length ? S.games.some(x => 'in_stack' in x) : null;
@@ -1890,7 +1915,8 @@ const API = {
     if (!LIVE) return { app:'Daily Game Stack', note:'demo mode', ...Demo.d };
     const [p, g, s, m] = await Promise.all([sb.from('profiles').select('*').eq('id', S.me.id), sb.from('user_games').select('*').eq('user_id', S.me.id), sb.from('scores').select('*').eq('user_id', S.me.id), sb.from('group_members').select('group_id,joined_at').eq('user_id', S.me.id)]);
     const ph = await sb.from('user_phones').select('phone,updated_at').eq('user_id', S.me.id).maybeSingle().then(r => r.data, () => null);
-    return { app:'Daily Game Stack', exported_at:new Date().toISOString(), profile:p.data, phone:ph, games:g.data, scores:s.data, group_memberships:m.data };
+    const tx = await sb.rpc('my_text_reminders').then(r => r.error ? null : (r.data || [])[0] || null, () => null);
+    return { app:'Daily Game Stack', exported_at:new Date().toISOString(), profile:p.data, phone:ph, text_reminders:tx, games:g.data, scores:s.data, group_memberships:m.data };
   }
 };
 
@@ -2775,12 +2801,14 @@ function renderShell(){
   $('#meCard').innerHTML = S.me ? `<div class="mehead"><button type="button" class="avedit" id="mePic" aria-label="${pic ? 'Change your profile picture' : 'Add a profile picture'}">${avatar(nm, '', S.me.id)}<span class="cam" aria-hidden="true">${CAM}</span></button><div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
     <div class="mestats">${stat('fire', si.streak, 'Day streak', '<path d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/>')}${stat('ice', si.freezes, si.freezes === 1 ? 'Freeze' : 'Freezes', '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 11l3.6-.9-1-3.6M20.4 13l-3.6.9 1 3.6M3.6 13l3.6.9-1 3.6M20.4 11l-3.6-.9 1-3.6"/>', 1)}${stat('games', ng, ng === 1 ? 'Game' : 'Games', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>')}</div>` : '';
   $('#meList').innerHTML = S.me ? `${globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
+    ${textOn ? `<button type="button" id="meText">${ico('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>')}<span class="lbl">Text reminders<small>${esc(textSummary())}</small></span>${chev}</button>` : ''}
     <button type="button" id="mePicB"><span class="ic" aria-hidden="true">${CAM}</span><span class="lbl">Profile picture<small>${pic ? 'Change your photo' : 'Add a photo so friends recognise you'}</small></span>${chev}</button>
     ${pic ? `<button type="button" id="mePicDel">${ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span class="lbl">Remove profile picture</span></button>` : ''}
     <button type="button" id="meAcct">${ico('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}<span class="lbl">${LIVE ? 'Account and data' : 'Demo data'}<small>${LIVE ? 'Name, password, download or delete' : 'Reset or download'}</small></span>${chev}</button>
     <button type="button" data-report>${ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>')}<span class="lbl">Report a problem</span>${chev}</button>
     ${LIVE ? `<button type="button" id="meOut" class="out">${ico('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>')}<span class="lbl">Sign out</span></button>` : ''}` : '';
   $('#meAcct')?.addEventListener('click', openAcct);
+  $('#meText')?.addEventListener('click', openText);
   $('#mePic')?.addEventListener('click', () => $('#mePicIn').click()); $('#mePicB')?.addEventListener('click', () => $('#mePicIn').click());
   $('#mePicDel')?.addEventListener('click', async () => { try { await Pics.setMine(''); render(); toast('Picture removed'); } catch(e) { toast(oops(e, 'Couldn\'t remove your picture. Please try again.')); } });
   $('#meGlob')?.addEventListener('change', setGlobal);
@@ -2797,7 +2825,7 @@ async function setGlobal(e){
   catch(err) { e.target.checked = !on; e.target.disabled = false; toast(oops(err, "Couldn't change that. Please try again.")); }
 }
 function render(){ const hand = S.ready ? [$('#hero'), $('#tiles'), $('#tilesMore')].map(skelTake) : [];
-  renderShell(); renderWho(); renderNudge(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); hand.forEach(f => f?.()); }
+  renderShell(); renderWho(); renderNudge(); renderTextBan(); renderHero(); renderTiles(); renderBoard(); renderFriends(); renderGroupPage(); renderCard(); renderHabit(); renderShare(); renderAd(); hand.forEach(f => f?.()); }
 let rz, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ((innerWidth < 600) !== (lastW < 600)) { renderHero(); renderCard(); } lastW = innerWidth; }, 150); });
 
 // ---------- Share to Daily Game Stack ----------
@@ -3594,7 +3622,8 @@ $('#aUp').addEventListener('click', async () => {
   const phone = cleanPhone($('#aPhone').value);
   if (!phone) { $('#aErr').textContent = PHONE_HELP; $('#aPhone').focus(); return; }
   pendingPhone = phone; // saved by checkPhone once signed in (also covers "confirm your email first")
-  try { localStorage.setItem('dgsPhone', JSON.stringify({ email:email.toLowerCase(), phone })); } catch (e) {}
+  pendingTexts = !$('#aTextsWrap').hidden && $('#aTexts').checked; // texts are turned on after the number is saved
+  try { localStorage.setItem('dgsPhone', JSON.stringify({ email:email.toLowerCase(), phone, texts:pendingTexts })); } catch (e) {}
   const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ display_name:name || email.split('@')[0] }, emailRedirectTo:location.origin + location.pathname } });
   if (error) { pendingPhone = null; try { localStorage.removeItem('dgsPhone'); } catch (e) {} $('#aErr').textContent = oops(error, "Couldn't create your account. Please try again."); }
   else if (!data.session) { $('#aErr').className = 'err ok'; $('#aErr').textContent = 'Check your email to confirm, then come back and sign in.'; }
@@ -3606,7 +3635,7 @@ $('#aUp').addEventListener('click', async () => {
 // box right after signing in. Accounts made before CFG.phoneSince are never asked. If the database doesn't have
 // the user_phones table yet, nobody is asked (phoneOn stays false).
 const PHONE_HELP = "Enter your phone number, like (555) 123-4567, or start with + and your country code.";
-let myPhone = null, phoneOn = false, pendingPhone = null;
+let myPhone = null, phoneOn = false, pendingPhone = null, pendingTexts = false;
 function cleanPhone(v){
   const raw = String(v || '').trim(); if (!raw || /[^\d\s()+.\-\/]/.test(raw.replace(/\s*(ext\.?|x)\s*\d+$/i, ''))) return null;
   let d = raw.replace(/\s*(ext\.?|x)\s*\d+$/i, '').replace(/\D/g, '');
@@ -3624,9 +3653,9 @@ async function checkPhone(user){
   const { data, error } = await sb.from('user_phones').select('phone').eq('user_id', user.id).maybeSingle();
   if (error) { console.warn('phone numbers not set up yet', error); return; }
   phoneOn = true; myPhone = data?.phone || null; if (myPhone) return;
-  let typed = pendingPhone;
-  if (!typed) { try { const x = JSON.parse(localStorage.getItem('dgsPhone') || 'null'); if (x && x.email === String(user.email || '').toLowerCase()) typed = cleanPhone(x.phone); } catch (e) {} }
-  if (typed) { try { await savePhone(typed, user.id); return; } catch (e) { console.warn(e); } }
+  let typed = pendingPhone, texts = pendingTexts;
+  if (!typed) { try { const x = JSON.parse(localStorage.getItem('dgsPhone') || 'null'); if (x && x.email === String(user.email || '').toLowerCase()) { typed = cleanPhone(x.phone); texts = !!x.texts; } } catch (e) {} }
+  if (typed) { try { await savePhone(typed, user.id); pendingTexts = false; if (texts) textsAfterSignUp(); return; } catch (e) { console.warn(e); } }
   const since = Date.parse(CFG.phoneSince || ''); if (!since || !(Date.parse(user.created_at) >= since)) return;
   askPhone(user.id);
 }
@@ -3642,11 +3671,112 @@ $('#fPhone').addEventListener('submit', async e => {
   e.preventDefault(); const p = cleanPhone($('#phNum').value);
   if (!p) { $('#phErr').textContent = PHONE_HELP; $('#phNum').focus(); return; }
   $('#phSave').disabled = true;
-  try { await savePhone(p, phoneUid); $('#dPhone').close(); toast("You're all set."); }
+  try { await savePhone(p, phoneUid); $('#dPhone').close(); if (!$('#phTextsWrap').hidden && $('#phTexts').checked) textsAfterSignUp(); else toast("You're all set."); }
   catch (err) { $('#phErr').textContent = oops(err, "Couldn't save your phone number. Please try again."); }
   $('#phSave').disabled = false;
 });
 $('#phOut').addEventListener('click', async () => { $('#dPhone').close(); await sb.auth.signOut(); });
+
+// ---------- Text reminders and group nudge texts (Dec 27; db/reminders.sql, Edge Function send-reminders) ----------
+// Opt-in only. A player ticks an unticked box (these exact words are saved with the time they ticked it), then
+// replies YES to one text from us; only then do reminders or nudge texts go to that number. Replying STOP to any
+// text, or "Turn off texts" here, stops them. Nothing shows until CFG.texts.enabled is true and the database part
+// is run. A reminder goes at the player's chosen time, only on days they still have games to play.
+const TEXT_CONSENT = 'Text me a daily reminder when I have games left to play, and when someone nudges my group. Up to 1 reminder a day plus nudges. Msg & data rates may apply. Reply STOP to cancel, HELP for help.'; // must match CONSENT_TEXT in supabase/functions/send-reminders/texts.ts
+var textOn = false; // var, not let: render code that runs before this line reads it
+const textCfg = () => CFG.texts || {};
+const myTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch (e) { return 'America/New_York'; } };
+document.querySelectorAll('[data-consent]').forEach(el => { el.textContent = TEXT_CONSENT; });
+$('#aTextsWrap').hidden = $('#phTextsWrap').hidden = !(LIVE && textCfg().enabled);
+async function loadTexts(){
+  textOn = false; S.text = null; if (!LIVE || !textCfg().enabled || !S.me) return;
+  const { data, error } = await sb.rpc('my_text_reminders');
+  if (error) { console.warn('text reminders not set up yet', error); return; }
+  textOn = true; S.text = (Array.isArray(data) ? data[0] : data) || { state:'off', send_at:'19:00', tz:myTz(), nudge_texts:true };
+}
+async function textFn(body){ const { data, error } = await sb.functions.invoke(textCfg().function || 'send-reminders', { body }); if (error) throw error; return data || {}; }
+const hhmm = t => String(t || '19:00').slice(0, 5);
+const niceTime = t => { const [h, m] = hhmm(t).split(':').map(Number); return new Date(2000, 0, 1, h || 0, m || 0).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); };
+const startNum = () => textCfg().number ? prettyPhone(textCfg().number) : 'our number';
+function textSummary(){
+  const t = S.text || {};
+  return t.state === 'on' ? `On, at ${niceTime(t.send_at)} on days you have games left`
+    : t.state === 'pending' ? 'Reply YES to our text to finish turning them on'
+    : t.state === 'stopped' ? `Stopped. Text START to ${startNum()} to turn them back on`
+    : 'Get a text when you have games left today';
+}
+// What to tell the player after turning texts on or asking for the YES text again.
+function textNote(state, sent){
+  if (state === 'on') return 'Text reminders are on.';
+  if (state === 'stopped') return `This number replied STOP to us before. Text START to ${startNum()}, then press "Send the text again".`;
+  if (state !== 'pending') return 'Text reminders are off.';
+  if (sent?.sent) return `We texted ${prettyPhone(myPhone)}. Reply YES to finish turning on text reminders.`;
+  if (sent?.reason === 'not_now') return `Check your texts from ${CFG.siteName || 'Daily Game Stack'} and reply YES. You can ask for a new text in a minute.`;
+  return "We couldn't send the text just now. Please press \"Send the text again\" in a minute.";
+}
+async function turnOnTexts(o = {}){
+  const state = await API.rpc('set_text_reminders', { p_on:true, p_nudges:o.nudges ?? null, p_send_at:o.time || null, p_tz:myTz(), p_consent:TEXT_CONSENT });
+  S.text = { ...(S.text || { send_at:'19:00', nudge_texts:true }), state, ...(o.time ? { send_at:o.time } : {}), ...(o.nudges != null ? { nudge_texts:o.nudges } : {}) };
+  let sent = null; if (state === 'pending') { try { sent = await textFn({ action:'confirm' }); } catch (e) { console.warn(e); } }
+  return { state, sent };
+}
+// The box ticked at sign-up (or in "One last step"): turn texts on once the number is saved.
+async function textsAfterSignUp(){
+  try { const r = await turnOnTexts(); await loadTexts(); toast(textNote(r.state, r.sent)); if (S.ready) { renderShell(); renderTextBan(); } }
+  catch (e) { console.warn(e); toast("You're all set. Turn on text reminders any time on the Me page."); }
+}
+function openText(){
+  if (!textOn) return;
+  const t = S.text || { state:'off' }, st = t.state || 'off';
+  $('#txErr').className = 'err'; $('#txErr').textContent = '';
+  $('#txState').textContent = st === 'off' ? 'Get one text on days you still have games to play, at a time you pick.' : textSummary() + '.';
+  $('#txPhone').value = prettyPhone(myPhone); $('#txTime').value = hhmm(t.send_at); $('#txNudge').checked = t.nudge_texts !== false;
+  $('#txAgree').checked = false; $('#txAgreeWrap').hidden = st !== 'off';
+  $('#txSave').textContent = st === 'off' ? 'Turn on text reminders' : 'Save changes';
+  $('#txResend').hidden = !(st === 'pending' || st === 'stopped'); $('#txOff').hidden = st === 'off';
+  if (!$('#dText').open) $('#dText').showModal();
+}
+$('#txPhone').addEventListener('input', () => { if ((S.text?.state || 'off') !== 'off') $('#txAgreeWrap').hidden = cleanPhone($('#txPhone').value) === myPhone; });
+$('#fText').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#txErr'), btn = $('#txSave'); err.className = 'err'; err.textContent = '';
+  const p = cleanPhone($('#txPhone').value); if (!p) { err.textContent = PHONE_HELP; $('#txPhone').focus(); return; }
+  const st = S.text?.state || 'off', changed = p !== myPhone, agree = st === 'off' || changed;
+  if (agree && !$('#txAgree').checked) { $('#txAgreeWrap').hidden = false; err.textContent = 'Tick the box to agree to texts first.'; return; }
+  const time = $('#txTime').value || '19:00', nudges = $('#txNudge').checked;
+  btn.disabled = true;
+  try {
+    if (changed) await savePhone(p);
+    let state, sent = null;
+    if (agree) ({ state, sent } = await turnOnTexts({ time, nudges }));
+    else { state = await API.rpc('set_text_reminders', { p_on:null, p_nudges:nudges, p_send_at:time, p_tz:myTz() }); S.text = { ...S.text, state, send_at:time, nudge_texts:nudges }; }
+    renderShell(); renderTextBan();
+    if (state === 'on' && !agree) { $('#dText').close(); toast('Saved.'); }
+    else { openText(); err.className = state === 'stopped' ? 'err' : 'err ok'; err.textContent = textNote(state, sent); }
+  } catch (e2) { err.textContent = oops(e2, "Couldn't save that. Please try again."); }
+  btn.disabled = false;
+});
+$('#txResend').addEventListener('click', async () => {
+  const err = $('#txErr'); err.className = 'err'; err.textContent = '';
+  try { const sent = await textFn({ action:'confirm' }); err.className = sent.sent ? 'err ok' : 'err'; err.textContent = sent.reason === 'stopped' ? textNote('stopped') : textNote('pending', sent); }
+  catch (e) { err.textContent = textNote('pending', null); }
+});
+$('#txOff').addEventListener('click', async () => {
+  try { const state = await API.rpc('set_text_reminders', { p_on:false }); S.text = { ...S.text, state }; $('#dText').close(); renderShell(); renderTextBan(); toast('Text reminders are off.'); }
+  catch (e) { $('#txErr').className = 'err'; $('#txErr').textContent = oops(e, "Couldn't turn texts off. Please try again, or reply STOP to any text."); }
+});
+// A card on the Games page for players who haven't turned texts on (hidden for 2 weeks after "Not now").
+function renderTextBan(){
+  const el = $('#textBan'); if (!el) return;
+  const st = S.text?.state;
+  if (!textOn || !S.ready || !S.me || !active().length || !(st === 'off' || st === 'pending') || store.get('dgd_textban_until', 0) > Date.now()) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card nudban" role="status"><span class="nwave">${ic('flame')}</span><div class="nt"><b>${st === 'pending' ? 'Reply YES to our text to finish' : 'Get a text when you have games left'}</b><small>${st === 'pending' ? 'Then we\'ll remind you on days you still have games to play.' : 'One reminder a day at a time you pick, plus a text when your group nudges you. Reply STOP anytime.'}</small></div>
+    <div class="acts2"><button type="button" class="ghost" data-txno>Not now</button><button type="button" class="pri" data-txgo>${st === 'pending' ? 'Open' : 'Turn on'}</button></div></div>`;
+}
+$('#textBan').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-txno')) { store.set('dgd_textban_until', Date.now() + 14*864e5); return renderTextBan(); }
+  if (b.hasAttribute('data-txgo')) openText();
+});
 
 function openAcct(){
   $('#acName').value = S.me?.display_name || ''; $('#acConfirm').value = ''; $('#acErr').className = LIVE ? 'err' : 'note'; $('#acErr').textContent = LIVE ? '' : 'Demo mode: "Delete my scores and games" resets the demo.';
@@ -4202,7 +4332,8 @@ document.addEventListener('click', async e => {
 // ---------- Nudge a group (Dec 19) ----------
 // The Nudge button on a group's page tells everyone else to play today. It goes two ways: the message goes to your group
 // chat (share sheet on phones, copied on computers), and every other member gets an alert on their Today page here
-// (db/nudges-v18.sql) until they dismiss it or log a result. One alert per person per group per day. No texts or emails.
+// (db/nudges-v18.sql) until they dismiss it or log a result. One alert per person per group per day. Members who turned on
+// text reminders and nudge texts also get one fixed text ("Ann nudged Family to play today", at most one a day).
 const groupLink = g => `${location.origin}${location.pathname}#group/${encodeURIComponent(g.id)}`;
 const nudgedToday = g => (S.nudges || []).some(x => x.group_id === g.id && x.from_user === S.me?.id && x.day === today());
 // Who in the group has played today: with a game list, a result in one of its games; otherwise any result.
@@ -4234,7 +4365,7 @@ function openNudge(g){
   $('#nudSend').innerHTML = ic('wave') + (again ? (phone ? ' Share the message again' : ' Copy the message again') : ' Send nudge');
   $('#nudHow').textContent = !LIVE ? 'This is the demo: the message is real, but members only get an alert on the live site.'
     : again ? `You already nudged ${g.name} today, so members have their alert. You can still send the message to your group chat.`
-    : `Everyone else in ${g.name} gets an alert on ${CFG.siteName || 'Daily Game Stack'}, and ${phone ? 'your share sheet opens so you can text it to the group chat' : 'the message is copied so you can paste it into your group chat'}. No texts or emails are sent for you.`;
+    : `Everyone else in ${g.name} gets an alert on ${CFG.siteName || 'Daily Game Stack'}, and ${phone ? 'your share sheet opens so you can text it to the group chat' : 'the message is copied so you can paste it into your group chat'}.${textOn ? ' Members who turned on texts also get a short text from us.' : ' No texts or emails are sent for you.'}`;
   if (!$('#dNudge').open) $('#dNudge').showModal();
 }
 async function recordNudge(g){
@@ -4256,6 +4387,7 @@ $('#nudSend').addEventListener('click', async () => {
   if (!how) { try { await navigator.clipboard.writeText(text + '\n' + url); how = 'copied'; }
     catch(e) { if (navigator.share) { try { await navigator.share(data); how = 'shared'; } catch(e2) { if (e2.name === 'AbortError') how = 'cancel'; } } } }
   const r = await rec; btn.disabled = false;
+  if (r === 'ok' && LIVE && textOn) textFn({ action:'nudge', group:g.id }).catch(e => console.warn(e)); // the server also catches up every 15 minutes
   if (r === 'fail' && how !== 'shared' && how !== 'copied') { $('#nudErr').textContent = "Couldn't send the nudge. Please try again."; return; }
   const al = `everyone in ${g.name} gets an alert here`, paste = 'Message copied, so paste it into your group chat.';
   toast(how === 'copied' ? (r === 'ok' ? `Nudge sent: ${al}. ${paste}` : r === 'fail' ? `${paste} The alert here didn't go through.` : paste)
