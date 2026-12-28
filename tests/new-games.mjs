@@ -44,9 +44,9 @@ const games = (await feed()).map(g => {
   // Auto checks (a hint for the reviewer, not a verdict).
   const flags = [];
   const sc = preset ? preset.scoring : g.scoring;
-  // Ben (Dec 15): a game left on "played" is never done. Its scoring comes from its website (rules page, or the share
+  // Ben (Dec 15): a game left without a rule is never done. Its scoring comes from its website (rules page, or the share
   // text its own code builds), so it stays on the list until it has a real rule, even if reviewed before.
-  if (!preset && (!sc || sc.type === 'done')) flags.push('scores everyone 50 ("played"): work out its scoring from its website');
+  if (preset ? !D.canScore(preset) : !sc || sc.type === 'done') flags.push('no scoring yet, so its results can\'t be saved: work it out from its website');
   // Players pressed "Scoring doesn't make sense? Flag it for review" on this game's results.
   if (g.player_flags > 0) flags.push(`players flagged its scoring ${g.player_flags} time${g.player_flags === 1 ? '' : 's'} in the last 30 days`);
   // A game on a big site's sub-page sometimes gets the publisher's name ("The New York Times" for Pips).
@@ -59,7 +59,7 @@ const games = (await feed()).map(g => {
   let example = null;
   if (g.example) {
     const r = D.makeScore(preset || null, sc, !preset)(g.example);
-    example = r && r.detail !== 'played' ? { points:r.points, detail:r.detail, work:r.work } : { unread:true };
+    example = r ? { points:r.points, detail:r.detail, work:r.work } : { unread:true };
     if (example.unread && sc?.type !== 'done') flags.push('its example result is not read');
     if (r?.over) flags.push('its example scores above the maximum');
   }

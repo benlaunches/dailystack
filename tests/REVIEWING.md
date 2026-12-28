@@ -22,13 +22,16 @@ for every player (PR 27), so a fix always goes into the shared rule, never into 
    - points out of the game's real maximum (from its rules page), lower-is-better with `low:1`;
    - golf: strokes against that day's par, read from the result;
    - time: a target where a typical result scores about 60;
-   - percentile ("beat N%") reads as N.
+   - percentile ("beat N%") reads as N;
+   - never points just for playing (Ben, Dec 28). A result with no score in it isn't saved. If you can't find what the
+     game's Share button copies, add a preset with `scoring:{ type:'done' }` and no `read`, put it on the `UNSCORED` list
+     in `tests/scoring-check.mjs`, and tell Ben: players then see that it can't be scored yet and can send us a result.
 3. Run the example result (and any formats listed) through `makeScore`.
 4. If the library rule is right and a real result exists: add it to `tests/fixtures.mjs` with `rule:` and the expected
    points. If no real result exists yet: add the game to `tests/reviewed-games.json` with the rule, date and a one-line
    verdict.
 5. If the rule is wrong, or results aren't read: add a preset with id `site:<key>` to `PRESETS` in `public/scoring.js`
-   (name, url, colour, scoring, detect, `how`, a `read` function if needed) plus fixtures. A preset wins over the
+   (name, url, colour, scoring, detect, `how`, a `read` function if needed) plus fixtures, and an example of its real share text in `EG`. A preset wins over the
    library everywhere, so no database change is needed. After any `scoring.js` change, the learn-game function needs
    redeploying (see project notes); ask Ben before doing that.
 6. `node tests/scoring-check.mjs` must pass. Open a PR, merge it once CI is green, and tell Ben in one or two lines per

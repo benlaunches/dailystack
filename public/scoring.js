@@ -3,8 +3,10 @@
 // the live site, and the automatic check (tests/scoring-check.mjs, run by GitHub on every change and every day) runs
 // every known result format through it. Everything is exposed as globalThis.DGS.
 //
-// Stays game-agnostic: five generic rules (tries, points, time, strokes, played) read any game; the presets at the
-// bottom are only removable shortcuts for popular games.
+// Stays game-agnostic: four generic rules (tries, points, time, strokes) read any game; the presets at the bottom are
+// only removable shortcuts for popular games.
+// Ben (Dec 28): no game gives points just for playing. A score only ever comes from what the pasted result says. A
+// result with no score we can read is not saved, and the player is told what to paste.
 (function (root) {
 'use strict';
 const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
@@ -82,13 +84,14 @@ const RULES = {
     parse:t => { const m = t.match(/(?:^|\D)(\d{1,2})\s*(?:strokes?|shots?|moves?|putts?)\b/i); return m ? +m[1] : undefined; },
     work:(v,n,p) => `50 + (par ${n} − ${v}) × 15 = ${50 + (n-v)*15}${p !== 50 + (n-v)*15 ? ` → ${p} (kept between 0 and 100)` : ''}`,
     how:() => 'even par = 50, each stroke under or over par is 15. Each day\'s par and number of holes are read from that day\'s result, so nothing to set up' },
-  done: { label:'Just played (no score)', def:0,
-    pts:() => 50, fmt:() => 'played', manualLabel:() => '', ok:() => true, fromManual:v => v,
-    parse:() => 1, work:() => 'Played = 50', how:() => 'every play scores 50; it doesn\'t count against friends' }
+  // Not a rule: a game whose scoring isn't known yet. It reads nothing and scores nothing.
+  done: { label:'Not set up yet', def:0,
+    pts:() => 0, fmt:() => '', manualLabel:() => '', ok:() => false, fromManual:v => v,
+    parse:() => undefined, work:() => '', how:() => 'not set up yet: the first pasted result with a score in it sets it up' }
 };
 const hasRule = t => typeof t === 'string' && Object.hasOwn(RULES, t);
 // How a scoring rule reads in a sentence ("tries out of 6").
-const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}${sc.low ? ', lower is better' : ''}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'played or not' })[sc.type] || 'played or not';
+const ruleText = sc => ({ guesses:`tries out of ${sc.n}`, points:`points out of ${sc.n}${sc.low ? ', lower is better' : ''}`, time:`time, ${fmtT(sc.n)} target`, strokes:'strokes against that day\'s par', done:'not set up yet' })[sc.type] || 'not set up yet';
 // The shared game library's key for an address: host without www, plus the path, lower case. learn-game uses the same rule.
 const catKey = u => { try { const x = new URL(u); return (x.hostname.toLowerCase().replace(/^www\./,'').replace(/\.$/,'') + x.pathname.toLowerCase().replace(/\/index\.html?$/,'').replace(/\/+$/,'').replace(/(\/(\d+|\d{4}-\d{2}-\d{2}))+$/,'')).slice(0,190); } catch(e) { return ''; } };
 // Works out a game's scoring from one pasted result. Same function as in learn-game; keep them in step.
@@ -240,7 +243,7 @@ const PRESETS = [
     how:'solved with 0/1/2/3 mistakes = 100/75/50/25; not solved = 5 a group found' },
   { id:'strands', color:'#0d9488', name:'Strands', url:'https://www.nytimes.com/games/strands', tags:'nyt words', scoring:{ type:'done' }, detect:/\bStrands\s*#\d+/i,
     read:t => { if (!/[🔵🟡]/u.test(t)) return null; const h = (t.match(/💡/gu) || []).length; return { points:clamp(100 - h*20, 20, 100), detail:`${h} hint${h===1?'':'s'}`, work:`100 − ${h} hint${h===1?'':'s'} × 20 = ${clamp(100 - h*20, 20, 100)}${100-h*20 < 20 ? ' (minimum 20)' : ''}` }; },
-    how:'100 minus 20 a hint, minimum 20; typed in = played (50)' },
+    how:'100 minus 20 a hint, minimum 20' },
   { id:'mini', color:'#2563eb', name:'The Mini', url:'https://www.nytimes.com/crosswords/game/mini', tags:'nyt crossword', scoring:{ type:'time', n:30 }, detect:/Mini Crossword/i },
   { id:'dialed', color:'#db2777', name:'Dialed', url:'https://dialedgg.com/', tags:'color colour', scoring:{ type:'points', n:50 }, detect:/\bdialed\b|dialedgg\.com|Color Memory Game/i },
   { id:'worldle', color:'#0284c7', name:'Worldle', url:'https://worldle.teuteuf.fr/', tags:'geography map country', scoring:{ type:'guesses', n:6 }, detect:/#Worldle\s*#\d+/i,
@@ -265,7 +268,13 @@ const PRESETS = [
       const p = clamp(Math.round(100 - v * 2), 0, 100); return { points:p, detail:`$${v.toFixed(2)} off`, work:`100 − $${v.toFixed(2)} × 2 = ${p} (each dollar off costs 2)`, kind:'read:costcodle-checkout' }; },
     how:'Checkout: $0 off = 100, each dollar you were off in total costs 2 points ($25 off = 50, $50 or more = 0). Classic: tries out of 6 (not solved = 2 for each close 🟨 guess, up to 8)' },
   { id:'pinpoint', color:'#ea580c', name:'Pinpoint', url:'https://www.linkedin.com/games/pinpoint/', tags:'linkedin words', scoring:{ type:'guesses', n:5 }, detect:/\bPinpoint\s*(?:No\.|#)\s*\d+/i,
-    read:t => { const m = t.match(/(\d)\s*guess/i); if (!m || +m[1] < 1 || +m[1] > 5) return null; const p = guessPts(+m[1],5); return { points:p, detail:`${m[1]}/5`, work:RULES.guesses.work(+m[1],5,p), cmp:-(+m[1]), kind:'guesses' }; } },
+    // Solved: the last clue is a 100% match and carries the 📌. No 100% and no 📌 = not solved: up to 8 for the closest
+    // guess, below the worst solve (5/5 = 20).
+    read:t => { const pct = [...t.matchAll(/(\d{1,3})\s*%\s*match/gi)].map(x => +x[1]), pin = /📌/u.test(t), m = t.match(/(\d)\s*guess/i);
+      if (/\bX\s*\/\s*5\b/i.test(t) || (!pin && (/🤔/u.test(t) || (pct.length && !pct.includes(100))))) { const best = Math.min(99, Math.max(0, ...pct)), p = Math.round(8 * best / 100);
+        return { points:p, detail:'X/5', work:p ? `Not solved: closest guess ${best}% × 8 = ${p} (a solve always scores at least 20)` : 'Not solved = 0', cmp:-99 + best / 100, kind:'guesses' }; }
+      if (!m || +m[1] < 1 || +m[1] > 5) return null; const p = guessPts(+m[1],5); return { points:p, detail:`${m[1]}/5`, work:RULES.guesses.work(+m[1],5,p), cmp:-(+m[1]), kind:'guesses' }; },
+    how:'1 guess = 100, each extra guess takes off 20, so 5 guesses = 20; not solved = up to 8 for your closest guess' },
   { id:'queens', color:'#334155', name:'Queens', url:'https://www.linkedin.com/games/queens/', tags:'linkedin logic', scoring:{ type:'time', n:30 }, detect:/\bQueens\s*(?:No\.|#)\s*\d+/i },
   { id:'tango', color:'#0f766e', name:'Tango', url:'https://www.linkedin.com/games/tango/', tags:'linkedin logic sun moon', scoring:{ type:'time', n:30 }, detect:/\bTango\s*(?:No\.|#)\s*\d+/i },
   { id:'zip', color:'#b45309', name:'Zip', url:'https://www.linkedin.com/games/zip/', tags:'linkedin path', scoring:{ type:'time', n:15 }, detect:/\bZip\s*(?:No\.|#)\s*\d+/i },
@@ -275,8 +284,16 @@ const PRESETS = [
   { id:'site:linkedin.com/games/patches', color:'#9d174d', name:'Patches', url:'https://www.linkedin.com/games/patches/', tags:'linkedin shapes logic', scoring:{ type:'time', n:30 }, detect:/\bPatches\s*(?:No\.|#)\s*\d+/i },
   { id:'site:linkedin.com/games/wend', color:'#4338ca', name:'Wend', url:'https://www.linkedin.com/games/wend/', tags:'linkedin words path', scoring:{ type:'time', n:30 }, detect:/\bWend\s*(?:No\.|#)\s*\d+/i },
   { id:'site:linkedin.com/games/sumbreak', color:'#15803d', name:'Sumbreak', url:'https://www.linkedin.com/games/sumbreak/', tags:'linkedin math numbers', scoring:{ type:'time', n:30 }, detect:/\bSumbreak\s*(?:No\.|#)\s*\d+/i },
+  // Can't be scored yet: nobody has pasted a result of these three and we haven't seen what their Share buttons copy, so
+  // there's nothing to read a score from (scoring 'done' with no read function; see canScore). Once a real result turns
+  // up, add a read function and a fixture. Known so far: Spelling Bee's own ranks are shares of the day's points
+  // (Genius 70%, Queen Bee 100%); Letter Boxed is won in as few words as you can.
   { id:'spellingbee', color:'#ca8a04', name:'Spelling Bee', url:'https://www.nytimes.com/puzzles/spelling-bee', tags:'nyt words bee', scoring:{ type:'done' }, detect:/\bSpelling Bee\b/i },
   { id:'letterboxed', color:'#be123c', name:'Letter Boxed', url:'https://www.nytimes.com/puzzles/letter-boxed', tags:'nyt words', scoring:{ type:'done' }, detect:/\bLetter Boxed\b/i },
+  // Ultimate Roster (played Dec 28): pick 5 NFL players; each gets a grade out of 100 and the day's grade is their
+  // average, shown as a letter ("A-") beside the fantasy points. The points can't be scored alone: the most you could
+  // get changes every day. Share results copies text we haven't seen yet; the grade is what to read from it.
+  { id:'site:ultimateroster.com', color:'#c81e1e', name:'Ultimate Roster', url:'https://www.ultimateroster.com/', tags:'nfl football fantasy sports players trivia', scoring:{ type:'done' }, detect:/\bUltimate\s*Roster\b/i },
   { id:'crossword', color:'#1e3a8a', name:'The Crossword', url:'https://www.nytimes.com/crosswords/game/daily', tags:'nyt crossword daily', scoring:{ type:'time', n:1200 }, detect:/\bDaily Crossword\b/i },
   { id:'framed', color:'#9f1239', name:'Framed', url:'https://framed.wtf/', tags:'movie film', scoring:{ type:'guesses', n:6 }, detect:/\bFramed\s*#\d+/i,
     read:t => { const row = (t.match(/🎥([^\n]*)/u) || [])[1]; if (!row) return null; const sq = [...row].filter(c => /[🟥🟩⬛]/u.test(c)); if (!sq.length) return null; const i = sq.indexOf('🟩'); const p = i < 0 ? 0 : guessPts(i + 1, 6); return { points:p, detail:i < 0 ? 'X/6' : `${i + 1}/6`, work:i < 0 ? 'Not solved = 0' : RULES.guesses.work(i + 1, 6, p), cmp:i < 0 ? -99 : -(i + 1), kind:'guesses' }; } },
@@ -454,18 +471,41 @@ const PRESETS = [
     how:'1 guess = 100, minus 1.5 a guess (a hint counts as 5 guesses), minimum 10; giving up = 0' },
 ];
 
+// What each game's Share button copies, shown to a player whose paste has no score in it. Only real formats (each one is
+// checked by tests/scoring-check.mjs): a game whose share text we haven't seen has none.
+const EG = {
+  wordle:'Wordle 1,997 4/6\n\n⬛🟨⬛⬛🟩\n⬛⬛🟨⬛🟩\n⬛🟩🟩⬛🟩\n🟩🟩🟩🟩🟩', connections:'Connections\nPuzzle #1276\n🟨🟨🟨🟨\n🟩🟦🟩🟩\n🟩🟩🟩🟩\n🟦🟦🟦🟦\n🟪🟪🟪🟪',
+  strands:'Strands #1023\n“Peace together”\n💡🔵🔵🔵\n🔵🟡🔵', mini:'I solved the 12/18/2026 New York Times Mini Crossword in 0:41!', dialed:'Color Memory Game — 32.90/50\n🟨🟨🟧🟥🟨',
+  worldle:'#Worldle #1449 (07.12.2026) 3/6 (100%)\n🟩🟩🟩🟨⬜⬅️\n🟩🟩🟩🟩🟨↗️\n🟩🟩🟩🟩🟩🎉', nerdle:'nerdlegame 1784 3/6\n\n⬛🟪⬛⬛⬛🟩⬛⬛\n🟪🟪🟪⬛⬛🟩⬛⬛\n🟩🟩🟩🟩🟩🟩🟩🟩',
+  costcodle:'Costcodle Classic #1178 4/6\n⬆️🟨\n⬆️🟨\n⬆️🟨\n✅', pinpoint:'Pinpoint #954 | 3 guesses\n1️⃣ | 60% match\n2️⃣ | 6% match\n3️⃣ | 100% match 📌',
+  queens:'Queens #954 | 1:19 with no mistakes\nFirst 👑s: 🟦 🟧 🟨', tango:'Tango #794 | 0:43 with no mistakes & no hints', zip:'Zip #633 | 0:25 🏁\nWith no hints', crossclimb:'Crossclimb #951 | 1:53\nFill order: 2️⃣ 4️⃣ 5️⃣ 3️⃣ 1️⃣ 🔼 🔽 🪜',
+  'site:linkedin.com/games/mini-sudoku':'Mini Sudoku #486 | 0:58 with no hints ✏️', 'site:linkedin.com/games/patches':'Patches #268 | 0:43 🧶\nWith no hints & 5 redraws', 'site:linkedin.com/games/wend':'Wend #185 | 0:44 🌀\nWith no hints & 1 backtrack', 'site:linkedin.com/games/sumbreak':'Sumbreak #23 | 0:41 🔢\nWith 8 backtracks.',
+  crossword:'I solved the Monday 12/7/2026 New York Times Daily Crossword in 32:34!', framed:'Framed #1734\n🎥 🟥 🟥 🟩 ⬛ ⬛ ⬛', bandle:'Bandle #1287 3/6\n⬛⬛🟩⬜⬜⬜\nFound: 21/24 (87.5%)', tradle:'#Tradle #1400 4/6\n🟩🟩🟩🟩⬜\n🟩🟩🟩🟨⬜\n🟩🟩🟩🟩🟨\n🟩🟩🟩🟩🟩',
+  waffle:'#waffle1786 2/5\n\n🟩🟩🟩🟩🟩\n🟩⭐🟩⬜🟩\n🟩🟩🟩🟩🟩\n🟩⬜🟩⭐🟩\n🟩🟩🟩🟩🟩', globle:'🌎 Dec 24, 2026 🌍\n🔥 1 | Avg. Guesses: 18.4\n⬜🟧🟧🟧🟨🟨🟥🟥\n🟥🟧🟥🟥🟩 = 13\n#globle', quordle:'🙂 Daily Quordle 1781\n5️⃣7️⃣\n4️⃣6️⃣',
+  contexto:'I played contexto.me #1068 and got it in 39 guesses and 5 hints.\n\n🟩🟩🟩🟩🟩🟩 27\n🟨 5\n🟥🟥🟥 12', 'site:nytimes.com/games/pips':'Pips #479 Easy 🟢\n0:16 🍪', 'site:daily-games.app/play/dead-on':'Dead On #51\nTarget 4.460s 🟥🟥🟨\nBest: 0.194s early (Good)',
+  'site:playdaily.org/noillirk':'Noillirk 🎈 The Daily Climb · No. 75 · 105m\n\n🟦🟥🟦🟩🟩🟧🟦', 'site:jetish.com/play':'Plain #53 ✈️ 3,015 m\n🎯🟨🟨🟥🟥🟥🟥', 'site:cliffle.net':'Cliffle #33 · 10 m · 🔥 1\n✗ · 7 · ✗ · 4 · ✗ · ✗ · 7',
+  'site:playseldom.com':'Seldom #234\n\nName a musical instrument you blow into\n…\nScore 335 · no misses', 'site:spotle.io':'Spotle #677🎧\n⬜⬜⬜⬜⬜⬜⬜🟩', 'site:krillion.io':'Krillion #145 🦐\n385\n\n🏮🫧⬛🦑🏮🦑🏮', 'site:betweenle.com':'Betweenle 1365 - 3/5:\n\n🏆🏆🏆',
+  'site:maptap.gg':'www.maptap.gg December 14\n91👑 80👏 97🔥 6👽 80🤗\nFinal score: 623', 'site:headcountgame.com':'Headcount #48 🏠 · 73 points\n🌔🌔🌔🌓🌔', 'site:fermi.gg':'Fermi · No. 148\n01 ↓ 2.41×\n02 ↑ 7.00×\n03 ↑ 3.80×\n─────────\n4.00× score · top 46%',
+  'site:just3golf.com':'Just3Golf Dec 28, 2026\n13 strokes, par 12 (+1)\n\n🟩🟩🟩🟩\n🟩🟩🟩🟥\n🟩🟩🟩🟩🟩', 'site:closest2thepin.app':'⛳ Closest To The Pin · Dec 24\n🏈 NFL: 100\n🏀 NBA: 80\n⚾ MLB: 98\nTotal: 278 / 300', 'site:hankgreen.com/smush':'www.hankgreen.com/smush · 24 Dec\n407 pts · ★★ pangram first',
+  'site:smalluniverse.io':'SMALLUNIVERSE #48 🔭\n986 - 3 connections\n🚀🌑🌑🌕\nTop 2%', 'site:inkwellgames.com/games/stars':'Inkwell Games - Stars\nMonday, December 14\n⭐ 4:32 🎯 a perfect game', 'site:elect.horse':'elect.horse Day 53 · Normal\n🐴 Horse wins · ⏱️ 1:23 · 💡 no hints',
+  'site:poople.io':'Poople #487 5/5\n⬜⬜⬜⬜\n🟫⬜⬜⬜\n🟫🟫⬜⬜\n🟫🟫🟫🟫', 'site:dailyorbs.com':'DailyOrbs December 15 2026\n🔵🔵💙🔵🟢💚🟢💚🟢🏆', 'site:weddlegame.com':'Weddle Classic 2026-12-16 5/8\n⬛⬛⬛🟨⬛⬛\n⬛⬛🟩🟩⬛⬛\n⬛🟨🟩🟨⬛🟨\n⬛🟨🟩⬛🟨🟩\n🟩🟩🟩🟩🟩🟩'
+};
+PRESETS.forEach(p => { if (EG[p.id]) p.eg = EG[p.id]; });
+
 const presetById = id => PRESETS.find(p => p.id === id) || null;
+// Built-in games we can't score yet: no rule, and nothing to read a result with.
+const canScore = p => !!p && ((p.scoring && p.scoring.type !== 'done') || !!p.read);
 const detectPreset = t => PRESETS.find(p => p.detect && p.detect.test(t)) || null;
 
 // The score function for one tile: p = the preset it's built on (or null), sc = { type, n } its rule,
 // custom = the tile has its own rule (so the preset's special reader is skipped). Returns
-// { points, detail, work, cmp, kind } or null when nothing in the text reads as a score.
+// { points, detail, work, cmp, kind } or null when nothing in the text reads as a score (nothing is saved then).
 function makeScore(p, sc, custom){
   p = p || {}; sc = sc && hasRule(sc.type) ? sc : { type:'done' };
   const R = RULES[sc.type], n = Math.max(1, +sc.n || R.def || 1), man = !custom && p.manual;
   return (text, manual) => {
-    if (sc.type === 'done' && !(text && p.read && !custom)) return { points:50, detail:'played', work:R.work() };
     if (text && p.read && !custom) { const r = p.read(text); if (r) return { cmp:r.points, ...r, kind:r.kind || 'read:' + p.id }; }
+    if (sc.type === 'done') return null; // no rule to fall back on: a paste without a score is worth nothing
     if (text && sc.type === 'strokes') { const gr = golfRead(text, n); if (gr) return gr; }
     let v = text ? R.parse(text, n) : undefined;
     if (v != null && sc.type === 'time' && !R.ok(v, n)) v = undefined; // 28 hours and more is not a real time
@@ -517,7 +557,7 @@ function ruleFromSamples(texts, hint){
     n = ts.length >= 5 ? Math.max(5, Math.round(ts[Math.floor(ts.length / 2)] * .6)) : hint && hint.type === 'time' ? +hint.n : 60;
   } else if (type === 'strokes') n = hint && hint.type === 'strokes' ? +hint.n : mode(mine.map(r => r.n));
   else n = mode(mine.map(r => r.n));
-  const sc = { type, n }, f = makeScore(null, sc, true), read = xs.filter(t => { const r = f(t); return r && r.detail !== 'played'; }).length / xs.length;
+  const sc = { type, n }, f = makeScore(null, sc, true), read = xs.filter(t => f(t)).length / xs.length;
   const share = T.n / reads.length, conf = Math.min(.95, (T.conf / T.n + .03 * Math.min(5, T.n - 1)) * share * (.5 + .5 * read));
   return { type, n, conf:Math.round(conf * 100) / 100, support:T.n, total:xs.length, read:Math.round(read * 100) / 100 };
 }
@@ -555,5 +595,5 @@ function ruleFromPage(p){
 }
 
 root.DGS = { clamp, fmtT, strip, guessPts, r1, RULES, hasRule, ruleText, catKey, golfRead, ruleFromShare, pointsValue, niceMax,
-  PRESETS, presetById, detectPreset, combineRaw, pipsParts, makeScore, formatSig, ruleFromSamples, ruleFromPage, version:'2026-12-07' };
+  PRESETS, presetById, detectPreset, canScore, combineRaw, pipsParts, makeScore, formatSig, ruleFromSamples, ruleFromPage, version:'2026-12-28' };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
