@@ -436,16 +436,17 @@ const PRESETS = [
   { id:'site:poople.io', color:'#92400e', name:'Poople', url:'https://poople.io/', tags:'words ladder poop', scoring:{ type:'done' }, detect:/\bPoople\b/i,
     // Word ladder to POOP: fewer steps is better; each puzzle has a par (its best solution). Real share (Dec 15):
     // "Poople #487 5/5" = your steps / par, then a grid with a row per word. Older or other wordings: "N steps", "par N".
-    // At or under par = 100, each step over par costs 15, each hint 10 (minimum 10).
+    // At or under par = 100, each step over par costs 15, each hint 10 (minimum 10). Players see "best 5", not "par 5":
+    // par made it look like a golf game (Ben, Dec 28).
     read:t => { if (!/\bPoople\b/i.test(t)) return null;
       const m = t.match(/\bPoople\s*#\s*[\d,]+\s+(\d{1,2})\s*\/\s*(\d{1,2})\b/i), said = t.match(/(\d{1,2})\s*(?:steps?|moves?)\b/i);
       const rows = (t.match(/^\s*(?:[🟫⬜🟩🟨⬛🟧]️?\s?){4}\s*$/gmu) || []).length;
       const v = m ? +m[1] : said ? +said[1] : rows ? rows - 1 : 0; if (!v) return null;
       const par = m ? +m[2] : +((t.match(/\bpar\s*:?\s*(\d{1,2})\b/i) || [])[1] || 0), h = +((t.match(/(\d{1,2})\s*hints?\b/i) || [])[1] || 0);
       const base = par ? Math.min(100, 100 - (v - par) * 15) : 100 - Math.max(0, v - 4) * 15, p = clamp(Math.round(base - h * 10), 10, 100);
-      return { points:p, detail:`${v} step${v === 1 ? '' : 's'}${par ? ` (par ${par})` : ''}${h ? `, ${h} hint${h === 1 ? '' : 's'}` : ''}`,
-        work:`${par ? `${v} steps against par ${par}: par or better = 100, each step over par −15` : '4 steps or fewer = 100, each step more −15'}${h ? `, each hint −10` : ''} = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-(v + h), kind:'read:poople' }; },
-    how:'your steps against the day\'s par: at or under par = 100, each extra step costs 15, each hint 10 (minimum 10)' },
+      return { points:p, detail:`${v} step${v === 1 ? '' : 's'}${par ? ` (best ${par})` : ''}${h ? `, ${h} hint${h === 1 ? '' : 's'}` : ''}`,
+        work:`${par ? `${v} steps, best possible ${par}: matching it = 100, each extra step −15` : '4 steps or fewer = 100, each step more −15'}${h ? `, each hint −10` : ''} = ${p}${p === 10 ? ' (minimum 10)' : ''}`, cmp:-(v + h), kind:'read:poople' }; },
+    how:'your steps against the fewest possible that day: matching it = 100, each extra step costs 15, each hint 10 (minimum 10)' },
   { id:'site:dailyorbs.com', color:'#2563eb', name:'Daily Orbs', url:'https://dailyorbs.com/', tags:'trivia orbs hearts', scoring:{ type:'done' }, detect:/\bDaily\s*Orbs\b/i,
     // 4 trivia puzzles a day, each worth 3 orbs with 3 hearts (wrong answers). 6 orbs wins the day (🏆). Share: one symbol
     // per answer, coloured by puzzle: a circle = right (an orb), a heart = wrong (a heart lost).

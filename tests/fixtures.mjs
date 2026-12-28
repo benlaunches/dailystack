@@ -74,9 +74,9 @@ export const RESULTS = [
   { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 14\n100🎯 92🏆 100🎯 100🎯 97🔥\nFinal score: 983', points:98, detail:'983/1000', detect:true },
   { game:'site:maptap.gg', src:'site', text:'www.maptap.gg August 13\n99🎯 98🔥 99🎯 84😁 95🏅\nFinal score: 932', points:93, detect:true },
   // Poople: "Poople #487 5/5" = steps / par (real, Dec 15, a player's flag); the others are other wordings.
-  { game:'site:poople.io', src:'real', text:'Poople #487 5/5\n⬜⬜⬜⬜\n🟫⬜⬜⬜\n🟫⬜⬜⬜\n🟫🟫⬜⬜\n🟫🟫🟫⬜\n🟫🟫🟫🟫\nhttps://poople.io/', points:100, detail:'5 steps (par 5)', detect:true },
-  { game:'site:poople.io', src:'made', text:'Poople #487 7/5\n⬜⬜⬜⬜\n🟫🟫🟫🟫\nhttps://poople.io/', points:70, detail:'7 steps (par 5)', detect:true },
-  { game:'site:poople.io', src:'made', text:'Poople #12 💩 5 steps (par 4)\n⬜⬜⬜⬜\n🟫🟫🟫🟫', points:85, detail:'5 steps (par 4)', detect:true },
+  { game:'site:poople.io', src:'real', text:'Poople #487 5/5\n⬜⬜⬜⬜\n🟫⬜⬜⬜\n🟫⬜⬜⬜\n🟫🟫⬜⬜\n🟫🟫🟫⬜\n🟫🟫🟫🟫\nhttps://poople.io/', points:100, detail:'5 steps (best 5)', detect:true },
+  { game:'site:poople.io', src:'made', text:'Poople #487 7/5\n⬜⬜⬜⬜\n🟫🟫🟫🟫\nhttps://poople.io/', points:70, detail:'7 steps (best 5)', detect:true },
+  { game:'site:poople.io', src:'made', text:'Poople #12 💩 5 steps (par 4)\n⬜⬜⬜⬜\n🟫🟫🟫🟫', points:85, detail:'5 steps (best 4)', detect:true },
   // Daily Orbs: real (Dec 15, a player's flag): 6 orbs won with 3 hearts lost.
   // Weddle: 8 tries, 6-column grid (real, Dec 16). A fail gets 2 a green in the last row, below 8/8 = 13.
   { game:'site:weddlegame.com', src:'real', text:'Weddle Classic 2026-12-16 5/8\n⬛⬛⬛🟨⬛⬛\n⬛⬛🟩🟩⬛⬛\n⬛🟨🟩🟨⬛🟨\n⬛🟨🟩⬛🟨🟩\n🟩🟩🟩🟩🟩🟩\n\nhttps://www.weddlegame.com/', points:50, detail:'5/8', detect:true },
