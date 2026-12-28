@@ -1008,6 +1008,26 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 .ggfoot{position:sticky;bottom:-24px;margin:8px -24px -24px;padding:4px 24px 24px;background:var(--surf);border-top:1px solid var(--line)}
 .ggfoot .big{margin-top:12px}
 .gpgames .gglead{margin:16px 0 12px}
+/* Quick challenges (group page): a one-day challenge with its own games and leaderboard */
+.qcs{display:grid;gap:16px}
+.qc{padding:20px 20px 16px;border-top:4px solid var(--hi)}
+.qc.over{border-top-color:var(--ghost)}
+.qc .qch{display:flex;align-items:flex-start;gap:12px}
+.qc .qch .t{flex:1;min-width:0}.qc .qch b{display:block;font-size:var(--t4);font-weight:700;overflow-wrap:anywhere}
+.qc .qch small{display:block;color:var(--mut);font-size:var(--t1);margin-top:2px}
+.qc .qtag{flex:none;font-size:var(--t1);font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surf2);color:var(--mut);white-space:nowrap}
+.qc .qtag.live{background:var(--hiBg);color:var(--hiT)}
+.qc .qhead{margin:12px 0 4px;font-weight:650;font-size:var(--t2);color:var(--mut);display:flex;align-items:center;gap:6px}
+.qc .qhead.won{color:var(--ink);font-size:var(--t3)}.qc .qhead .i{width:18px;height:18px;color:var(--hiT)}
+.qc .qgames .lr{min-height:60px}
+.qc .lsub{margin:12px 0 0}
+.qc .rows{margin-top:4px}.qc .row{cursor:default}.qc .row:hover{background:none}.qc .row.me:hover{background:var(--hiBg)}
+.qc .qnone{margin:8px 0}.qc .qnote{margin:12px 0 0;font-size:var(--t1)}
+.qc .qacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.qc .qacts:empty{display:none}
+.qc .qacts button{flex:1 1 160px}
+.qcempty .pri{margin-top:16px}
+#qcList .lsub{margin:16px 8px 4px}
+#dQC .qcname{margin-bottom:12px}
 .gpgames .pri.wide{margin-bottom:12px}
 .gpgames .lr .acts2 .pri{min-height:40px}
 .gpgames .gplay{flex:none;min-height:40px;padding:0 14px;gap:6px}
@@ -1153,7 +1173,8 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
       <li><b>Be in as many as you like</b>: family, work, your group chat.</li>
       <li><b>Anyone in a group can invite</b> with its link or code.</li>
       <li><b>Whoever started it</b> sets its picture and about line, and can remove members.</li>
-      <li><b>Friends are separate.</b> Sharing a group doesn't make you friends.</li></ul></section></div>
+      <li><b>Friends are separate.</b> Sharing a group doesn't make you friends.</li>
+      <li><b>Quick challenges</b> are one-day races on any games you pick, separate from the group games. They end at midnight.</li></ul></section></div>
   </div>
   <div class="page" id="pgGroup">
     <button type="button" class="gpback" data-tofg>‹ Groups</button>
@@ -1357,6 +1378,15 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
   <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label for="ggQ" class="sr">Search games</label><input id="ggQ" type="search" autocomplete="off" placeholder="Search games" enterkeyhint="search"></div>
   <div class="res" id="ggList"></div>
   <div class="ggfoot" id="ggFoot"><div class="err" id="ggErr" role="alert"></div><button type="button" class="pri big wide" id="ggSave">Save</button></div>
+</form></dialog>
+
+<dialog id="dQC" aria-labelledby="qcDH"><form id="fQC">
+  <div class="dh"><h2 id="qcDH">New quick challenge</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="note" id="qcSub" style="margin:0 0 16px"></p>
+  <div class="qcname"><label for="qcName">Name (optional)</label><input id="qcName" type="text" maxlength="60" autocomplete="off" placeholder="Quick challenge" enterkeyhint="next"></div>
+  <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label for="qcQ" class="sr">Search games</label><input id="qcQ" type="search" autocomplete="off" placeholder="Search games" enterkeyhint="search"></div>
+  <div class="res" id="qcList"></div>
+  <div class="ggfoot"><div class="err" id="qcErr" role="alert"></div><button type="button" class="pri big wide" id="qcStart">Pick at least one game</button></div>
 </form></dialog>
 
 <dialog id="dFriend" aria-labelledby="frH"><form id="fFriend">
@@ -1750,7 +1780,12 @@ const API = {
       S.scores = Demo.d.scores.filter(x => x.puzzle_date >= since).concat(Demo.sample()); S.fgames = Demo.friendGames();
       // A sample nudge from a sample friend, so the alert can be seen in the demo, plus any you send (kept in this browser).
       S.nudges = [{ group_id:'demo', from_user:'f1', day:today(), created_at:new Date(Date.now() - 2*36e5).toISOString() }, ...(Demo.d.nudges || []).filter(n => n.day === today())];
-    } else if (!S.me) { S.nudges = []; S.gg = {}; S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
+      // Quick challenges you start in the demo (kept in this browser), plus a sample one from a sample friend.
+      const mid = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.toISOString(); };
+      Demo.d.qc = (Demo.d.qc || []).filter(c => Date.now() < Date.parse(c.ends_at) + QC.keep);
+      S.qc = [...(Demo.d.qcSample === false ? [] : [{ id:'qcdemo', group_id:'demo', created_by:'f1', name:'Road trip', day:today(), ends_at:mid(), created_at:new Date(Date.now() - 36e5).toISOString(),
+        games:[{ game_id:'wordle', name:'Wordle' }, { game_id:'connections', name:'Connections' }, { game_id:'mini', name:'The Mini' }] }]), ...Demo.d.qc];
+    } else if (!S.me) { S.nudges = []; S.qc = []; S.gg = {}; S.groups = []; S.members = {}; S.people = {}; S.scores = []; S.fgames = []; S.direct = []; S.reqIn = []; S.reqOut = []; S.unames = {}; }
     else {
       const [{ data:gs, error:e1 }, { data:ms, error:e2 }, { data:fr, error:e3 }, { data:rq }] = await Promise.all([sb.from('groups').select('id,name,invite_code,owner,created_at,about,image,color').order('created_at').then(r => r.error ? sb.from('groups').select('id,name,invite_code,owner,created_at').order('created_at') : r), sb.from('group_members').select('group_id,user_id,joined_at').order('joined_at'), sb.from('friendships').select('friend_id'), sb.rpc('my_friend_requests')]);
       // Friend requests: received ones wait for your answer, sent ones for theirs (none if the database is older).
@@ -1762,13 +1797,15 @@ const API = {
       (ms || []).forEach(m => (S.members[m.group_id] ||= []).push(m.user_id));
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
-      const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }, { data:nd, error:nerr }] = await Promise.all([
+      const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }, { data:nd, error:nerr }, { data:qc, error:qerr }] = await Promise.all([
         sb.from('profiles').select('id,display_name,username,avatar').in('id', ids).then(r => r.error ? sb.from('profiles').select('id,display_name,username').in('id', ids) : r).then(r => r.error ? sb.from('profiles').select('id,display_name').in('id', ids) : r),
         sb.from('scores').select('*').in('user_id', ids).gte('puzzle_date', since),
         fids.length ? sb.from('user_games').select('user_id,game_id,name,url,scoring,color,image,archived').in('user_id', fids).eq('archived', false) : Promise.resolve({ data:[] }),
         (gs || []).length ? sb.from('group_games').select('group_id,game_id,name,status,suggested_by,added_at').order('added_at') : Promise.resolve({ data:[] }),
-        (gs || []).length ? sb.from('group_nudges').select('group_id,from_user,day,created_at').gte('created_at', new Date(Date.now() - 30*36e5).toISOString()).order('created_at', { ascending:false }).limit(200) : Promise.resolve({ data:[] })]);
+        (gs || []).length ? sb.from('group_nudges').select('group_id,from_user,day,created_at').gte('created_at', new Date(Date.now() - 30*36e5).toISOString()).order('created_at', { ascending:false }).limit(200) : Promise.resolve({ data:[] }),
+        (gs || []).length ? sb.from('group_challenges').select('id,group_id,created_by,name,day,ends_at,games,created_at').gte('ends_at', new Date(Date.now() - QC.keep).toISOString()).order('created_at', { ascending:false }).limit(100) : Promise.resolve({ data:[] })]);
       if (error) throw error;
+      S.qcOff = !!qerr; S.qc = (qc || []).filter(c => Array.isArray(c.games) && c.games.length); // older database: no quick challenges yet
       S.nudgeOff = !!nerr; S.nudges = nd || []; // older database: nudges still go to the group chat, just no alert here
       S.ggOff = !!ge; S.gg = {}; (gg || []).forEach(r => (S.gg[r.group_id] ||= []).push(r)); // older database: no game lists yet
       S.fgames = fg || [];
@@ -2471,7 +2508,7 @@ function renderFriends(){
   { const gs = S.groups.filter(x => !x.virtual), pl = n => `${n} member${n === 1 ? '' : 's'}`;
     $('#fgroups').innerHTML = (gs.length ? '' : `<p class="note" style="margin:0 0 12px">A group is its own leaderboard: everyone in it sees each other's scores, friends or not. Make one for your family, your office or your group chat. You can be in as many as you like.</p>`)
       + `<div class="gcards">${gs.map(x => { const n = (S.members[x.id] || []).length, by = x.owner ? (x.owner === S.me?.id ? 'you started it' : `started by ${esc(who(x.owner))}`) : '';
-        return `<button type="button" class="gcard" data-gpage="${esc(x.id)}" aria-label="Open ${esc(x.name)}">${gav(x, 'md')}<span class="t"><b>${esc(x.name)}</b>${x.about ? `<small class="ab">${esc(x.about)}</small>` : ''}<small>${pl(n)}${by ? ' · ' + by : ''}</small>${isCreator(x) && gSug(x.id).length ? `<small class="pend">${gSug(x.id).length} game suggestion${gSug(x.id).length === 1 ? '' : 's'} to review</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}`
+        return `<button type="button" class="gcard" data-gpage="${esc(x.id)}" aria-label="Open ${esc(x.name)}">${gav(x, 'md')}<span class="t"><b>${esc(x.name)}</b>${x.about ? `<small class="ab">${esc(x.about)}</small>` : ''}<small>${pl(n)}${by ? ' · ' + by : ''}</small>${qcLive(x.id).length ? `<small class="pend">${qcLive(x.id).length === 1 ? 'Quick challenge on now' : `${qcLive(x.id).length} quick challenges on now`}</small>` : ''}${isCreator(x) && gSug(x.id).length ? `<small class="pend">${gSug(x.id).length} game suggestion${gSug(x.id).length === 1 ? '' : 's'} to review</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}`
       + `<button type="button" class="gcard new" data-newgrp>${gav({ name:'+' }, 'md plus')}<span class="t"><b>${gs.length ? 'New group' : 'Start a group'}</b><small>Name it, add a picture, invite people</small></span></button></div>`; }
   // Your friends: requests waiting for you first, then your friends, then requests you sent.
   { const t = today(), ids = friendIds().slice().sort((a, b) => who(a).localeCompare(who(b))), inc = S.reqIn || [], out = S.reqOut || [];
@@ -3781,6 +3818,16 @@ const Groups = {
     if (!LIVE) { Demo.d.groups = Demo.d.groups.filter(x => x.id !== g.id); Demo.save(); return; }
     await API.rpc('leave_group', { gid:g.id });
   },
+  async startChal(g, name, list){
+    if (!LIVE) { const d = new Date(); d.setHours(24, 0, 0, 0);
+      const c = { id:'qc' + Date.now().toString(36), group_id:g.id, created_by:'me', name:(name || 'Quick challenge').slice(0, 60), day:today(), ends_at:d.toISOString(), games:list, created_at:new Date().toISOString() };
+      (Demo.d.qc ||= []).push(c); Demo.save(); return c; }
+    return API.rpc('start_group_challenge', { gid:g.id, p_name:name || '', games:list, p_day:today(), p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' });
+  },
+  async cancelChal(c){
+    if (!LIVE) { if (c.id === 'qcdemo') Demo.d.qcSample = false; Demo.d.qc = (Demo.d.qc || []).filter(x => x.id !== c.id); Demo.save(); return; }
+    await API.rpc('cancel_group_challenge', { cid:c.id });
+  },
   async setGames(g, list){
     if (!LIVE) { const keep = (Demo.d.ggames[g.id] || []).filter(r => r.status === 'suggested' && !list.some(x => x.game_id === r.game_id));
       Demo.d.ggames[g.id] = [...list.map(x => ({ game_id:x.game_id, name:x.name, status:'listed', added_at:new Date().toISOString() })), ...keep]; Demo.save(); return; }
@@ -3983,6 +4030,103 @@ $('#ggSave').addEventListener('click', async () => {
   finally { b.disabled = false; }
 });
 
+// ---------- Quick challenges (Dec 28) ----------
+// Ben: a one-time challenge inside a group, for when everyone is together (a car ride, school). Anyone in the group
+// starts one and picks its games (1 to 10), separate from the group's game list. It counts that day's puzzles only and
+// has its own leaderboard: total points out of 100 × its games, every result counts (a game you skip scores 0), ties
+// to whoever beat the others on the most puzzles. Every member can play; anyone with a counted result is on its board.
+// It ends at midnight where the starter is, and its final board and winner stay on the group page for 24 more hours.
+// Nothing here changes the group's games, the group leaderboard or Today: those never look at challenges.
+// Stored in group_challenges (db/challenges-v20.sql); until that runs the section stays hidden.
+const QC = { max:10, keep:864e5 };
+const qcEnds = c => Date.parse(c.ends_at);
+const qcOver = c => Date.now() >= qcEnds(c);
+const qcFor = gid => (S.qc || []).filter(c => c.group_id === gid && Date.now() < qcEnds(c) + QC.keep).sort((a, b) => qcOver(a) - qcOver(b) || String(b.created_at).localeCompare(String(a.created_at)));
+const qcLive = gid => qcFor(gid).filter(c => !qcOver(c));
+const qcTime = c => new Date(qcEnds(c)).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+function qcLeft(c){ const m = Math.max(0, Math.round((qcEnds(c) - Date.now()) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m left` : `${m}m left`; }
+// The challenge's board: members' official results in its games for its day, ranked like the group board.
+function qcBoard(c){
+  const ids = S.members[c.group_id] || [], allow = new Set(c.games.map(x => x.game_id)), H = headToHead(ids, c.day, '', c.day, allow, 1);
+  const rows = ids.map(id => H.per[id]).filter(p => p && p.n).map(p => ({ ...p, person:S.people[p.id] || 'Former member' }))
+    .sort((a, b) => b.tot - a.tot || b.wins - a.wins || b.n - a.n || a.person.localeCompare(b.person));
+  let rk = 0; rows.forEach((r, i) => { if (!i || r.tot !== rows[i - 1].tot || r.wins !== rows[i - 1].wins) rk = i + 1; r.rank = rk; });
+  return { rows, max:c.games.length * 100, n:c.games.length, members:ids.length };
+}
+const qcName = id => id === S.me?.id ? 'You' : (S.people[id] || 'A former member');
+function qcCard(c, g){
+  const B = qcBoard(c), over = qcOver(c), mine = !!S.me && (c.created_by === S.me.id || isCreator(g)), t = c.day === today();
+  const by = c.created_by ? (c.created_by === S.me?.id ? 'Started by you' : `Started by ${esc(who(c.created_by))}`) : '';
+  const winners = B.rows.filter(r => r.rank === 1), wn = listWords(winners.map(r => esc(qcName(r.id))));
+  const head = over
+    ? (winners.length ? `${ic('trophy')} ${winners.length > 1 ? `Tie: ${wn}` : `${wn} won${winners[0].id === S.me?.id ? '!' : ''}`} with ${fmtP(winners[0].tot)} of ${B.max}` : 'Ended with no results')
+    : `Ends at ${esc(qcTime(c))} · ${qcLeft(c)}`;
+  const game = x => { const d = defFor(x.game_id, x.name), sc = myScore(x.game_id, c.day);
+    return `<div class="lr qg">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${sc ? (sc.detail === 'played' ? 'You just played' : `You: ${esc(sc.detail || sc.points)}`) : over ? 'You didn\'t play' : 'Not played yet'}</small></div>`
+      + (over || !t ? '' : `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : ''}<button type="button" class="gplay" data-gglog="${esc(x.game_id)}" data-ggname="${esc(x.name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`) + `</div>`; };
+  const row = r => `<div class="row qr${r.id === S.me?.id ? ' me' : ''}"><span class="rk">${r.rank}</span>${avatar(r.person, '', r.id)}<span><b>${esc(r.person)}${r.id === S.me?.id ? ' (you)' : ''}</b><small>${r.n} of ${B.n} played${r.wins ? ` · beat everyone on ${r.wins}` : ''}</small></span><span class="pv">${fmtP(r.tot)}<small>of ${B.max}</small></span></div>`;
+  return `<article class="card qc${over ? ' over' : ''}" aria-label="${esc(c.name)}">
+    <div class="qch"><div class="t"><b>${esc(c.name)}</b><small>${[by, `${B.n} game${B.n === 1 ? '' : 's'}`, over ? 'Ended' : t ? 'Today\'s puzzles' : `Puzzles from ${esc(c.day)}`].filter(Boolean).join(' · ')}</small></div><span class="qtag${over ? '' : ' live'}">${over ? 'Final' : 'Live'}</span></div>
+    <p class="qhead${over && winners.length ? ' won' : ''}">${head}</p>
+    <div class="qgames">${c.games.map(game).join('')}</div>
+    <p class="lsub">Leaderboard</p>
+    ${B.rows.length ? `<div class="rows">${B.rows.map(row).join('')}</div>` : `<p class="note qnone">${over ? 'Nobody posted a result in these games.' : 'No results yet. Play a game above and paste your result to get on the board.'}</p>`}
+    <p class="note qnote">${over ? '' : `${B.rows.length} of ${B.members} member${B.members === 1 ? '' : 's'} on the board. `}Up to 100 points a game, and a game you skip scores 0. Only this challenge's games count, and nothing here changes the group leaderboard.</p>
+    <div class="qacts">${over ? '' : `<button type="button" class="pri" data-qcshare="${esc(c.id)}">Send to the group chat</button>`}${mine && !over ? `<button type="button" class="ghost" data-hold="Hold to call off" data-qcoff="${esc(c.id)}">Call off</button>` : ''}</div>
+  </article>`;
+}
+function qcSection(g){
+  if (S.qcOff) return '';
+  const list = qcFor(g.id);
+  return `<section class="sec" id="qcSec" aria-labelledby="qcH"><div class="sech"><h2 id="qcH">Quick challenges</h2>${list.length ? '<button type="button" class="pill" data-qcnew>+ New challenge</button>' : ''}</div>`
+    + (list.length ? `<div class="qcs">${list.map(c => qcCard(c, g)).join('')}</div>`
+      : `<div class="card pad24 qcempty"><p class="note" style="margin:0">Together right now? Start a one-day challenge with any games you like, separate from the group games. Everyone in ${esc(g.name)} can play, the top total wins, and it ends at midnight.</p><button type="button" class="pri wide" data-qcnew>Start a quick challenge</button></div>`)
+    + `</section>`;
+}
+function qcMsg(c, g){
+  const names = c.games.map(x => defFor(x.game_id, x.name).name);
+  return { title:`${c.name} in ${g.name}`, url:groupLink(g),
+    text:`⚡ Quick challenge in ${g.name}: ${c.name}! ${names.length === 1 ? 'One game' : `${names.length} games`}: ${listWords(names)}. Play ${names.length === 1 ? 'it' : 'them all'} today, paste your ${names.length === 1 ? 'result' : 'results'} on ${CFG.siteName || 'Daily Game Stack'}, and the top total wins. Ends at ${qcTime(c)}.` };
+}
+// New challenge sheet: a name, then tick up to 10 games (games the group plays first, then every built-in game).
+let qcF = null;
+function openQC(g){
+  if (LIVE && !S.me) return openAuth();
+  qcF = { g, pick:new Set(), all:ggCandidates(g) };
+  $('#qcName').value = ''; $('#qcQ').value = ''; $('#qcErr').textContent = ''; $('#qcStart').disabled = false;
+  $('#qcSub').textContent = `For everyone in ${g.name}. It counts today's puzzles only, ends at midnight, and doesn't change the group games or leaderboard.`;
+  drawQC(); if (!$('#dQC').open) $('#dQC').showModal();
+}
+function drawQC(){
+  const q = $('#qcQ').value.trim().toLowerCase(), n = (S.members[qcF.g.id] || []).length;
+  const items = qcF.all.filter(m => !q || m.d.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
+  const playing = items.filter(m => m.who.size), more = items.filter(m => !m.who.size);
+  const sub = m => m.who.size ? `${m.who.size} of ${n} member${n === 1 ? '' : 's'} play${m.who.size === 1 ? 's' : ''} it` : 'Not played in this group yet';
+  const row = m => { const on = qcF.pick.has(m.id); return `<button type="button" class="ggrow${on ? ' on' : ''}" data-qcpick="${esc(m.id)}" aria-pressed="${on}">${gpic(m.d)}<span class="t"><b>${esc(m.d.name)}</b><small>${sub(m)}</small></span><span class="ggchk" aria-hidden="true">${on ? ic('check') : ''}</span></button>`; };
+  $('#qcList').innerHTML = (playing.length ? `<p class="lsub">Played in this group</p>${playing.map(row).join('')}` : '')
+    + (more.length ? `<p class="lsub">${playing.length ? 'More games' : 'Games'}</p>${more.slice(0, q ? 80 : 40).map(row).join('')}` : '')
+    + (items.length ? '' : `<p class="note" style="margin:16px 0">No game matches "${esc($('#qcQ').value.trim())}". Add it to your own games first, then it shows up here.</p>`);
+  const k = qcF.pick.size; $('#qcStart').textContent = k ? `Start with ${k} game${k === 1 ? '' : 's'}` : 'Pick at least one game';
+}
+$('#qcQ').addEventListener('input', () => qcF && drawQC());
+$('#qcList').addEventListener('click', e => {
+  const pk = e.target.closest('[data-qcpick]'); if (!pk || !qcF) return; const id = pk.dataset.qcpick;
+  if (qcF.pick.has(id)) qcF.pick.delete(id); else if (qcF.pick.size >= QC.max) { $('#qcErr').textContent = `A challenge can have up to ${QC.max} games.`; return; } else qcF.pick.add(id);
+  $('#qcErr').textContent = ''; drawQC(); $(`#qcList [data-qcpick="${CSS.escape(id)}"]`)?.focus({ preventScroll:true });
+});
+async function startQC(){
+  if (!qcF) return; const g = qcF.g;
+  if (!qcF.pick.size) { $('#qcErr').textContent = 'Pick at least one game for the challenge.'; return; }
+  const list = [...qcF.pick].map(id => ({ game_id:id, name:(qcF.all.find(m => m.id === id)?.d.name || '').slice(0, 80) }));
+  const b = $('#qcStart'); b.disabled = true; $('#qcErr').textContent = '';
+  try { const c = await Groups.startChal(g, $('#qcName').value.trim(), list); await API.loadBoard(); render(); $('#dQC').close();
+    toast(`${c.name} is on. Send it to the group chat so everyone plays.`); setTimeout(() => $(`[data-qcshare="${CSS.escape(c.id)}"]`)?.focus({ preventScroll:false }), 50); }
+  catch(err) { $('#qcErr').textContent = oops(err, 'Couldn\'t start the challenge. Please try again.'); }
+  finally { b.disabled = false; }
+}
+$('#qcStart').addEventListener('click', startQC);
+$('#qcName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#qcQ').focus(); } });
+
 // The group's own page: picture, name, about line, quick stats, this week's top players, what the group plays, members.
 function openGroupPage(id){ S.gview = id; setPage('group'); }
 function renderGroupPage(){
@@ -4018,7 +4162,7 @@ function renderGroupPage(){
       + (games.length ? `<p class="lsub">Played in this group this month</p>` + games.slice(0, 6).map(m => gRow(m.id, m.name, stat(m.id), playBtn(m.id, m.name))).join('') : '');
   const gl = `<section class="sec" aria-labelledby="gpGmH"><div class="sech"><h2 id="gpGmH">Group games</h2>${GL.length ? `<span class="note">${GL.length} game${GL.length === 1 ? '' : 's'} count</span>` : ''}</div><div class="card lst gpgames">${listRows}${sugRows}`
     + (off ? '' : mine ? (GL.length ? '<div class="lr"><button type="button" class="wide" data-ggedit>Edit the list</button></div>' : '') : '<div class="lr"><button type="button" class="wide" data-ggsug>+ Suggest a game</button></div>') + `</div></section>`;
-  main.innerHTML = hero; $('#gpGames').innerHTML = gl; $('#gpBoardSec').style.setProperty('--gc', gColor(g));
+  main.innerHTML = hero; $('#gpGames').innerHTML = qcSection(g) + gl; $('#gpBoardSec').style.setProperty('--gc', gColor(g));
   side.innerHTML = `<section class="sec" aria-labelledby="gpMemH"><div class="sech"><h2 id="gpMemH">Members</h2></div><div class="card lst">${memberRows(g)}<p class="note" style="margin:12px 0">${memberNote(g)}</p></div></section>
     <section class="sec" aria-labelledby="gpInvH"><div class="sech"><h2 id="gpInvH">Invite</h2></div><div class="card pad24 gpinv"><p class="note" style="margin:0">Invite code</p><b class="code">${esc(g.invite_code)}</b><button type="button" class="pri wide" data-ginvite>Share invite link</button></div></section>
     <div class="gpleave"><button type="button" class="leavebtn" id="gpLeave" data-hold>Hold to leave this group</button><p class="note">You'll drop off this leaderboard and its members stop seeing your scores. Your scores are kept.${mine && n > 1 ? ' The member who joined first takes over as creator.' : n <= 1 ? ' You\'re the only member, so the group will be deleted.' : ''}</p>${g.image && !mine ? `<button type="button" class="link rpic" data-rpic="group|${esc(g.id)}">Report the group picture</button>` : ''}</div>`;
@@ -4031,6 +4175,12 @@ document.addEventListener('click', async e => {
   const gc = e.target.closest('[data-gchal]'); if (gc) return groupChallenge(g, gc);
   if (e.target.closest('[data-ggedit]')) return openGGames(g, 'edit');
   if (e.target.closest('[data-ggsug]')) return openGGames(g, 'suggest');
+  if (e.target.closest('[data-qcnew]')) return openQC(g);
+  const qs = e.target.closest('[data-qcshare]'); if (qs) { const c = qcFor(g.id).find(x => x.id === qs.dataset.qcshare); return c && shareText(qcMsg(c, g)); }
+  const qo = e.target.closest('[data-qcoff]');
+  if (qo) { const c = qcFor(g.id).find(x => x.id === qo.dataset.qcoff); if (!c) return; qo.disabled = true;
+    try { await Groups.cancelChal(c); await API.loadBoard(); render(); toast(`${c.name} was called off`); } catch(err) { qo.disabled = false; toast(oops(err, "Couldn't call off the challenge. Please try again.")); }
+    return; }
   const rv = e.target.closest('[data-ggok],[data-ggno]');
   if (rv) { const ok = rv.hasAttribute('data-ggok'), id = rv.dataset.ggok || rv.dataset.ggno, nm = defFor(id, gSug(g.id).find(r => r.game_id === id)?.name).name; rv.disabled = true;
     try { await Groups.review(g, id, ok); await API.loadBoard(); render(); toast(ok ? `${nm} is on the list` : `Declined ${nm}`); } catch(err) { rv.disabled = false; toast(oops(err, "That didn't work. Please try again.")); }
