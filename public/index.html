@@ -1175,7 +1175,7 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
       <li><b>Anyone in a group can invite</b> with its link or code.</li>
       <li><b>Whoever started it</b> sets its picture and about line, and can remove members.</li>
       <li><b>Friends are separate.</b> Sharing a group doesn't make you friends.</li>
-      <li><b>Quick challenges</b> are one-day races on any games you pick, separate from the group games. They end at midnight.</li></ul></section></div>
+      <li><b>Quick challenges</b> are one-day races on any games you pick, separate from the group games. They end when everyone in the group has played all the games, or at midnight.</li></ul></section></div>
   </div>
   <div class="page" id="pgGroup">
     <button type="button" class="gpback" data-tofg>‹ Groups</button>
@@ -1800,7 +1800,7 @@ const API = {
       S.friendsOff = !!e3; // schema.sql from before friends: everything else still works
       S.direct = (fr || []).map(f => f.friend_id);
       S.groups = [FRIENDS, ...(gs || [])]; S.members = {};
-      (ms || []).forEach(m => (S.members[m.group_id] ||= []).push(m.user_id));
+      S.joined = {}; (ms || []).forEach(m => { (S.members[m.group_id] ||= []).push(m.user_id); (S.joined[m.group_id] ||= {})[m.user_id] = Date.parse(m.joined_at) || 0; });
       const ids = [...new Set([S.me.id, ...S.direct, ...(ms || []).map(m => m.user_id)])], fids = ids.filter(id => id !== S.me.id);
       S.members.friends = [S.me.id, ...S.direct.filter(id => id !== S.me.id)]; // friends only: group members stay in their groups
       const [{ data:pr }, { data:sc, error }, { data:fg }, { data:gg, error:ge }, { data:nd, error:nerr }, { data:qc, error:qerr }] = await Promise.all([
@@ -4042,43 +4042,72 @@ $('#ggSave').addEventListener('click', async () => {
 // starts one and picks its games (1 to 10), separate from the group's game list. It counts that day's puzzles only and
 // has its own leaderboard: total points out of 100 × its games, every result counts (a game you skip scores 0), ties
 // to whoever beat the others on the most puzzles. Every member can play; anyone with a counted result is on its board.
-// It ends at midnight where the starter is, and its final board and winner stay on the group page for 24 more hours.
+// It ends when every member has a counted result in every game, or at midnight where the starter is, whichever comes
+// first (Ben, Dec 28). Its final board and winner stay on the group page until the midnight after that.
+// The early finish isn't stored: it's worked out from the results and when each member joined, so every phone agrees
+// (see qcDoneAt). Someone who joins the group after everyone finished doesn't reopen it and isn't on its board.
 // Nothing here changes the group's games, the group leaderboard or Today: those never look at challenges.
 // Stored in group_challenges (db/challenges-v20.sql); until that runs the section stays hidden.
 const QC = { max:10, keep:864e5 };
 const qcEnds = c => Date.parse(c.ends_at);
-const qcOver = c => Date.now() >= qcEnds(c);
+// The games everyone has to play: all of them, except any the site can't score yet (nobody can save a result for those).
+const qcNeed = c => c.games.filter(x => !cantScore({ id:x.game_id }));
+const qcJoined = (c, id) => ((S.joined || {})[c.group_id] || {})[id] || 0;
+// When each member finished: the time of the last of their counted results, or Infinity while a game is missing.
+function qcFinish(c){
+  const need = qcNeed(c), ids = S.members[c.group_id] || [], H = headToHead(ids, c.day, '', c.day, new Set(need.map(x => x.game_id)), 1);
+  return ids.map(id => { const e = H.per[id].ents; return { id, n:e.length, at:need.length && e.length >= need.length ? Math.max(...e.map(o => Date.parse(o.x.created_at) || 0)) : Infinity }; });
+}
+// The moment everyone who was in the group had finished, if that was before midnight; otherwise null. It takes at
+// least 2 members, so a group whose friends haven't joined yet doesn't end on its only member.
+function qcDoneAt(c){
+  const F = qcFinish(c), t0 = Date.parse(c.created_at) || 0, end = qcEnds(c);
+  for (const t of [t0, ...F.map(f => f.at).filter(at => at > t0 && at < end).sort((a, b) => a - b)]) {
+    const here = F.filter(f => qcJoined(c, f.id) <= t);
+    if (here.length > 1 && here.every(f => f.at <= t)) return t;
+  }
+  return null;
+}
+const qcOver = c => Date.now() >= qcEnds(c) || qcDoneAt(c) != null;
 const qcFor = gid => (S.qc || []).filter(c => c.group_id === gid && Date.now() < qcEnds(c) + QC.keep).sort((a, b) => qcOver(a) - qcOver(b) || String(b.created_at).localeCompare(String(a.created_at)));
 const qcLive = gid => qcFor(gid).filter(c => !qcOver(c));
-const qcTime = c => new Date(qcEnds(c)).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+const qcClock = t => new Date(t).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+const qcTime = c => qcClock(qcEnds(c));
 function qcLeft(c){ const m = Math.max(0, Math.round((qcEnds(c) - Date.now()) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m left` : `${m}m left`; }
 // The challenge's board: members' official results in its games for its day, ranked like the group board.
 function qcBoard(c){
-  const ids = S.members[c.group_id] || [], allow = new Set(c.games.map(x => x.game_id)), H = headToHead(ids, c.day, '', c.day, allow, 1);
+  const done = qcDoneAt(c), ids = (S.members[c.group_id] || []).filter(id => done == null || qcJoined(c, id) <= done), allow = new Set(c.games.map(x => x.game_id)), H = headToHead(ids, c.day, '', c.day, allow, 1);
   const rows = ids.map(id => H.per[id]).filter(p => p && p.n).map(p => ({ ...p, person:S.people[p.id] || 'Former member' }))
     .sort((a, b) => b.tot - a.tot || b.wins - a.wins || b.n - a.n || a.person.localeCompare(b.person));
   let rk = 0; rows.forEach((r, i) => { if (!i || r.tot !== rows[i - 1].tot || r.wins !== rows[i - 1].wins) rk = i + 1; r.rank = rk; });
-  return { rows, max:c.games.length * 100, n:c.games.length, members:ids.length };
+  return { rows, max:c.games.length * 100, n:c.games.length, members:ids.length, done };
 }
 const qcName = id => id === S.me?.id ? 'You' : (S.people[id] || 'A former member');
+// Who the challenge is still waiting on: "2 of 4 members have finished. Waiting on you and Sam."
+function qcWait(c){
+  const F = qcFinish(c), left = F.filter(f => f.at === Infinity).sort((a, b) => (b.id === S.me?.id) - (a.id === S.me?.id) || b.n - a.n);
+  if (F.length < 2) return 'You\'re the only member so far. Send it to your friends so they can join and play. ';
+  const names = left.slice(0, left.length > 4 ? 3 : 4).map(f => f.id === S.me?.id ? 'you' : S.people[f.id] || 'a member'); if (left.length > 4) names.push(`${left.length - 3} others`);
+  return `${F.length - left.length} of ${F.length} members have finished. ${names.length ? `Waiting on ${listWords(names)}. ` : ''}`;
+}
 function qcCard(c, g){
-  const B = qcBoard(c), over = qcOver(c), mine = !!S.me && (c.created_by === S.me.id || isCreator(g)), t = c.day === today();
+  const B = qcBoard(c), early = B.done != null, over = early || Date.now() >= qcEnds(c), mine = !!S.me && (c.created_by === S.me.id || isCreator(g)), t = c.day === today();
   const by = c.created_by ? (c.created_by === S.me?.id ? 'Started by you' : `Started by ${esc(who(c.created_by))}`) : '';
   const winners = B.rows.filter(r => r.rank === 1), wn = listWords(winners.map(r => esc(qcName(r.id))));
   const head = over
     ? (winners.length ? `${ic('trophy')} ${winners.length > 1 ? `Tie: ${wn}` : `${wn} won${winners[0].id === S.me?.id ? '!' : ''}`} with ${fmtP(winners[0].tot)} of ${B.max}` : 'Ended with no results')
-    : `Ends at ${esc(qcTime(c))} · ${qcLeft(c)}`;
+    : `${B.members > 1 ? 'Ends when everyone finishes, or at' : 'Ends at'} ${esc(qcTime(c))} · ${qcLeft(c)}`;
   const game = x => { const d = defFor(x.game_id, x.name), sc = myScore(x.game_id, c.day);
     return `<div class="lr qg">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${sc ? (sc.detail === 'played' ? 'No score' : `You: ${esc(sc.detail || sc.points)}`) : over ? 'You didn\'t play' : 'Not played yet'}</small></div>`
       + (over || !t ? '' : `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : ''}<button type="button" class="gplay" data-gglog="${esc(x.game_id)}" data-ggname="${esc(x.name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`) + `</div>`; };
   const row = r => `<div class="row qr${r.id === S.me?.id ? ' me' : ''}"><span class="rk">${r.rank}</span>${avatar(r.person, '', r.id)}<span><b>${esc(r.person)}${r.id === S.me?.id ? ' (you)' : ''}</b><small>${r.n} of ${B.n} played${r.wins ? ` · beat everyone on ${r.wins}` : ''}</small></span><span class="pv">${fmtP(r.tot)}<small>of ${B.max}</small></span></div>`;
-  return `<article class="card qc${over ? ' over' : ''}" aria-label="${esc(c.name)}">
-    <div class="qch"><div class="t"><b>${esc(c.name)}</b><small>${[by, `${B.n} game${B.n === 1 ? '' : 's'}`, over ? 'Ended' : t ? 'Today\'s puzzles' : `Puzzles from ${esc(c.day)}`].filter(Boolean).join(' · ')}</small></div><span class="qtag${over ? '' : ' live'}">${over ? 'Final' : 'Live'}</span></div>
+  return `<article class="card qc${over ? ' over' : ''}" data-qc="${esc(c.id)}" aria-label="${esc(c.name)}">
+    <div class="qch"><div class="t"><b>${esc(c.name)}</b><small>${[by, `${B.n} game${B.n === 1 ? '' : 's'}`, early ? `Everyone finished at ${esc(qcClock(B.done))}` : over ? 'Ended' : t ? 'Today\'s puzzles' : `Puzzles from ${esc(c.day)}`].filter(Boolean).join(' · ')}</small></div><span class="qtag${over ? '' : ' live'}">${over ? 'Final' : 'Live'}</span></div>
     <p class="qhead${over && winners.length ? ' won' : ''}">${head}</p>
     <div class="qgames">${c.games.map(game).join('')}</div>
     <p class="lsub">Leaderboard</p>
     ${B.rows.length ? `<div class="rows">${B.rows.map(row).join('')}</div>` : `<p class="note qnone">${over ? 'Nobody posted a result in these games.' : 'No results yet. Play a game above and paste your result to get on the board.'}</p>`}
-    <p class="note qnote">${over ? '' : `${B.rows.length} of ${B.members} member${B.members === 1 ? '' : 's'} on the board. `}Up to 100 points a game, and a game you skip scores 0. Only this challenge's games count, and nothing here changes the group leaderboard.</p>
+    <p class="note qnote">${over ? '' : esc(qcWait(c))}Up to 100 points a game, and a game you skip scores 0. Only this challenge's games count, and nothing here changes the group leaderboard.</p>
     <div class="qacts">${over ? '' : `<button type="button" class="pri" data-qcshare="${esc(c.id)}">Send to the group chat</button>`}${mine && !over ? `<button type="button" class="ghost" data-hold="Hold to call off" data-qcoff="${esc(c.id)}">Call off</button>` : ''}</div>
   </article>`;
 }
@@ -4087,21 +4116,21 @@ function qcSection(g){
   const list = qcFor(g.id);
   return `<section class="sec" id="qcSec" aria-labelledby="qcH"><div class="sech"><h2 id="qcH">Quick challenges</h2>${list.length ? '<button type="button" class="pill" data-qcnew>+ New challenge</button>' : ''}</div>`
     + (list.length ? `<div class="qcs">${list.map(c => qcCard(c, g)).join('')}</div>`
-      : `<div class="card pad24 qcempty"><p class="note" style="margin:0">Together right now? Start a one-day challenge with any games you like, separate from the group games. Everyone in ${esc(g.name)} can play, the top total wins, and it ends at midnight.</p><button type="button" class="pri wide" data-qcnew>Start a quick challenge</button></div>`)
+      : `<div class="card pad24 qcempty"><p class="note" style="margin:0">Together right now? Start a one-day challenge with any games you like, separate from the group games. Everyone in ${esc(g.name)} can play, and the top total wins. It ends when everyone has played, or at midnight.</p><button type="button" class="pri wide" data-qcnew>Start a quick challenge</button></div>`)
     + `</section>`;
 }
 function qcMsg(c, g){
   const names = c.games.map(x => defFor(x.game_id, x.name).name);
   return { title:`${c.name} in ${g.name}`, url:groupLink(g),
-    text:`⚡ Quick challenge in ${g.name}: ${c.name}! ${names.length === 1 ? 'One game' : `${names.length} games`}: ${listWords(names)}. Play ${names.length === 1 ? 'it' : 'them all'} today, paste your ${names.length === 1 ? 'result' : 'results'} on ${CFG.siteName || 'Daily Game Stack'}, and the top total wins. Ends at ${qcTime(c)}.` };
+    text:`⚡ Quick challenge in ${g.name}: ${c.name}! ${names.length === 1 ? 'One game' : `${names.length} games`}: ${listWords(names)}. Play ${names.length === 1 ? 'it' : 'them all'} today, paste your ${names.length === 1 ? 'result' : 'results'} on ${CFG.siteName || 'Daily Game Stack'}, and the top total wins. It ends when everyone in the group has finished, or at ${qcTime(c)}.` };
 }
 // New challenge sheet: a name, then tick up to 10 games (games the group plays first, then every built-in game).
 let qcF = null;
 function openQC(g){
   if (LIVE && !S.me) return openAuth();
-  qcF = { g, pick:new Set(), all:ggCandidates(g) };
+  qcF = { g, pick:new Set(), all:ggCandidates(g).filter(m => !cantScore(m)) }; // a game nobody can post a result for can't be in a challenge
   $('#qcName').value = ''; $('#qcQ').value = ''; $('#qcErr').textContent = ''; $('#qcStart').disabled = false;
-  $('#qcSub').textContent = `For everyone in ${g.name}. It counts today's puzzles only, ends at midnight, and doesn't change the group games or leaderboard.`;
+  $('#qcSub').textContent = `For everyone in ${g.name}. It counts today's puzzles only and doesn't change the group games or leaderboard. It ends when everyone in the group has played every game, or at midnight.`;
   drawQC(); if (!$('#dQC').open) $('#dQC').showModal();
 }
 function drawQC(){
@@ -4127,10 +4156,38 @@ async function startQC(){
   const list = [...qcF.pick].map(id => ({ game_id:id, name:(qcF.all.find(m => m.id === id)?.d.name || '').slice(0, 80) }));
   const b = $('#qcStart'); b.disabled = true; $('#qcErr').textContent = '';
   try { const c = await Groups.startChal(g, $('#qcName').value.trim(), list); await API.loadBoard(); render(); $('#dQC').close();
+    if (qcOver(c)) return toast(`Everyone has already played ${list.length === 1 ? 'that game' : 'those games'} today, so ${c.name} is final.`);
     toast(`${c.name} is on. Send it to the group chat so everyone plays.`); setTimeout(() => $(`[data-qcshare="${CSS.escape(c.id)}"]`)?.focus({ preventScroll:false }), 50); }
   catch(err) { $('#qcErr').textContent = oops(err, 'Couldn\'t start the challenge. Please try again.'); }
   finally { b.disabled = false; }
 }
+// While a challenge is on and the group page is showing, check for new results every 30 seconds and whenever you come
+// back to the page, so the winner shows on everyone's phone as soon as the last person finishes. Only a small check:
+// the page reloads its boards when a result in the challenge was added, changed or removed, or someone joined or left.
+let qcBusy = false, qcSeen = '';
+async function qcWatch(){
+  const still = () => !document.hidden && document.body.dataset.page === 'group' && !document.querySelector('dialog[open],.holding,.asked');
+  if (qcBusy || !S.ready || !S.me || !still()) return;
+  const gid = S.gview, on = (S.qc || []).filter(c => c.group_id === gid && qcDoneAt(c) == null);
+  // Midnight passed while the page was open: draw it again as final.
+  if (on.some(c => Date.now() >= qcEnds(c) && document.querySelector(`.qc:not(.over)[data-qc="${CSS.escape(c.id)}"]`))) return render();
+  const live = on.filter(c => Date.now() < qcEnds(c)); if (!LIVE || !live.length) return;
+  const ids = S.members[gid] || [], games = [...new Set(live.flatMap(c => c.games.map(x => x.game_id)))], from = daysAgo(2);
+  const sig = (L, m) => gid + L.map(x => `${x.id}/${x.edited_at || ''}`).sort().join() + '|' + m.slice().sort().join();
+  qcBusy = true;
+  try {
+    const [{ data:sc, error }, { data:ms, error:e2 }] = await Promise.all([sb.from('scores').select('id,edited_at').in('user_id', ids).in('game_id', games).gte('puzzle_date', from),
+      sb.from('group_members').select('user_id').eq('group_id', gid)]);
+    if (error || e2 || S.gview !== gid) return;
+    const now = sig(sc || [], (ms || []).map(m => m.user_id)), had = sig(S.scores.filter(x => ids.includes(x.user_id) && games.includes(x.game_id) && x.puzzle_date >= from), ids);
+    if (now === had || now === qcSeen) return;
+    await API.loadBoard(); qcSeen = now; if (!still()) return; render();
+    const end = live.filter(c => qcDoneAt(c) != null); if (end.length) toast(`Everyone finished. ${listWords(end.map(c => c.name))} ${end.length === 1 ? 'is' : 'are'} final.`);
+  } catch(e) { console.warn('Daily Game Stack:', e); }
+  finally { qcBusy = false; }
+}
+setInterval(qcWatch, 3e4);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) qcWatch(); });
 $('#qcStart').addEventListener('click', startQC);
 $('#qcName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#qcQ').focus(); } });
 
