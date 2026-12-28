@@ -16,7 +16,7 @@ const short = t => t.split('\n')[0].slice(0, 48);
 for (const f of RESULTS) {
   const p = D.presetById(f.game), sc = f.rule || p?.scoring, r = D.makeScore(f.rule ? null : p, sc, !!f.rule)(f.text);
   const what = `${f.game.padEnd(20)} ${short(f.text)}`;
-  if (!r || r.detail === 'played') { fail(what, `not read (would be saved as played)`); continue; }
+  if (!r) { fail(what, `not read (the player would be told there's no score in it)`); continue; }
   if (r.points < 0 || r.points > 100 || !Number.isFinite(r.points)) { fail(what, `score ${r.points} is outside 0-100`); continue; }
   if (f.points != null && r.points !== f.points) { fail(what, `scored ${r.points} (${r.work}), expected ${f.points}`); continue; }
   if (f.detail && r.detail !== f.detail) { fail(what, `shown as "${r.detail}", expected "${f.detail}"`); continue; }
@@ -59,7 +59,22 @@ for (const f of PAGES) {
   chk('three pastes', day, 68); chk('medium pasted again', again, 73); chk('next day starts over', next, 20);
   if (D.combineRaw('wordle', 'Wordle 1,000 3/6', 'Wordle 1,000 4/6') !== 'Wordle 1,000 4/6') fail('combine others', 'a game that is not played in parts must keep only the new paste'); }
 // 6. Every built-in game has at least one real format checked here.
-for (const p of D.PRESETS) if (!RESULTS.some(f => f.game === p.id) && !['spellingbee', 'letterboxed'].includes(p.id)) fail(`${p.id} coverage`, 'no result format checked for this game');
+// The only exceptions are games we can't score yet, listed here by name so another one can't slip in.
+const UNSCORED = ['spellingbee', 'letterboxed', 'site:ultimateroster.com'];
+for (const p of D.PRESETS) if (!RESULTS.some(f => f.game === p.id) && !UNSCORED.includes(p.id)) fail(`${p.id} coverage`, 'no result format checked for this game');
+for (const p of D.PRESETS) if (D.canScore(p) === UNSCORED.includes(p.id)) fail(`${p.id} scoring`, UNSCORED.includes(p.id) ? 'can be scored now: take it off the UNSCORED list' : 'has no way to score a result');
+// 7. No points just for playing (Ben, Dec 28). Whatever the game or its rule, a paste with no score in it reads as
+// nothing, and nothing pasted reads as nothing.
+const NO_SCORE = n => ['', '   ', n, `I played ${n} today!`, `Just played ${n} 🎉 so much fun`, `${n} https://example.com/`, 'hello there, this is not a result'];
+const nothing = (what, score) => { const got = NO_SCORE(what).map(t => [t, score(t)]).find(x => x[1]); if (got) fail(`${what} no score`, `"${got[0]}" scored ${got[1].points} (${got[1].work})`); return !got; };
+let quiet = 0;
+for (const p of D.PRESETS) quiet += nothing(p.name, D.makeScore(p, p.scoring, false));
+for (const [type, n] of [['guesses', 6], ['points', 100], ['time', 60], ['strokes', 3], ['done', 0], [undefined, 0]]) quiet += nothing(`Rule ${type}`, D.makeScore(null, { type, n }, true));
+for (const f of RESULTS) if (D.makeScore(null, { type:'done', n:0 }, true)(f.text)) fail('no rule', `a game with no rule yet scored ${short(f.text)}`);
+ok(`no points without a score in the paste (${quiet} games and rules)`);
+// 8. The example shown when a paste can't be read is a result the site does read, as that game.
+for (const p of D.PRESETS) if (p.eg) { const r = D.makeScore(p, p.scoring, false)(p.eg), d = D.detectPreset(p.eg);
+  if (!r) fail(`${p.id} example`, 'the example shown to players is not read'); else if (d?.id !== p.id) fail(`${p.id} example`, `taken for ${d ? d.name : 'no known game'}`); }
 
 console.log(rows.join('\n'));
 console.log(`\n${bad ? `${bad} problem${bad === 1 ? '' : 's'}` : 'All good'}: ${RESULTS.length} results, ${FIRST_RESULT.length} first results, ${PAGES.length} pages checked.`);
