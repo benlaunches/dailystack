@@ -1012,10 +1012,20 @@ dialog[open] .searchbox input::placeholder{animation:dim .25s ease-out .42s back
 /* Quick challenges (group page): a one-day challenge with its own games and leaderboard */
 .qcs{display:grid;gap:16px}
 .qc{padding:20px 20px 16px;border-top:4px solid var(--hi)}
-.qc.over{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line)}
-.qc.over .t{flex:1;min-width:0}.qc.over b{display:block;font-size:var(--t3);font-weight:700;overflow-wrap:anywhere}
-.qc.over small{display:block;color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qc.over .avs{display:flex;flex:none}.qc.over>.i{flex:none;width:20px;height:20px;color:var(--hiT)}
+.qc.over{padding:0;border-top:1px solid var(--line)}
+.qc.over>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:inherit;cursor:pointer}
+.qc.over>summary::-webkit-details-marker{display:none}
+.qc.over>summary:hover{background:var(--surf2)}.qc.over[open]>summary{border-radius:var(--r) var(--r) 0 0;border-bottom:1px solid var(--line)}
+.qc.over>summary:focus-visible{outline:3px solid var(--hi);outline-offset:-3px}
+.qc.over>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.qc.over[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+@media (prefers-reduced-motion: reduce){.qc.over>summary::after{transition:none}}
+.qc.over>summary .t{flex:1;min-width:0}.qc.over>summary b{display:block;font-size:var(--t3);font-weight:700;overflow-wrap:anywhere}
+.qc.over>summary small{display:block;color:var(--mut);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc.over[open]>summary small{white-space:normal;overflow-wrap:anywhere}
+.qc.over .avs{display:flex;flex:none}.qc.over>summary>.i{flex:none;width:20px;height:20px;color:var(--hiT)}
+@media(max-width:400px){.qc.over .avs.sm~.i{display:none}}
+.qc.over .qcb{padding:12px 20px 16px}.qc.over .qcb>.note:first-child{margin:0 0 4px;font-size:var(--t1)}
 .qc .qch{display:flex;align-items:flex-start;gap:12px}
 .qc .qch .t{flex:1;min-width:0}.qc .qch b{display:block;font-size:var(--t4);font-weight:700;overflow-wrap:anywhere}
 .qc .qch small{display:block;color:var(--mut);font-size:var(--t1);margin-top:2px}
@@ -4045,7 +4055,8 @@ $('#ggSave').addEventListener('click', async () => {
 // has its own leaderboard: total points out of 100 × its games, every result counts (a game you skip scores 0), ties
 // to whoever beat the others on the most puzzles. Every member can play; anyone with a counted result is on its board.
 // It ends when every member has a counted result in every game, or at midnight where the starter is, whichever comes
-// first (Ben, Dec 28). Then it shrinks to one row with only the winner (Ben, Dec 29), until the midnight after that.
+// first (Ben, Dec 28). Then it shrinks to one row with only the winner, which opens to show the rest (Ben, Dec 29),
+// until the midnight after that.
 // The early finish isn't stored: it's worked out from the results and when each member joined, so every phone agrees
 // (see qcDoneAt). Someone who joins the group after everyone finished doesn't reopen it and isn't on its board.
 // Nothing here changes the group's games, the group leaderboard or Today: those never look at challenges.
@@ -4092,28 +4103,33 @@ function qcWait(c){
   const names = left.slice(0, left.length > 4 ? 3 : 4).map(f => f.id === S.me?.id ? 'you' : S.people[f.id] || 'a member'); if (left.length > 4) names.push(`${left.length - 3} others`);
   return `${F.length - left.length} of ${F.length} members have finished. ${names.length ? `Waiting on ${listWords(names)}. ` : ''}`;
 }
-// A finished challenge: one row with its winner (or everyone tied for first) and its name, nothing else.
-function qcDone(c, B){
+// A finished challenge: one row with its winner (or everyone tied for first) and its name. Tapping it opens the games
+// and the final board. qcOpen remembers which are open, so a redraw doesn't close them.
+const qcOpen = new Set();
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches?.('details.qc.over')) qcOpen[d.open ? 'add' : 'delete'](d.dataset.qc); }, true);
+function qcDone(c, B, body){
   const w = B.rows.filter(r => r.rank === 1), names = w.map(r => esc(qcName(r.id)));
   const won = !w.length ? 'No winner' : w.length === 1 ? `${names[0]} won` : `${listWords(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} others`] : names)} tied`;
-  return `<article class="card qc over" data-qc="${esc(c.id)}" aria-label="${esc(c.name)}, finished">${w.length ? `<span class="avs${w.length > 1 ? ' sm' : ''}">${w.slice(0, 3).map(r => avatar(r.person, '', r.id)).join('')}</span>` : ''}<div class="t"><b>${won}</b><small>${esc(c.name)}</small></div>${w.length ? ic('trophy') : ''}</article>`;
+  return `<details class="card qc over" data-qc="${esc(c.id)}"${qcOpen.has(c.id) ? ' open' : ''}><summary>${w.length ? `<span class="avs${w.length > 1 ? ' sm' : ''}">${w.slice(0, 3).map(r => avatar(r.person, '', r.id)).join('')}</span>` : ''}<div class="t"><b>${won}</b><small>${esc(c.name)}</small></div>${w.length ? ic('trophy') : ''}</summary><div class="qcb">${body}</div></details>`;
 }
 function qcCard(c, g){
-  const B = qcBoard(c); if (B.done != null || Date.now() >= qcEnds(c)) return qcDone(c, B);
-  const mine = !!S.me && (c.created_by === S.me.id || isCreator(g)), t = c.day === today();
+  const B = qcBoard(c), early = B.done != null, over = early || Date.now() >= qcEnds(c), mine = !!S.me && (c.created_by === S.me.id || isCreator(g)), t = c.day === today();
   const by = c.created_by ? (c.created_by === S.me?.id ? 'Started by you' : `Started by ${esc(who(c.created_by))}`) : '';
   const head = `${B.members > 1 ? 'Ends when everyone finishes, or at' : 'Ends at'} ${esc(qcTime(c))} · ${qcLeft(c)}`;
   const game = x => { const d = defFor(x.game_id, x.name), sc = myScore(x.game_id, c.day);
-    return `<div class="lr qg">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${sc ? (sc.detail === 'played' ? 'No score' : `You: ${esc(sc.detail || sc.points)}`) : 'Not played yet'}</small></div>`
-      + (!t ? '' : `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : ''}<button type="button" class="gplay" data-gglog="${esc(x.game_id)}" data-ggname="${esc(x.name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`) + `</div>`; };
+    return `<div class="lr qg">${gpic(d)}<div class="t"><b>${esc(d.name)}</b><small>${sc ? (sc.detail === 'played' ? 'No score' : `You: ${esc(sc.detail || sc.points)}`) : over ? 'You didn\'t play' : 'Not played yet'}</small></div>`
+      + (over || !t ? '' : `<div class="acts2 ggpl">${d.url ? `<a class="btn gplay" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Play<span class="sr"> ${esc(d.name)}, opens in a new tab</span>${ic('out')}</a>` : ''}<button type="button" class="gplay" data-gglog="${esc(x.game_id)}" data-ggname="${esc(x.name || '')}">${sc ? 'Change' : 'Log'}<span class="sr"> ${esc(d.name)} score</span></button></div>`) + `</div>`; };
   const row = r => `<div class="row qr${r.id === S.me?.id ? ' me' : ''}"><span class="rk">${r.rank}</span>${avatar(r.person, '', r.id)}<span><b>${esc(r.person)}${r.id === S.me?.id ? ' (you)' : ''}</b><small>${r.n} of ${B.n} played${r.wins ? ` · beat everyone on ${r.wins}` : ''}</small></span><span class="pv">${fmtP(r.tot)}<small>of ${B.max}</small></span></div>`;
-  return `<article class="card qc" data-qc="${esc(c.id)}" aria-label="${esc(c.name)}">
-    <div class="qch"><div class="t"><b>${esc(c.name)}</b><small>${[by, `${B.n} game${B.n === 1 ? '' : 's'}`, t ? 'Today\'s puzzles' : `Puzzles from ${esc(c.day)}`].filter(Boolean).join(' · ')}</small></div><span class="qtag live">Live</span></div>
-    <p class="qhead">${head}</p>
-    <div class="qgames">${c.games.map(game).join('')}</div>
+  const meta = [by, `${B.n} game${B.n === 1 ? '' : 's'}`, early ? `Everyone finished at ${esc(qcClock(B.done))}` : over ? 'Ended' : t ? 'Today\'s puzzles' : `Puzzles from ${esc(c.day)}`].filter(Boolean).join(' · ');
+  const body = `<div class="qgames">${c.games.map(game).join('')}</div>
     <p class="lsub">Leaderboard</p>
-    ${B.rows.length ? `<div class="rows">${B.rows.map(row).join('')}</div>` : `<p class="note qnone">No results yet. Play a game above and paste your result to get on the board.</p>`}
-    <p class="note qnote">${esc(qcWait(c))}Up to 100 points a game, and a game you skip scores 0. Only this challenge's games count, and nothing here changes the group leaderboard.</p>
+    ${B.rows.length ? `<div class="rows">${B.rows.map(row).join('')}</div>` : `<p class="note qnone">${over ? 'Nobody posted a result in these games.' : 'No results yet. Play a game above and paste your result to get on the board.'}</p>`}
+    <p class="note qnote">${over ? '' : esc(qcWait(c))}Up to 100 points a game, and a game you skip scores 0. Only this challenge's games count, and nothing here changes the group leaderboard.</p>`;
+  if (over) return qcDone(c, B, `<p class="note">${meta}</p>${body}`);
+  return `<article class="card qc" data-qc="${esc(c.id)}" aria-label="${esc(c.name)}">
+    <div class="qch"><div class="t"><b>${esc(c.name)}</b><small>${meta}</small></div><span class="qtag live">Live</span></div>
+    <p class="qhead">${head}</p>
+    ${body}
     <div class="qacts"><button type="button" class="pri" data-qcshare="${esc(c.id)}">Send to the group chat</button>${mine ? `<button type="button" class="ghost" data-hold="Hold to call off" data-qcoff="${esc(c.id)}">Call off</button>` : ''}</div>
   </article>`;
 }
