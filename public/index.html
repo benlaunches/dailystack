@@ -83,6 +83,11 @@ window.DGD_CONFIG = {
   // minPlayers people in the group played it (2 or more, or 'all' for everyone in the group).
   ranking: { minPlayers: 2 },
 
+  // Global leaderboard (everyone on the site). false: the Global tab says "coming soon", nothing is loaded, and the
+  // "Show me on Global" switch on Me is hidden (people's choices are kept). true: opens it again. When you change it,
+  // also change GLOBAL_LIVE in seo/build.mjs (then run it) and the Global line in privacy.html.
+  globalBoard: false,
+
   // Ad slot on the Leaderboard page, beside (computer) or under (phone) the leaderboard. enabled:false removes it completely.
   // With no sponsor, the demo shows an "Ad space available" placeholder and the live site shows nothing. label is the tag shown on it.
   ad: { enabled: true, label: 'Ad', sponsor: '', text: '', link: '', image: '' },
@@ -616,6 +621,9 @@ body.dragging .fab,body.dragging .toast{opacity:0;pointer-events:none}
 @media(max-width:759px){.gr .gb{width:100%}.gr .gb button{flex:1}}
 .crt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--surf2);color:var(--mut);font-size:11px;font-weight:700;vertical-align:2px}
 .glob #recap,.glob #inviteBtn,.glob #chalBtn{display:none!important}
+.globsoon #seg,.globsoon #rankNote,.globsoon .lbact{display:none!important}
+.empty-lb.soon{padding:24px 8px 16px}.soon .avs{margin-bottom:16px}.soon h3{font-size:var(--t4);color:var(--ink);margin:0 0 8px}.soon p{margin:0 auto 20px;max-width:38ch;text-wrap:balance}
+.scope .tag{font-size:var(--t1);font-weight:500;color:var(--mut)}
 div.row,div.pod{cursor:default}div.row:hover{background:none}div.row.me:hover{background:var(--hiBg)}
 .gme{font-size:var(--t1);text-align:center;margin:8px 0 0;color:var(--mut)}
 .gtog{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border-radius:16px;background:var(--surf2);cursor:pointer}
@@ -1129,7 +1137,7 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
         <li><span>Maya</span><small>4/6</small><b>50</b></li>
         <li><span>Sam</span><small>5/6</small><b>33</b></li>
       </ul>
-      <p>Tap Share in any daily game and paste what it gives you. We read the puzzle, score it out of 100, and rank you against your friends, your group chat, or everyone. Wordle, Connections, the Mini and Pips are ready to add, and any other daily game works from its web address.</p>
+      <p>Tap Share in any daily game and paste what it gives you. We read the puzzle, score it out of 100, and rank you against your friends or your group chat. Wordle, Connections, the Mini and Pips are ready to add, and any other daily game works from its web address.</p>
     </div>
   </section>
   <section class="sec about" id="about2" aria-labelledby="about2H">
@@ -1147,7 +1155,7 @@ h1,h2,h3{text-wrap:balance}p,li,.note,small{text-wrap:pretty}
     <div class="col">
     <section class="sec" id="board" aria-labelledby="lbH">
       <div class="sech"><h2 id="lbH">Leaderboard</h2></div>
-      <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="global" aria-pressed="false">Global</button></div>
+      <div class="seg scope" id="scope" role="group" aria-label="Who to compare with"><button type="button" data-s="friends" class="on" aria-pressed="true">Friends</button><button type="button" data-s="global" aria-pressed="false">Global<span class="tag" id="globTag" hidden>Soon</span></button></div>
       <div class="card lbc" id="lbcard">
         <div class="gpick" id="gameSel" hidden></div>
         <div class="seg" id="seg" role="group" aria-label="Period"><button type="button" data-p="1" aria-pressed="false">Today</button><button type="button" data-p="7" class="on" aria-pressed="true">7 days</button><button type="button" data-p="30" aria-pressed="false">30 days</button></div>
@@ -1837,6 +1845,7 @@ const API = {
     const saved = store.get('dgd_group', null), gsaved = store.get('dgd_ggroup', null), real = S.groups.filter(g => !g.virtual);
     // Friends and Groups are separate leaderboards: Friends is always "All friends", Groups picks one of your groups.
     S.scope = store.get('dgd_scope', null) || (saved && saved !== 'friends' ? 'groups' : 'friends');
+    if (S.scope === 'global' && !globOpen()) S.scope = 'friends'; // coming soon: never the first thing someone sees
     S.ggroup = real.some(g => g.id === gsaved) ? gsaved : real.some(g => g.id === saved) ? saved : real[0]?.id || null;
     S.group = S.scope === 'groups' ? S.ggroup : S.groups.some(g => g.id === 'friends') ? 'friends' : S.groups[0]?.id || null;
     syncScope();
@@ -2283,7 +2292,8 @@ function drawBoard(){
   const grp = S.scope === 'groups';
   document.querySelectorAll('#scope button').forEach(x => { const on = x.dataset.s === (S.scope || 'friends'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   $('#pgBoard').classList.toggle('glob', S.scope === 'global');
-  if (S.scope === 'global') return renderGlobal();
+  $('#pgBoard').classList.toggle('globsoon', S.scope === 'global' && !globOpen()); $('#globTag').hidden = globOpen();
+  if (S.scope === 'global') return globOpen() ? renderGlobal() : renderGlobalSoon();
   // Groups tab: pick one of your groups. Friends tab: always All friends (no picker).
   const lb = $('#lb'), empty = html => { $('#chalBtn').hidden = true; lb.innerHTML = `<div class="empty-lb">${html}</div>`; renderPicker([], ''); rankNote(''); renderCounts(null, []); };
   $('#recap').innerHTML = '';
@@ -2325,6 +2335,7 @@ function drawBoard(){
 // only display names and totals. A game counts on a day when 2+ players posted an official result, and only popular
 // games count (played by at least half of this month's players, at least 3 and at most 10 players), like "at least
 // half of you" on All friends. Total points out of the counted games, ties to most wins.
+const globOpen = () => CFG.globalBoard === true;
 const GLOB = { need:(active) => Math.min(10, Math.max(3, Math.ceil(active / 2))) };
 S.glob = {};
 function demoGlobal(d, game){
@@ -2371,6 +2382,11 @@ function renderGlobSel(){
   const menu = (S.gMenu || []).slice();
   if (S.gGame && !menu.some(m => m.game_id === S.gGame)) menu.unshift({ game_id:S.gGame, name:S.gName || 'This game' });
   renderPicker(menu.map(m => ({ id:m.game_id, name:m.name })), S.gGame, 'Which Global board');
+}
+// While Global is closed (globalBoard: false in the settings): what the tab says instead of the board.
+function renderGlobalSoon(){
+  $('#recap').innerHTML = ''; renderPicker([], ''); renderCounts(null, []);
+  $('#lb').innerHTML = `<div class="empty-lb soon"><div class="avs">${['?','?','?'].map(() => `<span class="av" aria-hidden="true" style="--gc:var(--ghost)">?</span>`).join('')}</div><h3>Global is coming soon</h3><p>One leaderboard for everyone on ${esc(CFG.siteName || 'Daily Game Stack')}. Until it opens, see how you compare with friends.</p>${S.ready && (!LIVE || S.me) ? '<button type="button" class="pri" data-friends>+ Add a friend</button>' : ''}</div>`;
 }
 function renderGlobal(){
   const lb = $('#lb'), d = S.period, el = $('#counts');
@@ -2430,13 +2446,13 @@ const memberNote = g => `Everyone in a group sees each other's scores and pasted
 // "Games that count": which games are shared in this group and period, and which ones only one person plays.
 // The full rules, always on the Leaderboard page (written from the settings, so they never go out of date).
 function renderRules(){
-  const need = allMode() ? 'everyone' : `${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} or more of you`, sc = S.scope || 'friends', site = esc(CFG.siteName || 'Daily Game Stack');
+  const need = allMode() ? 'everyone' : `${Math.max(2, Math.round(+CFG.ranking?.minPlayers) || 2)} or more of you`, sc = S.scope || 'friends', wsc = sc === 'global' && !globOpen() ? 'friends' : sc, site = esc(CFG.siteName || 'Daily Game Stack');
   const when = { friends:`A game counts on a day when ${need} played it, and only games at least half of your friends have in their games count here.`,
     groups:`A game counts on a day when ${allMode() ? 'everyone in the group' : need.replace('of you', 'people in the group')} played it. Every game can count.`,
-    global:`A game counts on a day when 2 or more players played it, and only popular games count: ones at least half of this month's players have played (at least 3 players, never more than 10).` }[sc];
+    global:`A game counts on a day when 2 or more players played it, and only popular games count: ones at least half of this month's players have played (at least 3 players, never more than 10).` }[wsc];
   const who = [['friends', 'Friends', 'People you\'ve added. One of you sends a request and the other accepts. Sharing a group doesn\'t make you friends.'],
     ['groups', 'Groups', 'Everyone in the group, friends or not. Join with an invite link or code. Whoever started it can remove members.'],
-    ['global', 'Global', `Everyone on ${site}. Only display names and totals show, and you can hide yourself on <a href="#me">Me</a>.`]];
+    ['global', 'Global', !globOpen() ? `Coming soon: one leaderboard for everyone on ${site}.` : `Everyone on ${site}. Only display names and totals show, and you can hide yourself on <a href="#me">Me</a>.`]];
   const sec = (t, body) => `<details><summary>${t}</summary><div class="rb">${body}</div></details>`;
   $('#rules').innerHTML = `<ul class="rsteps">
       <li><div><b>Every result scores 0 to 100</b><p>The better you do, the more you score. Tap any score to see how it was worked out.</p></div></li>
@@ -2786,7 +2802,7 @@ function renderShell(){
   const stat = (cls, n, label, d, line) => `<div class="mestat ${n ? cls : cls + ' off'}"><b><svg viewBox="0 0 24 24" ${line ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">${d}</svg>${n}</b><span>${label}</span></div>`;
   $('#meCard').innerHTML = S.me ? `<div class="mehead"><button type="button" class="avedit" id="mePic" aria-label="${pic ? 'Change your profile picture' : 'Add a profile picture'}">${avatar(nm, '', S.me.id)}<span class="cam" aria-hidden="true">${CAM}</span></button><div class="t"><b>${esc(nm)}</b><small>${un ? '@' + esc(un) : si.today ? 'Played today' : 'Not played today'}</small></div>${LIVE ? '<button type="button" class="edit" id="meName">Edit</button>' : ''}</div>
     <div class="mestats">${stat('fire', si.streak, 'Day streak', '<path d="M12 2c.6 3.2 2.4 4.9 4.2 6.8C18 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.2 1-4 2.4-5.4.2 1.7 1 2.9 2.3 3.6C9.4 9 10.3 5.2 12 2z"/>')}${stat('ice', si.freezes, si.freezes === 1 ? 'Freeze' : 'Freezes', '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 11l3.6-.9-1-3.6M20.4 13l-3.6.9 1 3.6M3.6 13l3.6.9-1 3.6M20.4 11l-3.6-.9 1-3.6"/>', 1)}${stat('games', ng, ng === 1 ? 'Game' : 'Games', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>')}</div>` : '';
-  $('#meList').innerHTML = S.me ? `${globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
+  $('#meList').innerHTML = S.me ? `${!globOpen() ? '' : globTog(ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'))}
     <button type="button" id="mePicB"><span class="ic" aria-hidden="true">${CAM}</span><span class="lbl">Profile picture<small>${pic ? 'Change your photo' : 'Add a photo so friends recognise you'}</small></span>${chev}</button>
     ${pic ? `<button type="button" id="mePicDel">${ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span class="lbl">Remove profile picture</span></button>` : ''}
     <button type="button" id="meAcct">${ico('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}<span class="lbl">${LIVE ? 'Account and data' : 'Demo data'}<small>${LIVE ? 'Name, password, download or delete' : 'Reset or download'}</small></span>${chev}</button>
