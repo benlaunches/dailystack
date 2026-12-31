@@ -6,7 +6,8 @@ import { writeFileSync } from 'node:fs';
 
 const SITE = 'https://dailygamestack.com';
 const OUT = new URL('../public/', import.meta.url);
-const UPDATED = '2026-12-25';
+const UPDATED = '2026-12-31';
+const GLOBAL_LIVE = false; // keep in step with globalBoard in public/index.html
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -281,7 +282,7 @@ const RULES = [
   ['Scores learn from everyone', 'The rule above is a starting point. Once 10 or more other players have results for a game in the last 30 days, your score also reflects how your result ranks against theirs (the middle result is 50). With 50 or more other players, it\'s purely how you rank. So every game\'s scale gets fairer as more people play.'],
   ['Leaderboard: total points out of the counted games', 'Every counted game is worth up to 100 points, and your total adds up your scores, shown as a total of a maximum (for example 245 of 400 for 4 counted games). Everyone on the board has the same maximum, so a counted game you skip scores 0.'],
   ['When a game counts', 'A game counts on a day when at least 2 of you played it, so a game only you play earns nothing and doesn\'t raise the maximum. Each day\'s puzzle is its own counted game. On the All friends board, only games that at least half of you have in your games count.'],
-  ['Friends, groups and global', 'Friends are people who accepted your friend request. Groups rank everyone in a group, friends or not, and you join with an invite link or code. Global ranks every player on the site, counting only popular games, and shows display names and totals only.'],
+  ['Friends, groups and global', 'Friends are people who accepted your friend request. Groups rank everyone in a group, friends or not, and you join with an invite link or code. ' + (GLOBAL_LIVE ? 'Global ranks every player on the site, counting only popular games, and shows display names and totals only.' : 'A Global leaderboard for every player on the site is coming soon.')],
   ['Official results only', 'Only results pasted from the game\'s Share button count, and only for that day\'s puzzle. Friends can see the pasted result, so scores stay honest.'],
   ['Ties', 'Highest total first. Ties go to most wins: puzzles where you beat everyone who played. Choose Today, 7 days or 30 days, and all games or a single game.'],
 ];
@@ -307,7 +308,7 @@ const FAQ = [
   ['How do I compete with friends?', 'Send a friend request by username, or create a group and share its invite link in your group chat. Friends and groups each get their own leaderboard for today, 7 days and 30 days.'],
   ['Can people cheat?', 'Only results pasted from the game for that day\'s puzzle count, and your friends can see what you pasted. You can\'t type in a score for the leaderboard.'],
   ['Do I need to download an app?', 'No. It works in any browser on your phone or computer. You can add it to your home screen so it opens like an app.'],
-  ['Who can see my results?', 'Only your friends and the people in your groups. The Global board shows display names and point totals only, and you can hide yourself. See the <a href="/privacy">privacy page</a>.'],
+  ['Who can see my results?', 'Only your friends and the people in your groups. ' + (GLOBAL_LIVE ? 'The Global board shows display names and point totals only, and you can hide yourself. ' : '') + 'See the <a href="/privacy">privacy page</a>.'],
   ['Is Daily Game Stack part of the New York Times or LinkedIn?', 'No. It\'s an independent score tracker. You play each game on its own site or app and paste your result here.'],
 ];
 {
