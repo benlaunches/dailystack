@@ -92,6 +92,7 @@ export const RESULTS = [
   { game:'site:wonderhop.io', src:'made', text:'Wonderhop Abyss\n523 pts', points:75, detail:'523/700', detect:true },
   { game:'site:doomscrillionguide.com', src:'made', text:'Doom Scroll Krillion\n612 pts', points:87, detail:'612/700', detect:true },
   // Dec 25: real shares from the library.
+  { game:'site:1shotgolf.com', src:'real', text:'One Shot Golf #35 ⛳ 12 on a par 12 (even)\n1. 🟥🟥🟨🟩⬜⛳ 5\n2. 🟩⬜⬜⛳ 3\n3. 🟩🟩🟨⬜⛳ 4\nhttps://1shotgolf.com/score', points:50, detect:true },
   { game:'site:just3golf.com', src:'site', text:'Just3Golf Dec 28, 2026\n11 strokes, par 12 (-1)\n\n🟩🟩🟩 🐦\n🟩🟩🟩\n🟩🟩🟩🟩🟩\n\nhttps://just3golf.com', points:59, detail:'11 strokes (-1, par 12)', detect:true },
   { game:'site:just3golf.com', src:'made', text:'Just3Golf · Dec 25\n11 strokes', points:59, detect:true },
   { game:'site:closest2thepin.app', src:'real', text:'⛳ Closest To The Pin · Dec 24\n🏈 NFL: 100\n🏀 NBA: 80\n⚾ MLB: 98\nTotal: 278 / 300', points:93, detail:'278/300', detect:true },
