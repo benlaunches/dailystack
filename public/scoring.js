@@ -380,6 +380,10 @@ const PRESETS = [
     read:t => { const m = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*[×x]\s*score/i); if (!m) return null; const v = Math.min(1000, Math.max(1, num(m[1]))), p = clamp(Math.round(100 * (1 - Math.log10(v) / 3)), 0, 100);
       return { points:p, detail:`${m[1]}× off`, work:`100 × (1 − log10(${m[1]}) ÷ 3) = ${p}`, cmp:-v, kind:'read:fermi' }; },
     how:'your day\'s score is how many times off your guesses were (1× = perfect). On the game\'s own scale: 1× = 100, 10× off = 67, 100× = 33, 1,000× = 0' },
+  // One Shot Golf: a built-in game so links to its share page (1shotgolf.com/score, "Can you beat my score on One Shot
+  // Golf?") map to it instead of becoming a second game. Each day's par and holes are read from the share.
+  { id:'site:1shotgolf.com', color:'#65a30d', name:'One Shot Golf', url:'https://1shotgolf.com/', tags:'golf sports holes par', scoring:{ type:'strokes', n:12 }, detect:/\bOne\s*Shot\s*Golf\s*#\s*\d+/i,
+    how:'golf against that day\'s par (read from your result): even par = 50, better or worse moves it up or down' },
   // Just3Golf: three new holes a day, par 4 + par 3 + par 5 = par 12 (its how-to-play page). Golf rule against par 12;
   // a paste that gives its own par or a score against par ("-1", "E") is read as usual.
   { id:'site:just3golf.com', color:'#15803d', name:'Just3Golf', url:'https://just3golf.com/', tags:'golf sports holes par', scoring:{ type:'strokes', n:12 }, detect:/\bJust\s*3\s*Golf\b/i,
